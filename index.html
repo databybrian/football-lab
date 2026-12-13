@@ -104,6 +104,7 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 .cmain{flex:1;min-height:0;overflow:hidden;padding:1.1em 1.3em;display:flex;flex-direction:column;gap:.7em;background:var(--panel)}
 .card.wide .cmain{flex-direction:row;gap:1.2em}
 .ccol{display:flex;flex-direction:column;gap:.7em;min-width:0}
+.card.wide .cmain.col{flex-direction:column;gap:.7em}
 .card.wide .ccol.l{flex:1.35}
 .card.wide .ccol.r{flex:1;align-items:center;justify-content:center}
 .cteam{font-size:2em;font-weight:800;line-height:1.1}
@@ -121,6 +122,19 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 .clegend{font-size:.78em;color:var(--muted);display:flex;gap:.9em;flex-wrap:wrap;justify-content:center}
 .clegend i{display:inline-block;width:1.4em;border-top:.25em solid;vertical-align:middle;margin-right:.3em}
 .offscreen{position:fixed;left:-10000px;top:0}
+.cst{border-radius:.3em;padding:.5em .8em;font-size:.95em}
+.cst.nr{background:var(--redt);border-left:.4em solid var(--red)}
+.cst.z60{background:var(--ambert);border-left:.4em solid var(--amber)}
+.cst.ok{background:#1e1e1e;border-left:.4em solid #a8a8a8}
+.ctab{width:100%;border-collapse:collapse;font-size:.95em}
+.ctab th,.ctab td{padding:.28em .4em;border-bottom:1px solid #2a2a2a;text-align:right}
+.ctab th:nth-child(2),.ctab td:nth-child(2){text-align:right}
+.ctab th:first-child,.ctab td:first-child{text-align:left}
+.ctab th{color:#a8a8a8;font-weight:500;font-size:.85em}
+details>summary+label{margin-top:8px}
+.h3{margin:14px 0 4px;font-size:.95rem}
+tr.cur td{background:var(--gt)}
+#readout table td:nth-child(2),#readout table td:nth-child(3){white-space:nowrap}
 </style>
 </head>
 <body>
@@ -139,14 +153,18 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 
 <section id="panel-current" class="panel">
   <h2>Current table</h2>
-  <label for="paste">One team per line: Team, Played, Points</label>
-  <textarea id="paste" spellcheck="false" autocapitalize="off" placeholder="Arsenal, 14, 31&#10;Everton, 14, 18"></textarea>
-  <div class="row" style="margin-top:8px">
-    <button class="btn primary" id="btn-use">Use this table</button>
-    <button class="btn" id="btn-load">Load 2026-27 table</button>
-    <button class="btn" id="btn-clear">Clear</button>
-  </div>
-  <p class="hint">Extra columns are fine: the first number is read as played and the last as points. Ranks at the start of a line are ignored. Club names like “Man Utd” are matched to full names. Nothing is uploaded; it all stays on your device. A sample file is in <code>examples/sample-table.csv</code>.</p>
+  <p class="hint" id="curinfo" style="margin-top:0"></p>
+  <details id="paste-box">
+    <summary>Use a different or newer table (optional)</summary>
+    <label for="paste">One team per line: Team, Played, Points</label>
+    <textarea id="paste" spellcheck="false" autocapitalize="off" placeholder="Arsenal, 14, 31&#10;Everton, 14, 18"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" id="btn-use">Use this table</button>
+      <button class="btn" id="btn-load">Reset to 2026-27 table</button>
+      <button class="btn" id="btn-clear">Clear</button>
+    </div>
+    <p class="hint">Extra columns are fine: the first number is read as played and the last as points. Ranks at the start of a line are ignored. Club names like “Man Utd” are matched to full names. Nothing is uploaded; it all stays on your device. The lines are Premier League only, so a table from another league is compared with Premier League history. A sample file is in <code>examples/sample-table.csv</code>.</p>
+  </details>
   <div id="parsemsg"></div>
   <div style="overflow-x:auto;margin-top:8px">
   <table id="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th>Pts</th><th>PPG</th><th>Past cases</th></tr></thead><tbody></tbody></table>
@@ -165,6 +183,20 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 
 <section id="main" hidden>
 <section class="panel">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div><label>Image size for saved PNGs</label>
+    <div class="seg" id="sizes" role="group" aria-label="Image size">
+      <button data-s="wide" aria-pressed="true">16:9</button>
+      <button data-s="square" aria-pressed="false">Square</button>
+      <button data-s="portrait" aria-pressed="false">4:5</button>
+      <button data-s="story" aria-pressed="false">Story</button>
+    </div></div>
+    <button class="btn primary" id="btn-zip">Save all (zip)</button>
+  </div>
+  <p class="msg" id="zipmsg" aria-live="polite"></p>
+  <p class="hint" style="margin-top:0">“Save all” puts the chart, the similar-cases readout and the share card in one zip as PNGs. You can also save each one from its own panel.</p>
+</section>
+<section class="panel">
   <h2 id="chart-title">Points after each game</h2>
   <div class="stepper">
     <button class="btn" id="g-minus" aria-label="Previous game">‹</button>
@@ -175,6 +207,7 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
   <div class="chart-box" id="chart"></div>
   <div class="legend" id="legend"></div>
   <p class="info" id="chartinfo"></p>
+  <div class="row" style="margin-top:8px"><button class="btn" id="btn-save-chart">Save chart PNG</button><span class="msg" id="msg-chart" aria-live="polite"></span></div>
 </section>
 
 <section class="panel" id="readout-panel">
@@ -186,19 +219,14 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
     <button data-t="atmost" aria-pressed="false">Or fewer</button>
   </div>
   <div id="readout"></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="btn-save-readout">Save readout PNG</button><span class="msg" id="msg-readout" aria-live="polite"></span></div>
 </section>
 
 <section class="panel foot" id="notes"></section>
 
 <section class="panel">
   <h2>Share card</h2>
-  <div class="seg" id="sizes" role="group" aria-label="Card size">
-    <button data-s="wide" aria-pressed="true">16:9</button>
-    <button data-s="square" aria-pressed="false">Square</button>
-    <button data-s="portrait" aria-pressed="false">4:5</button>
-    <button data-s="story" aria-pressed="false">Story</button>
-  </div>
-  <div class="cardwrap" id="cardwrap" style="margin-top:10px"><div class="scaler" id="scaler"><div class="card wide" id="card"></div></div></div>
+  <div class="cardwrap" id="cardwrap"><div class="scaler" id="scaler"><div class="card wide" id="card"></div></div></div>
   <div class="row" style="margin-top:10px">
     <button class="btn primary" id="btn-save">Save PNG</button>
     <button class="btn" id="btn-copy">Copy image</button>
@@ -219,6 +247,7 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 </div>
 
 <script src="lib/html2canvas.min.js"></script>
+<script src="lib/jszip.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -268,6 +297,7 @@ async function init(){
   bind();
   $("#paste").value=curAsText();
   useTable();
+  $("#curinfo").textContent=CUR.season+": "+CUR.matches_played+" matches played so far. Data built "+fmtDate(META.generated)+".";
   fillSeasonSelect();
   $("#srcline").innerHTML="Data: footballcsv/england and openfootball/england (CC0); current season scores from football-data.co.uk (scores only, attributed). Built "+esc(META.generated)+". Details in <a href=\"DATA_SOURCES.md\">DATA_SOURCES.md</a>.";
 }
@@ -344,6 +374,7 @@ function useTable(){
   const {rows,warn}=parseTable($("#paste").value);
   const box=$("#parsemsg");
   box.innerHTML="";
+  if(!rows.length||warn.length)$("#paste-box").open=true;
   if(!rows.length){
     box.innerHTML='<p class="msg err">No teams found. Use one line per team, like “Arsenal, 14, 31”.</p>';
     state.cur.rows=[];state.cur.idx=-1;renderTable();render();return;
@@ -474,7 +505,7 @@ function chartSVG(o){
   // crosshair + marker
   s+='<line x1="'+x(o.n)+'" x2="'+x(o.n)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="3 3"/>';
   s+='<circle cx="'+x(o.n)+'" cy="'+y(o.pts)+'" r="'+(compact?4:5.5)+'" fill="#14b8a6" stroke="#ffffff" stroke-width="1.5"/>';
-  if(!o.compact){
+  if(!o.compact&&!o.nohit){
     s+='<rect class="hit" x="'+m.l+'" y="0" width="'+(W-m.l-m.r)+'" height="'+H+'" fill="transparent" data-ml="'+m.l+'" data-mr="'+m.r+'" data-w="'+W+'" data-N="'+N+'"/>';
   }
   s+="</svg>";
@@ -536,6 +567,7 @@ function renderReadout(S){
   }else{
     cls="ok";txt="<b>Above both lines.</b> "+(nrOK?S.pts-L.no_return+" pts above the no-return line":"No no-return line yet at this game number")+(z6OK?" and "+(S.pts-L.line60)+" above the 60% line":"")+". That is a description of past teams, not a guarantee.";
   }
+  S.statusCls=cls;S.statusHTML=txt;
   h+='<div class="status '+cls+'">'+txt+"</div>";
   // k of n
   if(m.n){
@@ -547,12 +579,14 @@ function renderReadout(S){
   h+='<p class="small">“Similar” here means '+ruleText(S.pts,rule)+" after game "+S.n+", all seasons from 1992-93"+(S.excl?", leaving out this team-season itself":"")+".</p>";
   // all rules table
   let rt='<table><thead><tr><th style="text-align:left">Match rule</th><th>k of n</th><th>Share</th><th>95% interval</th></tr></thead><tbody>';
+  S.rules=[];
   [["0","Exactly"],["1","±1 pt"],["2","±2 pts"],["atmost","Or fewer"]].forEach(([r,lab])=>{
     const mm=match(S.n,S.pts,r,S.excl),c=wilson(mm.k,mm.n);
-    rt+='<tr><td style="text-align:left">'+lab+" ("+ruleText(S.pts,r)+")</td><td>"+mm.k+" of "+mm.n+"</td><td>"+(mm.n?pct(mm.k/mm.n):"–")+"</td><td>"+(c?pct(c[0])+" to "+pct(c[1]):"–")+"</td></tr>";
+    S.rules.push({lab,txt:ruleText(S.pts,r),k:mm.k,n:mm.n,share:mm.n?pct(mm.k/mm.n):"–",ci:c?pct(c[0])+" to "+pct(c[1]):"–"});
+    rt+='<tr'+(r===rule?' class="cur"':'')+'><td style="text-align:left">'+lab+" ("+ruleText(S.pts,r)+")</td><td>"+mm.k+" of "+mm.n+"</td><td>"+(mm.n?pct(mm.k/mm.n):"–")+"</td><td>"+(c?pct(c[0])+" to "+pct(c[1]):"–")+"</td></tr>";
   });
   rt+="</tbody></table>";
-  h+="<details><summary>All matching rules</summary>"+rt+"</details>";
+  h+='<h3 class="h3">All matching rules</h3><div style="overflow-x:auto">'+rt+"</div>";
   // cases
   const sorted=m.list.slice().sort((a,b)=>a.p-b.p||a.c.season.localeCompare(b.c.season));
   const cap=100;
@@ -625,22 +659,57 @@ function renderCard(S){
   fitCard(card);
   scaleCard();
 }
-async function cardCanvas(){
-  const card=$("#card");
-  const clone=card.cloneNode(true);
-  clone.removeAttribute("id");
+function chartCardHTML(S,size){
+  const L=lineAt(S.n);
+  const dims={wide:[600,170],square:[330,150],portrait:[330,235],story:[330,330]}[size];
+  const nr=L.no_return<0?"none yet":L.no_return+" pts",z6=L.line60<0?"none yet":L.line60+" pts";
+  const dag=S.events.length?" †":"";
+  const head='<div class="chead"><span class="t">POINTS BY GAME</span><span class="d">'+esc(S.label)+"</span></div>";
+  const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games · "+(S.pts/S.n).toFixed(2)+" per game</div></div>";
+  const chart='<div>'+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],nohit:true})+'</div><div class="clegend"><span><i style="border-color:#ff5d5d"></i>no-return line</span><span><i style="border-color:#d8a31a"></i>60% line</span><span><i style="border-color:#14b8a6"></i>'+esc(S.team)+"</span>"+(S.N>38?"<span>dashed: games 39 to 42, 3 seasons only</span>":"")+"</div>";
+  const info='<div class="csim">Game '+S.n+": no-return line "+nr+" · 60% line "+z6+" · based on "+L.cases+" team-seasons ("+L.seasons+" seasons)</div>";
+  const foot='<div class="cfoot"><b>Describes past cases, not a prediction.</b>'+(S.events.length?" † Points deduction in this club’s season.":"")+"<br>databybrian.github.io/football-lab · Data: footballcsv, openfootball, football-data.co.uk</div>";
+  return head+'<div class="cmain col">'+team+chart+info+foot+"</div>";
+}
+function readoutCardHTML(S,size){
+  const m=S.m,ci=S.ci,rule=state.tol;
+  const dag=S.events.length?" †":"";
+  const head='<div class="chead"><span class="t">IN SIMILAR PAST CASES</span><span class="d">'+esc(S.label)+"</span></div>";
+  const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games · "+(S.pts/S.n).toFixed(2)+" per game</div></div>";
+  const st='<div class="cst '+S.statusCls+'">'+S.statusHTML+"</div>";
+  const big=m.n?'<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">past teams on <b>'+ruleText(S.pts,rule)+"</b> after game "+S.n+" were relegated: <b>"+pct(m.k/m.n)+'</b> <span style="color:#a8a8a8">(95% interval '+pct(ci[0])+" to "+pct(ci[1])+")</span></div>":'<div class="k">0 <small>of</small> 0</div><div class="x">No past team matches '+ruleText(S.pts,rule)+" after game "+S.n+".</div>";
+  const warn=S.warn?'<div class="cdash">'+esc(S.warn.text)+"</div>":"";
+  let tab="";
+  if(size!=="square"){
+    tab='<table class="ctab"><thead><tr><th>Match rule</th><th>k of n</th><th>Share</th><th>95% interval</th></tr></thead><tbody>'+S.rules.map(r=>"<tr><td>"+r.lab+" ("+r.txt+")</td><td>"+r.k+" of "+r.n+"</td><td>"+r.share+"</td><td>"+r.ci+"</td></tr>").join("")+"</tbody></table>";
+  }
+  const foot='<div class="cfoot"><b>Describes past cases, not a prediction.</b>'+(S.events.length?" † Points deduction in this club’s season.":"")+"<br>databybrian.github.io/football-lab · Data: footballcsv, openfootball, football-data.co.uk</div>";
+  return head+'<div class="cmain col">'+team+st+'<div class="chl">'+big+"</div>"+warn+tab+foot+"</div>";
+}
+function htmlFor(kind,S,size){
+  if(kind==="chart")return chartCardHTML(S,size);
+  if(kind==="readout")return readoutCardHTML(S,size);
+  return cardHTML(S,size);
+}
+async function buildCanvas(kind){
+  const S=lastS,size=state.size;
   const box=document.createElement("div");
-  box.className="offscreen";box.appendChild(clone);document.body.appendChild(box);
+  box.className="offscreen";
+  const card=document.createElement("div");
+  card.className="card "+size;
+  card.innerHTML=htmlFor(kind,S,size);
+  box.appendChild(card);document.body.appendChild(box);
   try{
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    fitCard(card);
     const w=card.offsetWidth;
     const scale=w>=600?1920/w:1080/w;
-    return await html2canvas(clone,{scale:scale,backgroundColor:"#0b0b0b",logging:false,useCORS:false});
+    return await html2canvas(card,{scale:scale,backgroundColor:"#0b0b0b",logging:false,useCORS:false});
   }finally{document.body.removeChild(box)}
 }
-function fileName(){
+function fileName(kind,ext){
   const S=lastS;
-  return "football-lab-"+S.team.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-g"+S.n+"-"+state.size+".png";
+  return "football-lab-"+S.team.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-g"+S.n+"-"+kind+"-"+state.size+"."+(ext||"png");
 }
 function toBlob(c){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("Could not make the image")),"image/png"))}
 function download(blob,name){
@@ -648,26 +717,40 @@ function download(blob,name){
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-async function saveCard(){
-  const msg=$("#sharemsg");msg.className="msg";msg.textContent="Making the image…";
+async function saveKind(kind,msg){
+  msg.className="msg";msg.textContent="Making the image…";
   try{
-    const c=await cardCanvas();const b=await toBlob(c);
-    download(b,fileName());
+    const c=await buildCanvas(kind);const b=await toBlob(c);
+    download(b,fileName(kind));
     msg.className="msg ok";msg.textContent="Saved "+c.width+"×"+c.height+" PNG.";
   }catch(e){msg.className="msg err";msg.textContent="Could not save: "+e.message}
+}
+async function saveAll(){
+  const msg=$("#zipmsg");msg.className="msg";msg.textContent="Making 3 images…";
+  try{
+    if(typeof JSZip==="undefined")throw new Error("the zip library did not load");
+    const zip=new JSZip();
+    for(const kind of ["chart","readout","share"]){
+      const c=await buildCanvas(kind);
+      zip.file(fileName(kind),await toBlob(c));
+    }
+    const z=await zip.generateAsync({type:"blob"});
+    download(z,fileName("all","zip"));
+    msg.className="msg ok";msg.textContent="Saved a zip with 3 PNGs (chart, readout, share card).";
+  }catch(e){msg.className="msg err";msg.textContent="Could not save the zip: "+e.message}
 }
 async function copyCard(){
   const msg=$("#sharemsg");msg.className="msg";msg.textContent="Making the image…";
   try{
-    const c=await cardCanvas();const b=await toBlob(c);
+    const c=await buildCanvas("share");const b=await toBlob(c);
     if(navigator.clipboard&&window.ClipboardItem){
       try{await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);msg.className="msg ok";msg.textContent="Image copied.";return}catch(e){}
     }
-    const f=new File([b],fileName(),{type:"image/png"});
+    const f=new File([b],fileName("share"),{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
       try{await navigator.share({files:[f]});msg.className="msg ok";msg.textContent="Shared.";return}catch(e){if(e&&e.name==="AbortError"){msg.textContent="";return}}
     }
-    download(b,fileName());
+    download(b,fileName("share"));
     msg.className="msg warn";msg.textContent="Copy is not available here, so the PNG was downloaded instead.";
   }catch(e){msg.className="msg err";msg.textContent="Could not copy: "+e.message}
 }
@@ -715,7 +798,10 @@ function bind(){
   ch.addEventListener("pointercancel",()=>{down=false});
   $$("#tol button").forEach(b=>b.onclick=()=>{state.tol=b.dataset.t;$$("#tol button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
   $$("#sizes button").forEach(b=>b.onclick=()=>{state.size=b.dataset.s;$$("#sizes button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(lastS)renderCard(lastS)});
-  $("#btn-save").onclick=saveCard;
+  $("#btn-save").onclick=()=>saveKind("share",$("#sharemsg"));
+  $("#btn-save-chart").onclick=()=>saveKind("chart",$("#msg-chart"));
+  $("#btn-save-readout").onclick=()=>saveKind("readout",$("#msg-readout"));
+  $("#btn-zip").onclick=saveAll;
   $("#btn-copy").onclick=copyCard;
   window.addEventListener("resize",()=>{if(lastS)scaleCard()});
 }
