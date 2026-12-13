@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Football Lab</title>
+<meta name="description" content="A team is on P points after N games. Is it really in a relegation fight? Real Premier League results from 1992-93, plain counting, no predictions. Free, no sign-up, runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Football Lab">
+<meta property="og:title" content="Football Lab: is your team really in a relegation fight?">
+<meta property="og:description" content="See how teams on the same points after the same number of games fared, across 34 Premier League seasons. Real results, honest sample sizes, no predictions.">
+<meta property="og:url" content="https://databybrian.github.io/football-lab/">
+<meta property="og:image" content="https://databybrian.github.io/football-lab/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Football Lab share card showing how many past Premier League teams on the same points were relegated, with a chart of the no-return and 60% lines">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Football Lab: is your team really in a relegation fight?">
+<meta name="twitter:description" content="Past Premier League teams on the same points after the same games: how many went down? Plain counting, no predictions.">
+<meta name="twitter:image" content="https://databybrian.github.io/football-lab/og-image.png">
+<style>
+:root{
+  --bg:#0b0b0b; --panel:#161616; --panel2:#1e1e1e; --line:#2a2a2a;
+  --text:#f2f2f2; --muted:#a8a8a8; color-scheme:dark;
+  --g:#14b8a6; --gt:rgba(20,184,166,.14); --chip:#04201c;
+  --red:#ff5d5d; --redt:rgba(255,93,93,.14);
+  --amber:#d8a31a; --amberlt:#e8b83a; --ambert:rgba(216,163,26,.14);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Segoe UI",Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+a{color:var(--g)}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1.top{margin:0 0 4px;font-size:26px}
+.sub{margin:0 0 14px;color:var(--muted);font-size:14px}
+.q{margin:16px 0 10px;font-size:1.05rem}
+.q b{color:var(--g)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px;margin:12px 0}
+.panel h2{margin:0 0 8px;font-size:1rem}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tabs button,.seg button,.btn{min-height:44px;border-radius:3px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;padding:0 14px;cursor:pointer}
+.tabs button{flex:1}
+.tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--g);color:var(--chip);border-color:var(--g);font-weight:600}
+.btn.primary{background:var(--g);color:var(--chip);border-color:var(--g);font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:0 12px;min-width:56px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:6px 0 2px}
+select,textarea{width:100%;min-height:44px;background:#0f0f0f;color:var(--text);border:1px solid var(--line);border-radius:3px;font:inherit;padding:8px}
+textarea{min-height:130px;font-family:Consolas,Menlo,monospace;font-size:.85rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint{color:var(--muted);font-size:.8rem;margin:6px 0 0}
+.msg{font-size:.85rem;margin:6px 0 0}
+.msg.warn{color:var(--amberlt)} .msg.err{color:var(--red)} .msg.ok{color:var(--g)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:.75rem}
+th:nth-child(2),td:nth-child(2){text-align:left}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel2)}
+tbody tr.sel{background:var(--gt);outline:1px solid var(--g)}
+tbody tr.cut td{border-top:2px dashed var(--red)}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.72rem;font-weight:600;white-space:nowrap}
+.chip.nr{background:var(--redt);color:#ff8a8a}
+.chip.z60{background:var(--ambert);color:var(--amberlt)}
+.chip.ok{background:var(--gt);color:var(--g)}
+.chart-box{width:100%}
+.chart-box svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stepper{display:flex;gap:8px;align-items:center;margin:6px 0}
+.stepper .btn{width:48px;padding:0;font-size:1.2rem}
+.stepper input[type=range]{flex:1;min-height:44px;accent-color:var(--g)}
+.stepper .lab{min-width:92px;text-align:center;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.info{font-size:.85rem;color:var(--muted);margin-top:6px}
+.big{font-size:2.4rem;font-weight:700;line-height:1.1}
+.big small{font-size:1rem;font-weight:400;color:var(--muted)}
+.hl{background:var(--gt);border-left:4px solid var(--g);border-radius:3px;padding:10px 12px;margin:8px 0}
+.dash{border:1.5px dashed var(--amber);border-radius:3px;padding:8px 10px;margin:8px 0;color:var(--amberlt);font-size:.88rem}
+.status{padding:8px 10px;border-radius:3px;margin:8px 0;font-size:.92rem}
+.status.nr{background:var(--redt);border-left:4px solid var(--red)}
+.status.z60{background:var(--ambert);border-left:4px solid var(--amber)}
+.status.ok{background:var(--panel2);border-left:4px solid var(--muted)}
+details{margin:8px 0}
+summary{cursor:pointer;color:var(--g);min-height:32px}
+.foot{font-size:.85rem;color:var(--muted)}
+.foot p{margin:6px 0}
+.small{font-size:.8rem;color:var(--muted)}
+#cases{max-height:300px;overflow:auto}
+#cases table{font-size:.8rem}
+.nowrap{white-space:nowrap}
+/* ---------- share card ---------- */
+.cardwrap{width:100%;overflow:hidden}
+.scaler{transform-origin:top left}
+.card{--s:1;font-size:calc(11px * var(--s));background:var(--panel);color:var(--text);overflow:hidden;display:flex;flex-direction:column;font-family:"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.3;border:1px solid #222}
+.card.wide{width:640px;height:360px}
+.card.square{width:360px;height:360px}
+.card.story{width:360px;height:640px}
+.card.portrait{width:360px;height:450px}
+.chead{background:#000;display:flex;align-items:center;justify-content:space-between;padding:.7em 1em .7em 1.3em;border-left:.55em solid var(--g);flex:none}
+.chead .t{font-weight:700;letter-spacing:.06em;font-size:1em}
+.chead .d{background:var(--gt);color:var(--g);border-radius:99em;padding:.2em .8em;font-size:.9em;font-weight:600}
+.cmain{flex:1;min-height:0;overflow:hidden;padding:1.1em 1.3em;display:flex;flex-direction:column;gap:.7em;background:var(--panel)}
+.card.wide .cmain{flex-direction:row;gap:1.2em}
+.ccol{display:flex;flex-direction:column;gap:.7em;min-width:0}
+.card.wide .ccol.l{flex:1.35}
+.card.wide .ccol.r{flex:1;align-items:center;justify-content:center}
+.cteam{font-size:2em;font-weight:800;line-height:1.1}
+.cpts{font-size:1.15em;color:var(--g);font-weight:600}
+.chl{background:var(--gt);border-left:.4em solid var(--g);border-radius:.4em;padding:.7em .9em}
+.chl .k{font-size:2.6em;font-weight:800;line-height:1}
+.chl .k small{font-size:.4em;font-weight:500;color:var(--muted)}
+.chl .x{font-size:1em;margin-top:.2em}
+.csim{font-size:.9em;color:var(--muted)}
+.cchips{display:flex;gap:.5em;flex-wrap:wrap}
+.cchips .chip{font-size:.9em}
+.cdash{border:1.5px dashed #d8a31a;border-radius:.4em;padding:.5em .7em;color:#e8b83a;font-size:.92em}
+.cfoot{margin-top:auto;font-size:.8em;color:var(--muted)}
+.cfoot b{color:var(--text)}
+.clegend{font-size:.78em;color:var(--muted);display:flex;gap:.9em;flex-wrap:wrap;justify-content:center}
+.clegend i{display:inline-block;width:1.4em;border-top:.25em solid;vertical-align:middle;margin-right:.3em}
+.offscreen{position:fixed;left:-10000px;top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="top">Football Lab</h1>
+<p class="sub">Relegation Reality Check · Premier League, 1992-93 to now</p>
+
+<p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it really in a relegation fight? Here is what happened to teams in the same spot. <span class="small">Plain counting on real results. Not a prediction, no odds.</span></p>
+
+<div class="tabs" role="tablist">
+  <button id="tab-current" aria-pressed="true">This season</button>
+  <button id="tab-past" aria-pressed="false">Past seasons</button>
+</div>
+
+<div id="loadmsg" class="msg"></div>
+
+<section id="panel-current" class="panel">
+  <h2>Current table</h2>
+  <label for="paste">One team per line: Team, Played, Points</label>
+  <textarea id="paste" spellcheck="false" autocapitalize="off" placeholder="Arsenal, 14, 31&#10;Everton, 14, 18"></textarea>
+  <div class="row" style="margin-top:8px">
+    <button class="btn primary" id="btn-use">Use this table</button>
+    <button class="btn" id="btn-load">Load 2026-27 table</button>
+    <button class="btn" id="btn-clear">Clear</button>
+  </div>
+  <p class="hint">Extra columns are fine: the first number is read as played and the last as points. Ranks at the start of a line are ignored. Club names like “Man Utd” are matched to full names. Nothing is uploaded; it all stays on your device. A sample file is in <code>examples/sample-table.csv</code>.</p>
+  <div id="parsemsg"></div>
+  <div style="overflow-x:auto;margin-top:8px">
+  <table id="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th>Pts</th><th>PPG</th><th>Past cases</th></tr></thead><tbody></tbody></table>
+  </div>
+  <p class="hint" id="tblhint">Tap a team to see its chart and numbers. Ties on points are marked “=” (goal difference is not used).</p>
+</section>
+
+<section id="panel-past" class="panel" hidden>
+  <h2>Past seasons</h2>
+  <div class="two">
+    <div><label for="sel-season">Season</label><select id="sel-season"></select></div>
+    <div><label for="sel-team">Team (by final position)</label><select id="sel-team"></select></div>
+  </div>
+  <p class="info" id="pastinfo"></p>
+</section>
+
+<section id="main" hidden>
+<section class="panel">
+  <h2 id="chart-title">Points after each game</h2>
+  <div class="stepper">
+    <button class="btn" id="g-minus" aria-label="Previous game">‹</button>
+    <input type="range" id="g-range" min="1" max="38" value="1" aria-label="Game number">
+    <button class="btn" id="g-plus" aria-label="Next game">›</button>
+    <span class="lab" id="g-lab"></span>
+  </div>
+  <div class="chart-box" id="chart"></div>
+  <div class="legend" id="legend"></div>
+  <p class="info" id="chartinfo"></p>
+</section>
+
+<section class="panel" id="readout-panel">
+  <h2>In similar past cases</h2>
+  <div class="seg" id="tol" role="group" aria-label="How to match past teams">
+    <button data-t="0" aria-pressed="false">Exactly</button>
+    <button data-t="1" aria-pressed="true">±1 pt</button>
+    <button data-t="2" aria-pressed="false">±2 pts</button>
+    <button data-t="atmost" aria-pressed="false">Or fewer</button>
+  </div>
+  <div id="readout"></div>
+</section>
+
+<section class="panel foot" id="notes"></section>
+
+<section class="panel">
+  <h2>Share card</h2>
+  <div class="seg" id="sizes" role="group" aria-label="Card size">
+    <button data-s="wide" aria-pressed="true">16:9</button>
+    <button data-s="square" aria-pressed="false">Square</button>
+    <button data-s="portrait" aria-pressed="false">4:5</button>
+    <button data-s="story" aria-pressed="false">Story</button>
+  </div>
+  <div class="cardwrap" id="cardwrap" style="margin-top:10px"><div class="scaler" id="scaler"><div class="card wide" id="card"></div></div></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn primary" id="btn-save">Save PNG</button>
+    <button class="btn" id="btn-copy">Copy image</button>
+  </div>
+  <p class="msg" id="sharemsg" aria-live="polite"></p>
+</section>
+</section>
+
+<section class="panel foot" id="about">
+  <h2>How this works</h2>
+  <p><b>No-return line.</b> After n games: the lowest points total ever reached at that point by a team that stayed up, minus 1. At or below it, no past team has survived.</p>
+  <p><b>60% line.</b> After n games: the highest total at or below which at least 60% of past teams were relegated, never allowed to fall as n rises.</p>
+  <p><b>Similar past cases.</b> Past team-seasons with a similar points total after the same number of games. We show “k of n”, a 95% Wilson score interval (E. B. Wilson, 1927) and a warning when n is small. This describes what happened. It does not say what will happen.</p>
+  <p>Lines count game numbers, not share of the season. 1992-93 to 1994-95 had 22 teams and 42 games (1994-95 had 4 relegation places), so the same game number is earlier in those seasons. Games 39 to 42 exist only in those 3 seasons. A deduction counts from the date it applied, so a club can be on few points while a deduction is in force and still stay up.</p>
+  <p id="srcline"></p>
+  <p class="small">The 60% line was rebuilt after the original notebook was lost. It matches a summary of that notebook at games 14, 16, 20, 24 and 30. No betting content: no odds, tips or signals.</p>
+</section>
+</div>
+
+<script src="lib/html2canvas.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MINUS="\u2212";
+let LINES=null,TG=null,CUR=null,META=null,CFG=null,POOL=[],CANON=new Map(),ALIAS={};
+const state={mode:"current",tol:"1",size:"wide",
+  cur:{rows:[],idx:-1,n:null},
+  past:{season:"2023-24",team:"Everton",n:13}};
+let lastS=null;
+
+/* ---------------- helpers ---------------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function fmtDate(iso){const d=new Date(iso+"T00:00:00Z");return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+d.getUTCFullYear()}
+function sgn(n){return n>0?"+"+n:n<0?MINUS+Math.abs(n):"0"}
+function pct(x){return Math.round(x*100)+"%"}
+function ordinal(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+function wilson(k,n){
+  if(!n)return null;
+  const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+  return [Math.max(0,c-h),Math.min(1,c+h)];
+}
+function lineAt(n){return LINES[n-1]}
+function sampleWarn(cases,n){
+  if(n>38)return {lvl:2,text:"Only 3 seasons (1992-93 to 1994-95) reach game "+n+", so every figure at this game number rests on very few teams."};
+  if(cases===0)return {lvl:2,text:"No comparable past teams."};
+  if(cases<10)return {lvl:2,text:"Very small sample ("+cases+(cases===1?" team":" teams")+"). Treat this as an anecdote, not a pattern."};
+  if(cases<30)return {lvl:1,text:"Small sample ("+cases+(cases===1?" team":" teams")+"). The interval is wide; read it with care."};
+  return null;
+}
+
+/* ---------------- data ---------------- */
+async function loadJSON(p){const r=await fetch(p,{cache:"no-cache"});if(!r.ok)throw new Error(p+" returned "+r.status);return r.json()}
+async function init(){
+  try{
+    const [l,t,c,m]=await Promise.all([loadJSON("data/epl_lines.json"),loadJSON("data/epl_teamgames.json"),loadJSON("data/epl_current.json"),loadJSON("data/meta.json")]);
+    LINES=l.lines;TG=t;CUR=c;META=m;LINES.defs=l.definitions;
+  }catch(e){
+    $("#loadmsg").className="msg err";
+    $("#loadmsg").textContent="Could not load the data files ("+e.message+"). Open this page from GitHub Pages or a local web server (python -m http.server), not by double-clicking the file.";
+    return;
+  }
+  try{CFG=await loadJSON("config/leagues.json");ALIAS=(CFG.leagues.epl.aliases)||{}}catch(e){CFG=null}
+  buildPool();
+  bind();
+  $("#paste").value=curAsText();
+  useTable();
+  fillSeasonSelect();
+  $("#srcline").innerHTML="Data: footballcsv/england and openfootball/england (CC0); current season scores from football-data.co.uk (scores only, attributed). Built "+esc(META.generated)+". Details in <a href=\"DATA_SOURCES.md\">DATA_SOURCES.md</a>.";
+}
+function buildPool(){
+  POOL=[];
+  for(const [season,teams] of Object.entries(TG.seasons)){
+    for(const [team,r] of Object.entries(teams)){
+      POOL.push({season,team,cum:r.cum,games:r.cum.length,final_pts:r.final_pts,final_rank:r.final_rank,relegated:r.relegated,net:r.net_adjustment,events:r.events||[]});
+      CANON.set(team.toLowerCase(),team);
+    }
+  }
+  CUR.table.forEach(r=>CANON.set(r.team.toLowerCase(),r.team));
+  for(const [k,v] of Object.entries(ALIAS)){CANON.set(k.toLowerCase(),v)}
+}
+function match(n,pts,rule,excl){
+  const list=[];
+  for(const c of POOL){
+    if(c.cum.length<n)continue;
+    if(excl&&c.season===excl.season&&c.team===excl.team)continue;
+    const p=c.cum[n-1];
+    const ok=rule==="atmost"?p<=pts:Math.abs(p-pts)<=Number(rule);
+    if(ok)list.push({c,p});
+  }
+  return {n:list.length,k:list.filter(o=>o.c.relegated).length,list};
+}
+function ruleText(pts,rule){
+  if(rule==="0")return "exactly "+pts+" pts";
+  if(rule==="atmost")return pts+" pts or fewer";
+  const d=Number(rule);return Math.max(0,pts-d)+"\u2013"+(pts+d)+" pts";
+}
+
+/* ---------------- current table ---------------- */
+function curAsText(){return CUR.table.map(r=>r.team+", "+r.played+", "+r.pts).join("\n")}
+function canon(name){
+  const key=name.replace(/\s+/g," ").trim().toLowerCase();
+  return CANON.get(key)||name.replace(/\s+/g," ").trim();
+}
+function parseTable(text){
+  const rows=[],warn=[],seen=new Set();let extra=false;
+  text.split(/\r?\n/).forEach((raw,i)=>{
+    let line=raw.trim();
+    if(!line)return;
+    let name,tokens;
+    if(/[,;\t]/.test(line)){
+      const parts=line.split(/[,;\t]/).map(s=>s.trim()).filter(s=>s!=="");
+      let idx=0;
+      if(/^\d+\.?$/.test(parts[0])&&parts.length>1&&!/^[-+]?\d+$/.test(parts[1]))idx=1;
+      name=parts[idx].replace(/^\d+[.)]\s*/,"");tokens=parts.slice(idx+1);
+    }else{
+      line=line.replace(/^\d{1,2}[.)]?\s+(?=\D)/,"");
+      const m=line.match(/^([^\d]*?[^\d\s])\s+([-+]?\d.*)$/);
+      if(!m){ if(i>0||/\d/.test(line))warn.push("Line "+(i+1)+": could not find numbers, skipped."); return; }
+      name=m[1];tokens=m[2].split(/\s+/);
+    }
+    const nums=tokens.map(t=>t.replace(/^\+/,"")).filter(t=>/^-?\d+$/.test(t)).map(Number);
+    if(!/[A-Za-z]/.test(name))return;
+    if(nums.length<2){ if(i>0)warn.push("Line "+(i+1)+" (“"+name+"”): needs played and points, skipped."); return; }
+    if(nums.length>2)extra=true;
+    const played=nums[0],pts=nums[nums.length-1];
+    const team=canon(name);
+    if(!Number.isInteger(played)||played<1||played>42){warn.push(team+": played = "+played+" is outside 1 to 42, skipped.");return}
+    if(pts<0||pts>3*played){warn.push(team+": "+pts+" points after "+played+" games is not possible, skipped.");return}
+    if(seen.has(team)){warn.push(team+" appears twice; the first line is used.");return}
+    seen.add(team);
+    rows.push({team,played,pts,order:rows.length});
+  });
+  if(extra)warn.push("Extra columns found: used the first number as played and the last as points. Check the table below.");
+  return {rows,warn};
+}
+function sortRows(rows){
+  return rows.slice().sort((a,b)=>b.pts-a.pts||a.order-b.order);
+}
+function useTable(){
+  const {rows,warn}=parseTable($("#paste").value);
+  const box=$("#parsemsg");
+  box.innerHTML="";
+  if(!rows.length){
+    box.innerHTML='<p class="msg err">No teams found. Use one line per team, like “Arsenal, 14, 31”.</p>';
+    state.cur.rows=[];state.cur.idx=-1;renderTable();render();return;
+  }
+  if(warn.length)box.innerHTML=warn.slice(0,6).map(w=>'<p class="msg warn">'+esc(w)+"</p>").join("")+(warn.length>6?'<p class="msg warn">…and '+(warn.length-6)+" more.</p>":"");
+  else box.innerHTML='<p class="msg ok">'+rows.length+(rows.length===1?" team":" teams")+" read.</p>";
+  const prev=state.cur.rows[state.cur.idx];
+  state.cur.rows=sortRows(rows);
+  let idx=prev?state.cur.rows.findIndex(r=>r.team===prev.team):-1;
+  if(idx<0){const mu=state.cur.rows.findIndex(r=>r.team==="Manchester United");idx=mu>=0?mu:0}
+  state.cur.idx=idx;state.cur.n=null;
+  renderTable();render();
+}
+function curPath(row){
+  const t=CUR.table.find(r=>r.team===row.team);
+  if(!t)return null;
+  if(row.played>t.cum.length)return null;
+  if(t.cum[row.played-1]!==row.pts)return null;
+  return t.cum.slice(0,row.played);
+}
+function renderTable(){
+  const tb=$("#tbl tbody");tb.innerHTML="";
+  const rows=state.cur.rows;
+  const rules=CUR.rules;
+  const full=rows.length===rules.teams;
+  rows.forEach((r,i)=>{
+    const higher=rows.filter(x=>x.pts>r.pts).length;
+    const tied=rows.filter(x=>x.pts===r.pts).length>1;
+    const L=lineAt(Math.min(r.played,42));
+    let chip='<span class="chip ok">above both</span>';
+    if(r.pts<=L.no_return&&L.no_return>=0)chip='<span class="chip nr">no-return</span>';
+    else if(r.pts<=L.line60&&L.line60>=0)chip='<span class="chip z60">60% zone</span>';
+    const tr=document.createElement("tr");
+    if(i===state.cur.idx)tr.className="sel";
+    if(full&&i===rows.length-rules.rel_spots)tr.className+=" cut";
+    tr.innerHTML="<td>"+(tied?"=":"")+(higher+1)+"</td><td>"+esc(r.team)+"</td><td>"+r.played+"</td><td><b>"+r.pts+"</b></td><td>"+(r.pts/r.played).toFixed(2)+"</td><td>"+chip+"</td>";
+    tr.tabIndex=0;
+    const pick=()=>{state.cur.idx=i;state.cur.n=null;renderTable();render();$("#main").scrollIntoView({behavior:"smooth",block:"start"})};
+    tr.addEventListener("click",pick);
+    tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
+    tb.appendChild(tr);
+  });
+  $("#tblhint").textContent="Tap a team to see its chart and numbers. Ties on points are marked “=” (goal difference is not used)."+(full?" The dashed line marks the bottom "+rules.rel_spots+" places.":"")+" “Past cases” compares each team with the lines at its own game number.";
+}
+
+/* ---------------- past seasons ---------------- */
+function fillSeasonSelect(){
+  const ss=Object.keys(TG.seasons).sort().reverse();
+  $("#sel-season").innerHTML=ss.map(s=>'<option value="'+s+'">'+s+"</option>").join("");
+  $("#sel-season").value=state.past.season;
+  fillTeamSelect();
+}
+function fillTeamSelect(){
+  const teams=Object.entries(TG.seasons[state.past.season]).sort((a,b)=>a[1].final_rank-b[1].final_rank);
+  $("#sel-team").innerHTML=teams.map(([t,r])=>'<option value="'+esc(t)+'">'+r.final_rank+". "+esc(t)+"</option>").join("");
+  if(!TG.seasons[state.past.season][state.past.team])state.past.team=teams[0][0];
+  $("#sel-team").value=state.past.team;
+}
+
+/* ---------------- selection ---------------- */
+function getSel(){
+  if(state.mode==="current"){
+    const row=state.cur.rows[state.cur.idx];
+    if(!row)return null;
+    const path=curPath(row);
+    const maxN=row.played;
+    let n=state.cur.n==null?row.played:state.cur.n;
+    if(!path)n=row.played;
+    n=Math.max(1,Math.min(maxN,n));
+    const pts=path?path[n-1]:row.pts;
+    let events=[];
+    try{events=((CFG.leagues.epl.point_events||{})[CUR.season]||[]).filter(e=>e.team===row.team)}catch(e){}
+    return {mode:"current",team:row.team,season:CUR.season,n,pts,path,maxN,N:CUR.rules.games,events,net:events.reduce((a,e)=>a+e.delta,0),excl:null,fixed:!path,label:CUR.season+" · after "+row.played+" games"};
+  }
+  const rec=TG.seasons[state.past.season]&&TG.seasons[state.past.season][state.past.team];
+  if(!rec)return null;
+  const N=rec.cum.length;
+  const n=Math.max(1,Math.min(N,state.past.n));
+  return {mode:"past",team:state.past.team,season:state.past.season,n,pts:rec.cum[n-1],path:rec.cum,maxN:N,N,events:rec.events||[],net:rec.net_adjustment||0,excl:{season:state.past.season,team:state.past.team},fixed:false,rec,label:state.past.season+" · game "+n};
+}
+
+/* ---------------- chart ---------------- */
+function chartSVG(o){
+  const W=o.w||360,H=o.h||250,compact=!!o.compact;
+  const m=compact?{l:22,r:6,t:6,b:16}:{l:28,r:10,t:10,b:24};
+  const fs=compact?8:10;
+  const N=o.N;
+  let ymax=10;
+  for(let n=1;n<=Math.min(N,42);n++){const L=lineAt(n);ymax=Math.max(ymax,L.line60,L.no_return)}
+  if(o.path)ymax=Math.max(ymax,...o.path);
+  ymax=Math.max(ymax,o.pts);
+  ymax=Math.ceil(ymax/10)*10;
+  const x=n=>m.l+(n-1)/(N-1)*(W-m.l-m.r);
+  const y=v=>H-m.b-v/ymax*(H-m.t-m.b);
+  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Points after each game compared with the no-return and 60% lines" font-family="Segoe UI, Helvetica, Arial, sans-serif">';
+  const step=ymax>60?20:10;
+  for(let v=0;v<=ymax;v+=step){
+    s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#2a2a2a" stroke-width="1"/>';
+    s+='<text x="'+(m.l-4)+'" y="'+(y(v)+3)+'" fill="#9a9a9a" font-size="'+fs+'" text-anchor="end">'+v+"</text>";
+  }
+  const xt=[];for(let n=5;n<=N;n+=5)xt.push(n);xt.unshift(1);if(N%5!==0&&N-xt[xt.length-1]>2)xt.push(N);
+  xt.forEach(n=>{s+='<text x="'+x(n)+'" y="'+(H-m.b+fs+4)+'" fill="#9a9a9a" font-size="'+fs+'" text-anchor="middle">'+n+"</text>"});
+  // line helpers
+  const runs=(key,from,to)=>{
+    const out=[];let cur=[];
+    for(let n=from;n<=to;n++){const v=lineAt(n)[key];if(v<0){if(cur.length)out.push(cur);cur=[]}else cur.push([x(n),y(v)])}
+    if(cur.length)out.push(cur);return out;
+  };
+  const d=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const lastSolid=Math.min(N,38);
+  // red zone fill under no-return line
+  runs("no_return",1,lastSolid).forEach(r=>{
+    s+='<path d="'+d(r)+" L"+r[r.length-1][0].toFixed(1)+" "+y(0)+" L"+r[0][0].toFixed(1)+" "+y(0)+' Z" fill="rgba(255,93,93,0.12)"/>';
+  });
+  [["no_return","#ff5d5d"],["line60","#d8a31a"]].forEach(([key,col])=>{
+    runs(key,1,lastSolid).forEach(r=>{s+='<path d="'+d(r)+'" fill="none" stroke="'+col+'" stroke-width="'+(compact?1.8:2.2)+'" stroke-linejoin="round"/>'});
+    if(N>38){
+      const seg=[[x(38),y(Math.max(0,lineAt(38)[key]))]];
+      for(let n=39;n<=N;n++)seg.push([x(n),y(Math.max(0,lineAt(n)[key]))]);
+      s+='<path d="'+d(seg)+'" fill="none" stroke="'+col+'" stroke-width="'+(compact?1.8:2.2)+'" stroke-dasharray="4 3"/>';
+    }
+  });
+  // team path
+  if(o.path){
+    const pp=o.path.map((v,i)=>[x(i+1),y(v)]);
+    s+='<path d="'+d(pp)+'" fill="none" stroke="#14b8a6" stroke-width="'+(compact?2:2.4)+'" stroke-linejoin="round"/>';
+  }
+  // crosshair + marker
+  s+='<line x1="'+x(o.n)+'" x2="'+x(o.n)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="3 3"/>';
+  s+='<circle cx="'+x(o.n)+'" cy="'+y(o.pts)+'" r="'+(compact?4:5.5)+'" fill="#14b8a6" stroke="#ffffff" stroke-width="1.5"/>';
+  if(!o.compact){
+    s+='<rect class="hit" x="'+m.l+'" y="0" width="'+(W-m.l-m.r)+'" height="'+H+'" fill="transparent" data-ml="'+m.l+'" data-mr="'+m.r+'" data-w="'+W+'" data-N="'+N+'"/>';
+  }
+  s+="</svg>";
+  return s;
+}
+function renderChart(S){
+  $("#chart-title").textContent=S.team+", "+S.season;
+  $("#chart").innerHTML=chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:360,h:250});
+  const rng=$("#g-range");
+  rng.max=S.maxN;rng.min=1;rng.value=S.n;rng.disabled=S.fixed||S.maxN<2;
+  $("#g-minus").disabled=S.fixed||S.n<=1;
+  $("#g-plus").disabled=S.fixed||S.n>=S.maxN;
+  $("#g-lab").textContent="Game "+S.n;
+  const L=lineAt(S.n);
+  const nrTxt=L.no_return<0?"none yet":L.no_return+" pts";
+  const z6=L.line60<0?"none yet":L.line60+" pts";
+  $("#chartinfo").innerHTML="<b>Game "+S.n+":</b> "+esc(S.team)+" "+S.pts+" pts · no-return line "+nrTxt+" · 60% line "+z6+" · based on "+L.cases+" team-seasons ("+L.seasons+(L.seasons===1?" season)":" seasons)")+(S.fixed?'<br>Only the table was entered, so the game number is fixed at '+S.n+".":"");
+  const lg=[];
+  lg.push('<span><i style="border-color:#ff5d5d"></i>No-return line</span>');
+  lg.push('<span><i style="border-color:#d8a31a"></i>60% line</span>');
+  lg.push('<span><i style="border-color:#14b8a6"></i>'+esc(S.team)+"</span>");
+  if(S.N>38)lg.push('<span>Dashed: games 39 to 42, only 3 seasons</span>');
+  $("#legend").innerHTML=lg.join("");
+}
+function chartPointer(e){
+  const svg=$("#chart svg");if(!svg||!lastS||lastS.fixed)return;
+  const hit=svg.querySelector(".hit");if(!hit)return;
+  const r=svg.getBoundingClientRect();
+  const W=Number(hit.dataset.w),ml=Number(hit.dataset.ml),mr=Number(hit.dataset.mr),N=Number(hit.dataset.n);
+  const px=(e.clientX-r.left)/r.width*W;
+  let n=Math.round((px-ml)/(W-ml-mr)*(N-1))+1;
+  n=Math.max(1,Math.min(lastS.maxN,n));
+  setN(n);
+}
+function setN(n){
+  if(state.mode==="current")state.cur.n=n;else state.past.n=n;
+  render();
+}
+
+/* ---------------- readout ---------------- */
+function eventList(events){
+  return events.map(e=>fmtDate(e.date)+": "+sgn(e.delta)+" pts ("+esc(e.note)+")").join("; ");
+}
+function renderReadout(S){
+  const L=lineAt(S.n);
+  const rule=state.tol;
+  const m=match(S.n,S.pts,rule,S.excl);
+  const ci=wilson(m.k,m.n);
+  const warn=sampleWarn(m.n,S.n);
+  S.m=m;S.ci=ci;S.warn=warn;
+  let h="";
+  // line status
+  const nrOK=L.no_return>=0,z6OK=L.line60>=0;
+  let cls="ok",txt;
+  if(nrOK&&S.pts<=L.no_return){
+    cls="nr";txt="<b>At or below the no-return line.</b> In the past, no team on "+S.pts+" pts or fewer after "+S.n+" games has stayed up ("+L.cases+" team-seasons"+(L.seasons<34?", "+L.seasons+" seasons only":"")+").";
+  }else if(z6OK&&S.pts<=L.line60){
+    cls="z60";txt="<b>Inside the 60% zone.</b> At least 60% of past teams on "+S.pts+" pts or fewer after "+S.n+" games went down. "+(nrOK?"That is "+(S.pts-L.no_return)+" above the no-return line.":"");
+  }else{
+    cls="ok";txt="<b>Above both lines.</b> "+(nrOK?S.pts-L.no_return+" pts above the no-return line":"No no-return line yet at this game number")+(z6OK?" and "+(S.pts-L.line60)+" above the 60% line":"")+". That is a description of past teams, not a guarantee.";
+  }
+  h+='<div class="status '+cls+'">'+txt+"</div>";
+  // k of n
+  if(m.n){
+    h+='<div class="hl"><div class="big">'+m.k+" <small>of</small> "+m.n+'</div><div>past teams on <b>'+ruleText(S.pts,rule)+"</b> after game "+S.n+" were relegated: <b>"+pct(m.k/m.n)+"</b>. 95% interval "+pct(ci[0])+" to "+pct(ci[1])+".</div></div>";
+  }else{
+    h+='<div class="hl"><div class="big">0 <small>of</small> 0</div><div>No past team matches <b>'+ruleText(S.pts,rule)+"</b> after game "+S.n+".</div></div>";
+  }
+  if(warn)h+='<div class="dash">'+esc(warn.text)+"</div>";
+  h+='<p class="small">“Similar” here means '+ruleText(S.pts,rule)+" after game "+S.n+", all seasons from 1992-93"+(S.excl?", leaving out this team-season itself":"")+".</p>";
+  // all rules table
+  let rt='<table><thead><tr><th style="text-align:left">Match rule</th><th>k of n</th><th>Share</th><th>95% interval</th></tr></thead><tbody>';
+  [["0","Exactly"],["1","±1 pt"],["2","±2 pts"],["atmost","Or fewer"]].forEach(([r,lab])=>{
+    const mm=match(S.n,S.pts,r,S.excl),c=wilson(mm.k,mm.n);
+    rt+='<tr><td style="text-align:left">'+lab+" ("+ruleText(S.pts,r)+")</td><td>"+mm.k+" of "+mm.n+"</td><td>"+(mm.n?pct(mm.k/mm.n):"–")+"</td><td>"+(c?pct(c[0])+" to "+pct(c[1]):"–")+"</td></tr>";
+  });
+  rt+="</tbody></table>";
+  h+="<details><summary>All matching rules</summary>"+rt+"</details>";
+  // cases
+  const sorted=m.list.slice().sort((a,b)=>a.p-b.p||a.c.season.localeCompare(b.c.season));
+  const cap=100;
+  let ct='<table><thead><tr><th style="text-align:left">Season</th><th>Team</th><th>Pts</th><th>Final</th><th>Pos</th><th>Result</th></tr></thead><tbody>';
+  sorted.slice(0,cap).forEach(o=>{
+    const dag=o.c.events.length?" †":"";
+    ct+='<tr><td style="text-align:left" class="nowrap">'+o.c.season+'</td><td style="text-align:left">'+esc(o.c.team)+dag+"</td><td>"+o.p+"</td><td>"+o.c.final_pts+"</td><td>"+o.c.final_rank+"</td><td>"+(o.c.relegated?"relegated":"stayed up")+"</td></tr>";
+  });
+  ct+="</tbody></table>";
+  h+="<details><summary>Show the "+m.n+" past cases</summary><div id=\"cases\">"+ct+(m.n>cap?'<p class="small">Showing the first '+cap+" of "+m.n+", lowest points first.</p>":"")+"</div></details>";
+  $("#readout").innerHTML=h;
+  // notes
+  let nh="";
+  if(S.events.length){
+    nh+="<p>† <b>"+esc(S.team)+" "+S.season+":</b> "+eventList(S.events)+". Net "+sgn(S.events.reduce((a,e)=>a+e.delta,0))+" pts. Game-by-game totals count a deduction from the first game after its date.</p>";
+  }
+  const withEv=m.list.filter(o=>o.c.events.length&&!(S.excl&&o.c.season===S.excl.season&&o.c.team===S.excl.team));
+  if(withEv.length){
+    nh+="<p>† Matching past cases with a points event that season: "+withEv.map(o=>esc(o.c.team)+" "+o.c.season+" (net "+sgn(o.c.net)+", "+o.p+" pts after game "+S.n+")").join("; ")+".</p>";
+  }
+  const old=m.list.filter(o=>o.c.games===42).length;
+  if(old)nh+="<p>"+old+" of the "+m.n+" matching cases are from 1992-95, when seasons had 42 games and 22 teams.</p>";
+  $("#notes").innerHTML=nh?"<h2>Footnotes</h2>"+nh:"";
+  $("#notes").hidden=!nh;
+}
+
+/* ---------------- share card ---------------- */
+function cardHTML(S,size){
+  const L=lineAt(S.n),m=S.m,ci=S.ci;
+  const ppg=(S.pts/S.n).toFixed(2);
+  const rule=state.tol;
+  const dag=(S.events.length)?" †":"";
+  let big=m.n?'<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">similar past teams were relegated: <b>'+pct(m.k/m.n)+'</b> <span style="color:#9a9a9a">(95% interval '+pct(ci[0])+" to "+pct(ci[1])+")</span></div>":'<div class="k">0 <small>of</small> 0</div><div class="x">No similar past teams.</div>';
+  const chips='<div class="cchips"><span class="chip nr">No-return line: '+(L.no_return<0?"none":L.no_return)+'</span><span class="chip z60">60% line: '+(L.line60<0?"none":L.line60)+"</span></div>";
+  const sim='<div class="csim">Similar = '+ruleText(S.pts,rule)+" after game "+S.n+", 1992-93 to 2025-26, "+(S.excl?"excluding this one":"all seasons")+".</div>";
+  const warn=S.warn?'<div class="cdash">'+esc(S.warn.text)+"</div>":"";
+  const foot='<div class="cfoot"><b>Describes past cases, not a prediction.</b>'+(S.events.length?" † Points deduction in this club’s season.":"")+"<br>databybrian.github.io/football-lab · Data: footballcsv, openfootball, football-data.co.uk</div>";
+  const dims={wide:[236,200],square:null,portrait:[328,130],story:[328,320]}[size];
+  let chart="";
+  if(dims){
+    chart='<div>'+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],compact:true})+'</div><div class="clegend"><span><i style="border-color:#ff5d5d"></i>no-return</span><span><i style="border-color:#d8a31a"></i>60%</span><span><i style="border-color:#14b8a6"></i>team</span></div>';
+  }
+  const head='<div class="chead"><span class="t">RELEGATION REALITY CHECK</span><span class="d">'+esc(S.label)+"</span></div>";
+  const team='<div class="cteam">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games · "+ppg+" per game</div>";
+  if(size==="wide"){
+    return head+'<div class="cmain"><div class="ccol l">'+team+'<div class="chl">'+big+"</div>"+chips+warn+sim+foot+'</div><div class="ccol r">'+chart+"</div></div>";
+  }
+  return head+'<div class="cmain">'+team+'<div class="chl">'+big+"</div>"+chips+(size==="square"?"":chart)+warn+sim+foot+"</div>";
+}
+function fitCard(card){
+  const main=card.querySelector(".cmain");if(!main)return;
+  card.style.setProperty("--s","1");
+  let s=1;
+  while(s>0.5&&(main.scrollHeight>main.clientHeight+1||main.scrollWidth>main.clientWidth+1)){
+    s=Math.round((s-0.04)*100)/100;card.style.setProperty("--s",String(s));
+  }
+}
+function scaleCard(){
+  const wrap=$("#cardwrap"),sc=$("#scaler"),card=$("#card");
+  const w=card.offsetWidth,h=card.offsetHeight;
+  const k=Math.min(1,wrap.clientWidth/w);
+  sc.style.transform="scale("+k+")";
+  sc.style.width=w+"px";
+  wrap.style.height=Math.ceil(h*k)+"px";
+}
+function renderCard(S){
+  const card=$("#card");
+  card.className="card "+state.size;
+  card.innerHTML=cardHTML(S,state.size);
+  fitCard(card);
+  scaleCard();
+}
+async function cardCanvas(){
+  const card=$("#card");
+  const clone=card.cloneNode(true);
+  clone.removeAttribute("id");
+  const box=document.createElement("div");
+  box.className="offscreen";box.appendChild(clone);document.body.appendChild(box);
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const w=card.offsetWidth;
+    const scale=w>=600?1920/w:1080/w;
+    return await html2canvas(clone,{scale:scale,backgroundColor:"#0b0b0b",logging:false,useCORS:false});
+  }finally{document.body.removeChild(box)}
+}
+function fileName(){
+  const S=lastS;
+  return "football-lab-"+S.team.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-g"+S.n+"-"+state.size+".png";
+}
+function toBlob(c){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("Could not make the image")),"image/png"))}
+function download(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function saveCard(){
+  const msg=$("#sharemsg");msg.className="msg";msg.textContent="Making the image…";
+  try{
+    const c=await cardCanvas();const b=await toBlob(c);
+    download(b,fileName());
+    msg.className="msg ok";msg.textContent="Saved "+c.width+"×"+c.height+" PNG.";
+  }catch(e){msg.className="msg err";msg.textContent="Could not save: "+e.message}
+}
+async function copyCard(){
+  const msg=$("#sharemsg");msg.className="msg";msg.textContent="Making the image…";
+  try{
+    const c=await cardCanvas();const b=await toBlob(c);
+    if(navigator.clipboard&&window.ClipboardItem){
+      try{await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);msg.className="msg ok";msg.textContent="Image copied.";return}catch(e){}
+    }
+    const f=new File([b],fileName(),{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f]});msg.className="msg ok";msg.textContent="Shared.";return}catch(e){if(e&&e.name==="AbortError"){msg.textContent="";return}}
+    }
+    download(b,fileName());
+    msg.className="msg warn";msg.textContent="Copy is not available here, so the PNG was downloaded instead.";
+  }catch(e){msg.className="msg err";msg.textContent="Could not copy: "+e.message}
+}
+
+/* ---------------- render all ---------------- */
+function render(){
+  const S=getSel();
+  lastS=S;
+  const main=$("#main");
+  if(!S){main.hidden=true;return}
+  main.hidden=false;
+  renderChart(S);
+  renderReadout(S);
+  renderCard(S);
+  if(state.mode==="past"){
+    const r=S.rec;
+    $("#pastinfo").innerHTML=esc(S.team)+" finished "+ordinal(r.final_rank)+" on "+r.final_pts+" pts and "+(r.relegated?"<b>was relegated</b>":"stayed up")+(r.events.length?" †":"")+".";
+  }
+}
+
+/* ---------------- events ---------------- */
+function setMode(mode){
+  state.mode=mode;
+  $("#tab-current").setAttribute("aria-pressed",mode==="current");
+  $("#tab-past").setAttribute("aria-pressed",mode==="past");
+  $("#panel-current").hidden=mode!=="current";
+  $("#panel-past").hidden=mode!=="past";
+  render();
+}
+function bind(){
+  $("#tab-current").onclick=()=>setMode("current");
+  $("#tab-past").onclick=()=>setMode("past");
+  $("#btn-use").onclick=useTable;
+  $("#btn-load").onclick=()=>{$("#paste").value=curAsText();useTable()};
+  $("#btn-clear").onclick=()=>{$("#paste").value="";useTable()};
+  $("#sel-season").onchange=e=>{state.past.season=e.target.value;fillTeamSelect();state.past.team=$("#sel-team").value;render()};
+  $("#sel-team").onchange=e=>{state.past.team=e.target.value;render()};
+  $("#g-minus").onclick=()=>lastS&&setN(lastS.n-1);
+  $("#g-plus").onclick=()=>lastS&&setN(lastS.n+1);
+  $("#g-range").oninput=e=>setN(Number(e.target.value));
+  const ch=$("#chart");let down=false;
+  ch.addEventListener("pointerdown",e=>{down=true;try{ch.setPointerCapture(e.pointerId)}catch(_){}chartPointer(e)});
+  ch.addEventListener("pointermove",e=>{if(down)chartPointer(e)});
+  ch.addEventListener("pointerup",()=>{down=false});
+  ch.addEventListener("pointercancel",()=>{down=false});
+  $$("#tol button").forEach(b=>b.onclick=()=>{state.tol=b.dataset.t;$$("#tol button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+  $$("#sizes button").forEach(b=>b.onclick=()=>{state.size=b.dataset.s;$$("#sizes button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(lastS)renderCard(lastS)});
+  $("#btn-save").onclick=saveCard;
+  $("#btn-copy").onclick=copyCard;
+  window.addEventListener("resize",()=>{if(lastS)scaleCard()});
+}
+window.__lab={state,match,wilson,parseTable,getSel:()=>lastS};
+init();
+})();
+</script>
+</body>
+</html>

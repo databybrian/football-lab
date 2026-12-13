@@ -70,7 +70,11 @@
         "Sheffield United": "Sheffield United",
         "Coventry": "Coventry City",
         "Hull": "Hull City",
-        "Ipswich": "Ipswich Town"
+        "Ipswich": "Ipswich Town",
+        "Man Utd": "Manchester United",
+        "Spurs": "Tottenham Hotspur",
+        "Nottm Forest": "Nottingham Forest",
+        "Wolverhampton": "Wolverhampton Wanderers"
       },
       "current_season": "2026-27",
       "point_events": {
