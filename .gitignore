@@ -6,3 +6,7 @@ __pycache__/
 *.pkl
 outputs/*
 !outputs/.gitkeep
+cd /c/Users/kange/projects/football-lab
+cat .gitignore
+printf '\ndata/raw/current/\ndata/raw/of/2026-27.txt\n__pycache__/\n' >> .gitignore
+cat .gitignore

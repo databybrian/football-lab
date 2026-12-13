@@ -1,0 +1,122 @@
+{
+  "_note": "Rules per season. teams and games are checked against the match data by analysis/build_data.py. point_events: dated point changes (negative = deduction, positive = restoration on appeal). An event counts for the team's games played AFTER its date; a game on the event date counts as before it. Verify every entry before publishing.",
+  "leagues": {
+    "epl": {
+      "name": "Premier League",
+      "country": "England",
+      "first_season": "1992-93",
+      "sources": {
+        "footballcsv": {
+          "seasons": [
+            "1992-93",
+            "2020-21"
+          ],
+          "url": "https://raw.githubusercontent.com/footballcsv/england/master/{decade}/{season}/eng.1.csv",
+          "licence": "CC0"
+        },
+        "openfootball": {
+          "seasons": [
+            "2021-22",
+            "2026-27"
+          ],
+          "url": "https://raw.githubusercontent.com/openfootball/england/master/{season}/1-premierleague.txt",
+          "licence": "CC0"
+        },
+        "footballdata": {
+          "url": "https://www.football-data.co.uk/mmz4281/{code}/E0.csv",
+          "licence": "No formal licence; (c) Football-Data, all rights reserved. Used for scores only; odds columns are never read. Raw CSV is not committed. Attribute football-data.co.uk.",
+          "note": "Default source for the in-progress season; openfootball is the fallback (--current-source openfootball to force it)"
+        }
+      },
+      "default_rules": {
+        "teams": 20,
+        "games": 38,
+        "rel_spots": 3
+      },
+      "season_overrides": {
+        "1992-93": {
+          "teams": 22,
+          "games": 42,
+          "rel_spots": 3
+        },
+        "1993-94": {
+          "teams": 22,
+          "games": 42,
+          "rel_spots": 3
+        },
+        "1994-95": {
+          "teams": 22,
+          "games": 42,
+          "rel_spots": 4
+        }
+      },
+      "aliases": {
+        "Manchester Utd": "Manchester United",
+        "Newcastle Utd": "Newcastle United",
+        "Sheffield Utd": "Sheffield United",
+        "Tottenham": "Tottenham Hotspur",
+        "West Brom": "West Bromwich Albion",
+        "West Ham": "West Ham United",
+        "Wolves": "Wolverhampton Wanderers",
+        "Brighton": "Brighton & Hove Albion",
+        "AFC Bournemouth": "Bournemouth",
+        "Man United": "Manchester United",
+        "Man City": "Manchester City",
+        "Nott'm Forest": "Nottingham Forest",
+        "Newcastle": "Newcastle United",
+        "Leeds": "Leeds United",
+        "Leicester": "Leicester City",
+        "Norwich": "Norwich City",
+        "Sheffield United": "Sheffield United",
+        "Coventry": "Coventry City",
+        "Hull": "Hull City",
+        "Ipswich": "Ipswich Town"
+      },
+      "current_season": "2026-27",
+      "point_events": {
+        "1996-97": [
+          {
+            "team": "Middlesbrough",
+            "date": "1997-01-14",
+            "delta": -3,
+            "note": "Deduction imposed for failing to fulfil a fixture"
+          }
+        ],
+        "2009-10": [
+          {
+            "team": "Portsmouth",
+            "date": "2010-03-17",
+            "delta": -9,
+            "note": "Deduction after entering administration"
+          }
+        ],
+        "2023-24": [
+          {
+            "team": "Everton",
+            "date": "2023-11-17",
+            "delta": -10,
+            "note": "Profit and sustainability breach, first ruling"
+          },
+          {
+            "team": "Everton",
+            "date": "2024-02-26",
+            "delta": 4,
+            "note": "First appeal, deduction reduced from 10 to 6"
+          },
+          {
+            "team": "Everton",
+            "date": "2024-04-08",
+            "delta": -2,
+            "note": "Second ruling, further 2 points (net 8)"
+          },
+          {
+            "team": "Nottingham Forest",
+            "date": "2024-03-18",
+            "delta": -4,
+            "note": "Profit and sustainability breach"
+          }
+        ]
+      }
+    }
+  }
+}
