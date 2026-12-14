@@ -120,6 +120,29 @@
             "note": "Profit and sustainability breach"
           }
         ]
+      },
+      "lens_routing": {
+        "_note": "Which lens the site shows first, by the club's table position at the game being viewed (best place if level on points). Positions 1 to title_max: title lens; up to top4_max: top-four lens; below that: relegation lens. Users can switch lens by hand.",
+        "title_max_position": 3,
+        "top4_max_position": 8
+      },
+      "european_places": {
+        "_note": "League places that qualified for the Champions League. The Top four lens always means league positions 1 to 4, so seasons stay comparable; this block is only used for the footnote. Only verified seasons are listed: earlier seasons are left out until a source is checked.",
+        "cl_league_places": [
+          {
+            "from": "2001-02",
+            "to": "2023-24",
+            "places": 4,
+            "source": "premierleague.com: from 2001/02 the top four qualify"
+          },
+          {
+            "from": "2024-25",
+            "to": "2025-26",
+            "places": 5,
+            "source": "premierleague.com and UEFA: fifth place qualified through a European Performance Spot"
+          }
+        ],
+        "not_verified_before": "2001-02"
       }
     }
   }

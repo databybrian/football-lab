@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Football Lab</title>
-<meta name="description" content="A team is on P points after N games. Is it really in a relegation fight? Real Premier League results from 1992-93, plain counting, no predictions. Free, no sign-up, runs in your browser.">
+<title>Football Lab: title, top four or relegation?</title>
+<meta name="description" content="Is your team really in a relegation fight? A transparent football lab: real Premier League results from 1992-93, historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Football Lab">
 <meta property="og:title" content="Football Lab: is your team really in a relegation fight?">
@@ -135,14 +135,23 @@ details>summary+label{margin-top:8px}
 .h3{margin:14px 0 4px;font-size:.95rem}
 tr.cur td{background:var(--gt)}
 #readout table td:nth-child(2),#readout table td:nth-child(3){white-space:nowrap}
+.chip.good{background:var(--gt);color:var(--g)}
+.status.good{background:var(--gt);border-left:4px solid var(--g)}
+.cst.good{background:var(--gt);border-left:.4em solid var(--g)}
+.lenshead{margin:0 0 6px;font-size:.85rem;color:var(--g);font-weight:600}
+.pace{margin:6px 0 8px;font-size:.9rem;background:var(--panel2);border-left:4px solid var(--g);padding:8px 10px;border-radius:3px}
+.pace .alt{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+.tienote{font-size:.78rem;color:var(--muted);margin:6px 0 0}
+.seg.lensbar{flex-wrap:nowrap}
+.seg.lensbar button{min-width:0;flex:1;padding:0 4px;font-size:.88rem;white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1 class="top">Football Lab</h1>
-<p class="sub">Relegation Reality Check · Premier League, 1992-93 to now</p>
+<p class="sub">Reality Check: title, top four or relegation · Premier League, 1992-93 to now</p>
 
-<p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it really in a relegation fight? Here is what happened to teams in the same spot. <span class="small">Plain counting on real results. Not a prediction, no odds.</span></p>
+<p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it really in a relegation fight, or chasing the top four, or the title? Here is what happened to teams in the same spot. <span class="small">Plain counting on real results. Not a prediction, no odds.</span></p>
 
 <div class="tabs" role="tablist">
   <button id="tab-current" aria-pressed="true">This season</button>
@@ -194,10 +203,19 @@ tr.cur td{background:var(--gt)}
     <button class="btn primary" id="btn-zip">Save all (zip)</button>
   </div>
   <p class="msg" id="zipmsg" aria-live="polite"></p>
-  <p class="hint" style="margin-top:0">“Save all” puts the chart, the similar-cases readout and the share card in one zip as PNGs. You can also save each one from its own panel.</p>
+  <p class="hint" style="margin-top:0">“Save all” puts the chart, the similar-cases readout, the finishing positions and the share card in one zip as PNGs. You can also save each one from its own panel.</p>
 </section>
 <section class="panel">
   <h2 id="chart-title">Points after each game</h2>
+  <p class="lenshead" id="lenshead"></p>
+  <p class="pace" id="pacebox"></p>
+  <div class="seg lensbar" id="lens" role="group" aria-label="Which question to ask">
+    <button data-l="auto" aria-pressed="true">Auto</button>
+    <button data-l="title" aria-pressed="false">Title</button>
+    <button data-l="top4" aria-pressed="false">Top four</button>
+    <button data-l="rel" aria-pressed="false">Relegation</button>
+  </div>
+  <p class="hint" id="lensinfo"></p>
   <div class="stepper">
     <button class="btn" id="g-minus" aria-label="Previous game">‹</button>
     <input type="range" id="g-range" min="1" max="38" value="1" aria-label="Game number">
@@ -217,9 +235,17 @@ tr.cur td{background:var(--gt)}
     <button data-t="1" aria-pressed="true">±1 pt</button>
     <button data-t="2" aria-pressed="false">±2 pts</button>
     <button data-t="atmost" aria-pressed="false">Or fewer</button>
+    <button data-t="place" aria-pressed="false">Same place</button>
   </div>
   <div id="readout"></div>
   <div class="row" style="margin-top:8px"><button class="btn" id="btn-save-readout">Save readout PNG</button><span class="msg" id="msg-readout" aria-live="polite"></span></div>
+</section>
+
+<section class="panel" id="finish-panel">
+  <h2>Where similar teams finished</h2>
+  <p class="info" id="finishinfo" style="margin-top:0"></p>
+  <div id="finish"></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="btn-save-finish">Save finish PNG</button><span class="msg" id="msg-finish" aria-live="polite"></span></div>
 </section>
 
 <section class="panel foot" id="notes"></section>
@@ -239,6 +265,10 @@ tr.cur td{background:var(--gt)}
   <h2>How this works</h2>
   <p><b>No-return line.</b> After n games: the lowest points total ever reached at that point by a team that stayed up, minus 1. At or below it, no past team has survived.</p>
   <p><b>60% line.</b> After n games: the highest total at or below which at least 60% of past teams were relegated, never allowed to fall as n rises.</p>
+  <p><b>Three lenses.</b> The first lens shown depends on the club’s table position at that game: positions 1 to 3 start with the title lens, 4 to 8 with the top-four lens, the rest with relegation (set in <code>config/leagues.json</code>). Switch lens by hand any time. “Top four” always means league positions 1 to 4, so every season is comparable.</p>
+  <p><b>Floor line (title and top four).</b> After n games: the lowest points total ever reached by a past team that went on to reach the target, minus 1. At or below it, no past team made it. <b>60% line:</b> the lowest total above the floor at which at least 60% of past teams with that total or more reached the target, never allowed to fall as n rises. It is left out where no such total exists.</p>
+  <p><b>Needed pace.</b> The lines are read at the last game of the season (game 38). The pace is the points still needed to reach that line, spread over the games left. It is arithmetic, not a forecast.</p>
+  <p><b>Table places.</b> Clubs level on points share a range: three clubs level from 5th are all shown as 5th to 7th, and the next club is 8th. Goal difference is not used for places during the season. Final positions use goal difference, then goals scored; a ‡ marks a team that finished level on points with a club on the other side of a cutoff, so its side was decided by that tie-breaker.</p>
   <p><b>Similar past cases.</b> Past team-seasons with a similar points total after the same number of games. We show “k of n”, a 95% Wilson score interval (E. B. Wilson, 1927) and a warning when n is small. This describes what happened. It does not say what will happen.</p>
   <p>Lines count game numbers, not share of the season. 1992-93 to 1994-95 had 22 teams and 42 games (1994-95 had 4 relegation places), so the same game number is earlier in those seasons. Games 39 to 42 exist only in those 3 seasons. A deduction counts from the date it applied, so a club can be on few points while a deduction is in force and still stay up.</p>
   <p id="srcline"></p>
@@ -255,8 +285,8 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MINUS="\u2212";
-let LINES=null,TG=null,CUR=null,META=null,CFG=null,POOL=[],CANON=new Map(),ALIAS={};
-const state={mode:"current",tol:"1",size:"wide",
+let LINES=null,TG=null,CUR=null,META=null,CFG=null,TGT=null,POOL=[],CANON=new Map(),ALIAS={},ROUTE={title:3,top4:8},EUR=[];
+const state={mode:"current",tol:"1",size:"wide",lens:"auto",
   cur:{rows:[],idx:-1,n:null},
   past:{season:"2023-24",team:"Everton",n:13}};
 let lastS=null;
@@ -285,14 +315,17 @@ function sampleWarn(cases,n){
 async function loadJSON(p){const r=await fetch(p,{cache:"no-cache"});if(!r.ok)throw new Error(p+" returned "+r.status);return r.json()}
 async function init(){
   try{
-    const [l,t,c,m]=await Promise.all([loadJSON("data/epl_lines.json"),loadJSON("data/epl_teamgames.json"),loadJSON("data/epl_current.json"),loadJSON("data/meta.json")]);
-    LINES=l.lines;TG=t;CUR=c;META=m;LINES.defs=l.definitions;
+    const [l,t,c,m,g]=await Promise.all([loadJSON("data/epl_lines.json"),loadJSON("data/epl_teamgames.json"),loadJSON("data/epl_current.json"),loadJSON("data/meta.json"),loadJSON("data/epl_targets.json")]);
+    LINES=l.lines;TG=t;CUR=c;META=m;TGT=g;LINES.defs=l.definitions;
   }catch(e){
     $("#loadmsg").className="msg err";
     $("#loadmsg").textContent="Could not load the data files ("+e.message+"). Open this page from GitHub Pages or a local web server (python -m http.server), not by double-clicking the file.";
     return;
   }
-  try{CFG=await loadJSON("config/leagues.json");ALIAS=(CFG.leagues.epl.aliases)||{}}catch(e){CFG=null}
+  try{CFG=await loadJSON("config/leagues.json");ALIAS=(CFG.leagues.epl.aliases)||{};
+    const lr=CFG.leagues.epl.lens_routing;if(lr){ROUTE={title:lr.title_max_position,top4:lr.top4_max_position}}
+    const ep=CFG.leagues.epl.european_places;if(ep&&ep.cl_league_places)EUR=ep.cl_league_places;
+  }catch(e){CFG=null}
   buildPool();
   bind();
   $("#paste").value=curAsText();
@@ -305,30 +338,99 @@ function buildPool(){
   POOL=[];
   for(const [season,teams] of Object.entries(TG.seasons)){
     for(const [team,r] of Object.entries(teams)){
-      POOL.push({season,team,cum:r.cum,games:r.cum.length,final_pts:r.final_pts,final_rank:r.final_rank,relegated:r.relegated,net:r.net_adjustment,events:r.events||[]});
+      POOL.push({season,team,cum:r.cum,games:r.cum.length,final_pts:r.final_pts,final_rank:r.final_rank,relegated:r.relegated,net:r.net_adjustment,events:r.events||[],flags:(((TGT.tie_flags||{})[season])||{})[team]||[]});
       CANON.set(team.toLowerCase(),team);
     }
   }
   CUR.table.forEach(r=>CANON.set(r.team.toLowerCase(),r.team));
   for(const [k,v] of Object.entries(ALIAS)){CANON.set(k.toLowerCase(),v)}
 }
-function match(n,pts,rule,excl){
+/* ---------------- lenses, table places, pace ---------------- */
+const LENS={
+  rel:{label:"Relegation",head:"RELEGATION REALITY CHECK",floor:"No-return line",floorS:"no-return",verb:"were relegated",never:"stayed up",cut:"rel",tag:"Rel"},
+  top4:{label:"Top four",head:"TOP FOUR REALITY CHECK",floor:"Floor line",floorS:"floor",verb:"finished in the top four",never:"finished in the top four",cut:"top4",tag:"Top 4"},
+  title:{label:"Title",head:"TITLE RACE REALITY CHECK",floor:"Floor line",floorS:"floor",verb:"won the title",never:"won the title",cut:"title",tag:"Title"}
+};
+function lensLine(lens,n){
+  n=Math.max(1,Math.min(42,n));
+  if(lens==="rel"){const L=LINES[n-1];return {floor:L.no_return,line60:L.line60,cases:L.cases,seasons:L.seasons,reached:L.cases-L.survivors}}
+  const L=TGT.targets[lens].lines[n-1];
+  return {floor:L.floor,line60:L.line60==null?-1:L.line60,cases:L.cases,seasons:L.seasons,reached:L.reached};
+}
+function hit(c,lens){return lens==="rel"?c.relegated:lens==="top4"?c.final_rank<=4:c.final_rank===1}
+const PL={};
+function ptsList(season,n){const k=season+"|"+n;if(!PL[k])PL[k]=POOL.filter(c=>c.season===season&&c.cum.length>=n).map(c=>c.cum[n-1]);return PL[k]}
+function rankRange(list,p){let hi=0,eq=0;for(const v of list){if(v>p)hi++;else if(v===p)eq++}return {best:hi+1,worst:hi+Math.max(1,eq),T:list.length}}
+function caseRank(c,n){return rankRange(ptsList(c.season,n),c.cum[n-1])}
+function ordRange(rk){return rk.best===rk.worst?ordinal(rk.best):ordinal(rk.best)+"\u2013"+ordinal(rk.worst)}
+function numRange(rk){return rk.best===rk.worst?String(rk.best):rk.best+"\u2013"+rk.worst}
+function routeLens(rk){return rk.partial?"rel":rk.best<=ROUTE.title?"title":rk.best<=ROUTE.top4?"top4":"rel"}
+function selRank(S){
+  let list;
+  if(S.mode==="past")list=ptsList(S.season,S.n);
+  else if(S.n===S.maxN||S.fixed)list=state.cur.rows.map(r=>r.pts);
+  else list=CUR.table.filter(t=>t.cum.length>=S.n).map(t=>t.cum[S.n-1]);
+  const rk=rankRange(list,S.pts);
+  rk.partial=S.mode==="current"&&list.length<CUR.rules.teams;
+  return rk;
+}
+function paceFor(S){
+  const R=S.N-S.n,L=lensLine(S.lens,S.N),rel=S.lens==="rel",refs=[];
+  if(L.line60>=0)refs.push(rel?{lab:"get above the 60% zone",done:"Already above the 60% zone",tot:L.line60+1}:{lab:"reach the 60% line",done:"Already at or above the 60% line",tot:L.line60});
+  if(L.floor>=0)refs.push(rel?{lab:"get above the no-return line",done:"Already above the no-return line",tot:L.floor+1}:{lab:"reach the lowest total that has made it",done:"Already at or above the lowest total that has made it",tot:L.floor+1});
+  refs.forEach(r=>{r.need=r.tot-S.pts;r.ppg=R>0?Math.max(0,r.need)/R:null;r.ok=r.need<=3*R});
+  return {R,refs,now:S.pts/S.n,N:S.N};
+}
+function paceText(p,S,long){
+  if(p.R===0)return "Season complete: "+S.pts+" pts after "+p.N+" games.";
+  const g=p.R+(p.R===1?" game":" games")+" left.";
+  if(!p.refs.length)return "<b>"+g+"</b> No reference line at game "+p.N+" for this lens.";
+  const r=p.refs[0];
+  let t="<b>"+g+"</b> ";
+  if(r.need<=0)t+=r.done+" ("+r.tot+" pts at game "+p.N+").";
+  else t+="Needs "+r.need+" more pts, <b>"+r.ppg.toFixed(2)+" per game</b>, to "+r.lab+" ("+r.tot+" pts at game "+p.N+"). So far "+p.now.toFixed(2)+" per game."+(r.ok?"":" That is more than 3 per game, so out of reach.");
+  if(long&&p.refs[1]){const q=p.refs[1];t+='<span class="alt">To '+q.lab+" ("+q.tot+" pts): "+(q.need<=0?"already there":q.need+" more, "+q.ppg.toFixed(2)+" per game")+".</span>"}
+  return t;
+}
+function paceShort(p,S){
+  if(p.R===0||!p.refs.length)return "";
+  const r=p.refs[0];
+  return p.R+" left \u00b7 "+(r.need<=0?r.done.toLowerCase():"needs "+r.ppg.toFixed(2)+" per game to "+r.lab+" ("+r.tot+")");
+}
+function cutText(cut,season){
+  if(cut==="title")return "1st/2nd";
+  if(cut==="top4")return "4th/5th";
+  const r=META.leagues.epl.rules[season],last=r.teams-r.rel_spots;return ordinal(last)+"/"+ordinal(last+1);
+}
+function tieNote(list,cuts){
+  const g={};
+  for(const o of list)for(const cu of cuts){if((o.c.flags||[]).includes(cu)){const t=cutText(cu,o.c.season);(g[t]=g[t]||new Set()).add(o.c.season)}}
+  const parts=Object.entries(g).map(([t,s])=>{const a=[...s].sort();return a.length+(a.length===1?" historical season where ":" historical seasons where ")+t+" was decided on a tie-breaker ("+a.join(", ")+")"});
+  return parts.length?"Includes "+parts.join(" and ")+". Goal difference, then goals scored; head-to-head and play-offs are not modelled.":"";
+}
+function match(n,pts,rule,excl,lens,rr){
   const list=[];
   for(const c of POOL){
     if(c.cum.length<n)continue;
     if(excl&&c.season===excl.season&&c.team===excl.team)continue;
     const p=c.cum[n-1];
-    const ok=rule==="atmost"?p<=pts:Math.abs(p-pts)<=Number(rule);
+    let ok;
+    if(rule==="atmost")ok=p<=pts;
+    else if(rule==="atleast")ok=p>=pts;
+    else if(rule==="place"){const r=caseRank(c,n);ok=!!rr&&r.best<=rr.worst&&r.worst>=rr.best}
+    else ok=Math.abs(p-pts)<=Number(rule);
     if(ok)list.push({c,p});
   }
-  return {n:list.length,k:list.filter(o=>o.c.relegated).length,list};
+  lens=lens||"rel";
+  return {n:list.length,k:list.filter(o=>hit(o.c,lens)).length,list};
 }
-function ruleText(pts,rule){
+function ruleText(pts,rule,rr){
   if(rule==="0")return "exactly "+pts+" pts";
   if(rule==="atmost")return pts+" pts or fewer";
+  if(rule==="atleast")return pts+" pts or more";
+  if(rule==="place")return "table place "+(rr?ordRange(rr):"?");
   const d=Number(rule);return Math.max(0,pts-d)+"\u2013"+(pts+d)+" pts";
 }
-
 /* ---------------- current table ---------------- */
 function curAsText(){return CUR.table.map(r=>r.team+", "+r.played+", "+r.pts).join("\n")}
 function canon(name){
@@ -400,26 +502,33 @@ function renderTable(){
   const rows=state.cur.rows;
   const rules=CUR.rules;
   const full=rows.length===rules.teams;
+  const pl=rows.map(x=>x.pts);
   rows.forEach((r,i)=>{
-    const higher=rows.filter(x=>x.pts>r.pts).length;
-    const tied=rows.filter(x=>x.pts===r.pts).length>1;
-    const L=lineAt(Math.min(r.played,42));
-    let chip='<span class="chip ok">above both</span>';
-    if(r.pts<=L.no_return&&L.no_return>=0)chip='<span class="chip nr">no-return</span>';
-    else if(r.pts<=L.line60&&L.line60>=0)chip='<span class="chip z60">60% zone</span>';
+    const rk=rankRange(pl,r.pts);
+    rk.partial=!full;
+    const lens=routeLens(rk);
+    const L=lensLine(lens,Math.min(r.played,42));
+    const T=LENS[lens].tag;
+    let chip;
+    if(lens==="rel"){
+      chip='<span class="chip ok">'+T+' \u00b7 above both</span>';
+      if(L.floor>=0&&r.pts<=L.floor)chip='<span class="chip nr">'+T+' \u00b7 no-return</span>';
+      else if(L.line60>=0&&r.pts<=L.line60)chip='<span class="chip z60">'+T+' \u00b7 60% zone</span>';
+    }else if(L.floor>=0&&r.pts<=L.floor)chip='<span class="chip nr">'+T+' \u00b7 below floor</span>';
+    else if(L.line60>=0&&r.pts>=L.line60)chip='<span class="chip good">'+T+' \u00b7 60% line+</span>';
+    else chip='<span class="chip z60">'+T+' \u00b7 '+(L.line60>=0?'between':'above floor')+'</span>';
     const tr=document.createElement("tr");
     if(i===state.cur.idx)tr.className="sel";
     if(full&&i===rows.length-rules.rel_spots)tr.className+=" cut";
-    tr.innerHTML="<td>"+(tied?"=":"")+(higher+1)+"</td><td>"+esc(r.team)+"</td><td>"+r.played+"</td><td><b>"+r.pts+"</b></td><td>"+(r.pts/r.played).toFixed(2)+"</td><td>"+chip+"</td>";
+    tr.innerHTML="<td>"+numRange(rk)+"</td><td>"+esc(r.team)+"</td><td>"+r.played+"</td><td><b>"+r.pts+"</b></td><td>"+(r.pts/r.played).toFixed(2)+"</td><td>"+chip+"</td>";
     tr.tabIndex=0;
     const pick=()=>{state.cur.idx=i;state.cur.n=null;renderTable();render();$("#main").scrollIntoView({behavior:"smooth",block:"start"})};
     tr.addEventListener("click",pick);
     tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
     tb.appendChild(tr);
   });
-  $("#tblhint").textContent="Tap a team to see its chart and numbers. Ties on points are marked “=” (goal difference is not used)."+(full?" The dashed line marks the bottom "+rules.rel_spots+" places.":"")+" “Past cases” compares each team with the lines at its own game number.";
+  $("#tblhint").textContent="Tap a team to see its chart and numbers. Clubs level on points share a range of places, such as 5\u20137 (goal difference is not used)."+(full?" The dashed line marks the bottom "+rules.rel_spots+" places.":"")+" The chip shows the lens that fits the club\u2019s place (title, top four or relegation) and where it sits against that lens\u2019s lines at its own game number.";
 }
-
 /* ---------------- past seasons ---------------- */
 function fillSeasonSelect(){
   const ss=Object.keys(TG.seasons).sort().reverse();
@@ -436,6 +545,13 @@ function fillTeamSelect(){
 
 /* ---------------- selection ---------------- */
 function getSel(){
+  const S=getSel0();if(!S)return S;
+  S.rank=selRank(S);S.lensAuto=routeLens(S.rank);
+  S.lens=state.lens==="auto"?S.lensAuto:state.lens;
+  S.pace=paceFor(S);
+  return S;
+}
+function getSel0(){
   if(state.mode==="current"){
     const row=state.cur.rows[state.cur.idx];
     if(!row)return null;
@@ -462,14 +578,17 @@ function chartSVG(o){
   const m=compact?{l:22,r:6,t:6,b:16}:{l:28,r:10,t:10,b:24};
   const fs=compact?8:10;
   const N=o.N;
+  const lens=o.lens||"rel";
   let ymax=10;
-  for(let n=1;n<=Math.min(N,42);n++){const L=lineAt(n);ymax=Math.max(ymax,L.line60,L.no_return)}
+  for(let n=1;n<=Math.min(N,42);n++){const L=lensLine(lens,n);ymax=Math.max(ymax,L.line60,L.floor)}
   if(o.path)ymax=Math.max(ymax,...o.path);
+  const pr=o.pace&&o.pace.R>0&&o.pace.refs.length&&o.pace.refs[0].need>0?o.pace.refs[0]:null;
+  if(pr)ymax=Math.max(ymax,pr.tot);
   ymax=Math.max(ymax,o.pts);
   ymax=Math.ceil(ymax/10)*10;
   const x=n=>m.l+(n-1)/(N-1)*(W-m.l-m.r);
   const y=v=>H-m.b-v/ymax*(H-m.t-m.b);
-  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Points after each game compared with the no-return and 60% lines" font-family="Segoe UI, Helvetica, Arial, sans-serif">';
+  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Points after each game compared with the '+LENS[lens].floorS+' and 60% lines" font-family="Segoe UI, Helvetica, Arial, sans-serif">';
   const step=ymax>60?20:10;
   for(let v=0;v<=ymax;v+=step){
     s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#2a2a2a" stroke-width="1"/>';
@@ -480,20 +599,20 @@ function chartSVG(o){
   // line helpers
   const runs=(key,from,to)=>{
     const out=[];let cur=[];
-    for(let n=from;n<=to;n++){const v=lineAt(n)[key];if(v<0){if(cur.length)out.push(cur);cur=[]}else cur.push([x(n),y(v)])}
+    for(let n=from;n<=to;n++){const v=lensLine(lens,n)[key];if(v<0){if(cur.length)out.push(cur);cur=[]}else cur.push([x(n),y(v)])}
     if(cur.length)out.push(cur);return out;
   };
   const d=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
   const lastSolid=Math.min(N,38);
   // red zone fill under no-return line
-  runs("no_return",1,lastSolid).forEach(r=>{
+  runs("floor",1,lastSolid).forEach(r=>{
     s+='<path d="'+d(r)+" L"+r[r.length-1][0].toFixed(1)+" "+y(0)+" L"+r[0][0].toFixed(1)+" "+y(0)+' Z" fill="rgba(255,93,93,0.12)"/>';
   });
-  [["no_return","#ff5d5d"],["line60","#d8a31a"]].forEach(([key,col])=>{
+  [["floor","#ff5d5d"],["line60","#d8a31a"]].forEach(([key,col])=>{
     runs(key,1,lastSolid).forEach(r=>{s+='<path d="'+d(r)+'" fill="none" stroke="'+col+'" stroke-width="'+(compact?1.8:2.2)+'" stroke-linejoin="round"/>'});
     if(N>38){
-      const seg=[[x(38),y(Math.max(0,lineAt(38)[key]))]];
-      for(let n=39;n<=N;n++)seg.push([x(n),y(Math.max(0,lineAt(n)[key]))]);
+      const seg=[[x(38),y(Math.max(0,lensLine(lens,38)[key]))]];
+      for(let n=39;n<=N;n++)seg.push([x(n),y(Math.max(0,lensLine(lens,n)[key]))]);
       s+='<path d="'+d(seg)+'" fill="none" stroke="'+col+'" stroke-width="'+(compact?1.8:2.2)+'" stroke-dasharray="4 3"/>';
     }
   });
@@ -501,6 +620,11 @@ function chartSVG(o){
   if(o.path){
     const pp=o.path.map((v,i)=>[x(i+1),y(v)]);
     s+='<path d="'+d(pp)+'" fill="none" stroke="#14b8a6" stroke-width="'+(compact?2:2.4)+'" stroke-linejoin="round"/>';
+  }
+  // needed pace to the key line
+  if(pr){
+    s+='<path d="M'+x(o.n).toFixed(1)+" "+y(o.pts).toFixed(1)+" L"+x(N).toFixed(1)+" "+y(pr.tot).toFixed(1)+'" fill="none" stroke="#8be9de" stroke-width="'+(compact?1.6:2)+'" stroke-dasharray="2 3" stroke-linecap="round"/>';
+    s+='<circle cx="'+x(N).toFixed(1)+'" cy="'+y(pr.tot).toFixed(1)+'" r="'+(compact?2.5:3.5)+'" fill="none" stroke="#8be9de" stroke-width="1.5"/>';
   }
   // crosshair + marker
   s+='<line x1="'+x(o.n)+'" x2="'+x(o.n)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="3 3"/>';
@@ -511,22 +635,38 @@ function chartSVG(o){
   s+="</svg>";
   return s;
 }
+function legendHTML(S,compact){
+  const LN=LENS[S.lens],lg=[];
+  lg.push('<span><i style="border-color:#ff5d5d"></i>'+(compact?LN.floorS:LN.floor)+'</span>');
+  lg.push('<span><i style="border-color:#d8a31a"></i>60% line</span>');
+  lg.push('<span><i style="border-color:#14b8a6"></i>'+esc(compact?"team":S.team)+"</span>");
+  const p=S.pace;
+  if(p.R>0&&p.refs.length&&p.refs[0].need>0)lg.push('<span><i style="border-color:#8be9de;border-top-style:dotted"></i>'+(compact?"pace needed":"Pace needed to the "+(S.lens==="rel"?"60% zone":"60% line"))+"</span>");
+  return lg;
+}
 function renderChart(S){
+  const LN=LENS[S.lens];
   $("#chart-title").textContent=S.team+", "+S.season;
-  $("#chart").innerHTML=chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:360,h:250});
+  $("#lenshead").textContent=LN.label+" lens \u00b7 "+ordRange(S.rank)+" of "+S.rank.T+" after "+S.n+" games";
+  $("#pacebox").innerHTML=paceText(S.pace,S,true);
+  $$("#lens button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===state.lens));
+  const auto=LENS[S.lensAuto].label;
+  $("#lensinfo").textContent=S.rank.partial&&state.lens==="auto"
+    ?"The table has only "+S.rank.T+" of "+CUR.rules.teams+" clubs, so places are not reliable. Auto shows the relegation lens; tap another lens to compare."
+    :state.lens==="auto"
+    ?"Auto picks the "+auto+" lens for a club in "+ordRange(S.rank)+" place (title: 1st to "+ordinal(ROUTE.title)+", top four: up to "+ordinal(ROUTE.top4)+", then relegation). Tap another lens to compare."
+    :"You chose the "+LN.label+" lens. Auto would show the "+auto+" lens here.";
+  $("#chart").innerHTML=chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:360,h:250,lens:S.lens,pace:S.pace});
   const rng=$("#g-range");
   rng.max=S.maxN;rng.min=1;rng.value=S.n;rng.disabled=S.fixed||S.maxN<2;
   $("#g-minus").disabled=S.fixed||S.n<=1;
   $("#g-plus").disabled=S.fixed||S.n>=S.maxN;
   $("#g-lab").textContent="Game "+S.n;
-  const L=lineAt(S.n);
-  const nrTxt=L.no_return<0?"none yet":L.no_return+" pts";
+  const L=lensLine(S.lens,S.n);
+  const fT=L.floor<0?"none yet":L.floor+" pts";
   const z6=L.line60<0?"none yet":L.line60+" pts";
-  $("#chartinfo").innerHTML="<b>Game "+S.n+":</b> "+esc(S.team)+" "+S.pts+" pts · no-return line "+nrTxt+" · 60% line "+z6+" · based on "+L.cases+" team-seasons ("+L.seasons+(L.seasons===1?" season)":" seasons)")+(S.fixed?'<br>Only the table was entered, so the game number is fixed at '+S.n+".":"");
-  const lg=[];
-  lg.push('<span><i style="border-color:#ff5d5d"></i>No-return line</span>');
-  lg.push('<span><i style="border-color:#d8a31a"></i>60% line</span>');
-  lg.push('<span><i style="border-color:#14b8a6"></i>'+esc(S.team)+"</span>");
+  $("#chartinfo").innerHTML="<b>Game "+S.n+":</b> "+esc(S.team)+" "+S.pts+" pts \u00b7 "+LN.floorS+" line "+fT+" \u00b7 60% line "+z6+" \u00b7 based on "+L.cases+" team-seasons ("+L.seasons+(L.seasons===1?" season)":" seasons)")+(S.lens==="rel"?"":", "+L.reached+" of which "+LN.verb)+(S.fixed?'<br>Only the table was entered, so the game number is fixed at '+S.n+".":"");
+  const lg=legendHTML(S,false);
   if(S.N>38)lg.push('<span>Dashed: games 39 to 42, only 3 seasons</span>');
   $("#legend").innerHTML=lg.join("");
 }
@@ -549,92 +689,170 @@ function setN(n){
 function eventList(events){
   return events.map(e=>fmtDate(e.date)+": "+sgn(e.delta)+" pts ("+esc(e.note)+")").join("; ");
 }
+function statusFor(S,L){
+  const lens=S.lens,LN=LENS[lens],fl=L.floor>=0,z6=L.line60>=0,pts=S.pts,n=S.n;
+  const based=L.cases+" team-seasons"+(L.seasons<34?", "+L.seasons+" seasons only":"");
+  if(lens==="rel"){
+    if(fl&&pts<=L.floor)return {cls:"nr",txt:"<b>At or below the no-return line.</b> In the past, no team on "+pts+" pts or fewer after "+n+" games has stayed up ("+based+")."};
+    if(z6&&pts<=L.line60)return {cls:"z60",txt:"<b>Inside the 60% zone.</b> At least 60% of past teams on "+pts+" pts or fewer after "+n+" games went down. "+(fl?"That is "+(pts-L.floor)+" above the no-return line.":"")};
+    return {cls:"ok",txt:"<b>Above both lines.</b> "+(fl?pts-L.floor+" pts above the no-return line":"No no-return line yet at this game number")+(z6?" and "+(pts-L.line60)+" above the 60% line":"")+". That is a description of past teams, not a guarantee."};
+  }
+  if(fl&&pts<=L.floor)return {cls:"nr",txt:"<b>At or below the floor line.</b> In the past, no team on "+pts+" pts or fewer after "+n+" games has "+LN.never+" ("+based+")."};
+  if(z6&&pts>=L.line60)return {cls:"good",txt:"<b>At or above the 60% line.</b> At least 60% of past teams on "+pts+" pts or more after "+n+" games "+LN.verb+". "+(pts>L.line60?"That is "+(pts-L.line60)+" pts above the line. ":"That is exactly on the line. ")+"This describes past teams, not a guarantee."};
+  if(z6)return {cls:"z60",txt:"<b>Between the lines.</b> Fewer than 60% of past teams at this level "+LN.verb+", but some did"+(fl?": "+(pts-L.floor)+" pts above the floor line":"")+"."};
+  if(fl)return {cls:"z60",txt:"<b>Above the floor line.</b> "+(pts-L.floor)+" pts above it. There is no 60% line at this game number: at no total above the floor did 60% of past teams reach this target."};
+  return {cls:"ok",txt:"<b>No lines yet at this game number.</b> Too early for a floor line."};
+}
+function syncTol(lens){
+  const b=$$("#tol button")[3];
+  b.dataset.t=lens==="rel"?"atmost":"atleast";
+  b.textContent=lens==="rel"?"Or fewer":"Or more";
+  if(state.tol==="atmost"||state.tol==="atleast")state.tol=b.dataset.t;
+  $$("#tol button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===state.tol));
+}
+function bandCounts(list){
+  const b={title:0,top4:0,mid:0,rel:0};
+  list.forEach(o=>{const c=o.c;if(c.final_rank===1)b.title++;if(c.final_rank<=4)b.top4++;if(c.relegated)b.rel++;else if(c.final_rank>4)b.mid++});
+  return b;
+}
+function bandLabel(c){return c.final_rank===1?"champions":c.final_rank<=4?"top four":c.relegated?"relegated":"mid-table"}
+function eurNote(){
+  const x=EUR.filter(r=>r.places>4);
+  let t="Top four here always means league positions 1 to 4, so every season is comparable. ";
+  if(x.length)t+=x.map(r=>"In "+(r.from===r.to?r.from:r.from+" to "+r.to)+" the club in "+ordinal(r.places)+" place also qualified for the Champions League ("+r.source+"); that is not counted as a top-four finish here.").join(" ")+" ";
+  return t+"Champions League places before 2001-02 have not been verified and play no part in these numbers.";
+}
 function renderReadout(S){
-  const L=lineAt(S.n);
-  const rule=state.tol;
-  const m=match(S.n,S.pts,rule,S.excl);
+  const lens=S.lens,LN=LENS[lens],L=lensLine(lens,S.n);
+  syncTol(lens);
+  const rule=state.tol,rr=S.rank;
+  const m=match(S.n,S.pts,rule,S.excl,lens,rr);
   const ci=wilson(m.k,m.n);
   const warn=sampleWarn(m.n,S.n);
   S.m=m;S.ci=ci;S.warn=warn;
-  let h="";
-  // line status
-  const nrOK=L.no_return>=0,z6OK=L.line60>=0;
-  let cls="ok",txt;
-  if(nrOK&&S.pts<=L.no_return){
-    cls="nr";txt="<b>At or below the no-return line.</b> In the past, no team on "+S.pts+" pts or fewer after "+S.n+" games has stayed up ("+L.cases+" team-seasons"+(L.seasons<34?", "+L.seasons+" seasons only":"")+").";
-  }else if(z6OK&&S.pts<=L.line60){
-    cls="z60";txt="<b>Inside the 60% zone.</b> At least 60% of past teams on "+S.pts+" pts or fewer after "+S.n+" games went down. "+(nrOK?"That is "+(S.pts-L.no_return)+" above the no-return line.":"");
-  }else{
-    cls="ok";txt="<b>Above both lines.</b> "+(nrOK?S.pts-L.no_return+" pts above the no-return line":"No no-return line yet at this game number")+(z6OK?" and "+(S.pts-L.line60)+" above the 60% line":"")+". That is a description of past teams, not a guarantee.";
-  }
-  S.statusCls=cls;S.statusHTML=txt;
-  h+='<div class="status '+cls+'">'+txt+"</div>";
-  // k of n
+  const st=statusFor(S,L);
+  S.statusCls=st.cls;S.statusHTML=st.txt;
+  let h='<div class="status '+st.cls+'">'+st.txt+"</div>";
   if(m.n){
-    h+='<div class="hl"><div class="big">'+m.k+" <small>of</small> "+m.n+'</div><div>past teams on <b>'+ruleText(S.pts,rule)+"</b> after game "+S.n+" were relegated: <b>"+pct(m.k/m.n)+"</b>. 95% interval "+pct(ci[0])+" to "+pct(ci[1])+".</div></div>";
+    h+='<div class="hl"><div class="big">'+m.k+" <small>of</small> "+m.n+'</div><div>past teams on <b>'+ruleText(S.pts,rule,rr)+"</b> after game "+S.n+" "+LN.verb+": <b>"+pct(m.k/m.n)+"</b>. 95% interval "+pct(ci[0])+" to "+pct(ci[1])+".</div></div>";
   }else{
-    h+='<div class="hl"><div class="big">0 <small>of</small> 0</div><div>No past team matches <b>'+ruleText(S.pts,rule)+"</b> after game "+S.n+".</div></div>";
+    h+='<div class="hl"><div class="big">0 <small>of</small> 0</div><div>No past team matches <b>'+ruleText(S.pts,rule,rr)+"</b> after game "+S.n+".</div></div>";
   }
   if(warn)h+='<div class="dash">'+esc(warn.text)+"</div>";
-  h+='<p class="small">“Similar” here means '+ruleText(S.pts,rule)+" after game "+S.n+", all seasons from 1992-93"+(S.excl?", leaving out this team-season itself":"")+".</p>";
-  // all rules table
+  h+='<p class="small">\u201cSimilar\u201d here means '+ruleText(S.pts,rule,rr)+" after game "+S.n+", all seasons from 1992-93"+(S.excl?", leaving out this team-season itself":"")+".</p>";
+  const edge=lens==="rel"?["atmost","Or fewer"]:["atleast","Or more"];
   let rt='<table><thead><tr><th style="text-align:left">Match rule</th><th>k of n</th><th>Share</th><th>95% interval</th></tr></thead><tbody>';
   S.rules=[];
-  [["0","Exactly"],["1","±1 pt"],["2","±2 pts"],["atmost","Or fewer"]].forEach(([r,lab])=>{
-    const mm=match(S.n,S.pts,r,S.excl),c=wilson(mm.k,mm.n);
-    S.rules.push({lab,txt:ruleText(S.pts,r),k:mm.k,n:mm.n,share:mm.n?pct(mm.k/mm.n):"–",ci:c?pct(c[0])+" to "+pct(c[1]):"–"});
-    rt+='<tr'+(r===rule?' class="cur"':'')+'><td style="text-align:left">'+lab+" ("+ruleText(S.pts,r)+")</td><td>"+mm.k+" of "+mm.n+"</td><td>"+(mm.n?pct(mm.k/mm.n):"–")+"</td><td>"+(c?pct(c[0])+" to "+pct(c[1]):"–")+"</td></tr>";
+  [["0","Exactly"],["1","\u00b11 pt"],["2","\u00b12 pts"],edge,["place","Same place"]].forEach(([r,lab])=>{
+    const mm=match(S.n,S.pts,r,S.excl,lens,rr),c=wilson(mm.k,mm.n);
+    S.rules.push({lab,txt:ruleText(S.pts,r,rr),k:mm.k,n:mm.n,share:mm.n?pct(mm.k/mm.n):"\u2013",ci:c?pct(c[0])+" to "+pct(c[1]):"\u2013"});
+    rt+='<tr'+(r===rule?' class="cur"':'')+'><td style="text-align:left">'+lab+" ("+ruleText(S.pts,r,rr)+")</td><td>"+mm.k+" of "+mm.n+"</td><td>"+(mm.n?pct(mm.k/mm.n):"\u2013")+"</td><td>"+(c?pct(c[0])+" to "+pct(c[1]):"\u2013")+"</td></tr>";
   });
   rt+="</tbody></table>";
   h+='<h3 class="h3">All matching rules</h3><div style="overflow-x:auto">'+rt+"</div>";
-  // cases
+  S.tieLens=tieNote(m.list,[LN.cut]);
+  if(S.tieLens)h+='<p class="tienote">\u2021 '+esc(S.tieLens)+"</p>";
   const sorted=m.list.slice().sort((a,b)=>a.p-b.p||a.c.season.localeCompare(b.c.season));
   const cap=100;
   let ct='<table><thead><tr><th style="text-align:left">Season</th><th>Team</th><th>Pts</th><th>Final</th><th>Pos</th><th>Result</th></tr></thead><tbody>';
   sorted.slice(0,cap).forEach(o=>{
-    const dag=o.c.events.length?" †":"";
-    ct+='<tr><td style="text-align:left" class="nowrap">'+o.c.season+'</td><td style="text-align:left">'+esc(o.c.team)+dag+"</td><td>"+o.p+"</td><td>"+o.c.final_pts+"</td><td>"+o.c.final_rank+"</td><td>"+(o.c.relegated?"relegated":"stayed up")+"</td></tr>";
+    const dag=o.c.events.length?" \u2020":"";
+    const fg=(o.c.flags||[]).includes(LN.cut)?" \u2021":"";
+    ct+='<tr><td style="text-align:left" class="nowrap">'+o.c.season+'</td><td style="text-align:left">'+esc(o.c.team)+dag+"</td><td>"+o.p+"</td><td>"+o.c.final_pts+"</td><td>"+o.c.final_rank+fg+"</td><td>"+bandLabel(o.c)+"</td></tr>";
   });
   ct+="</tbody></table>";
   h+="<details><summary>Show the "+m.n+" past cases</summary><div id=\"cases\">"+ct+(m.n>cap?'<p class="small">Showing the first '+cap+" of "+m.n+", lowest points first.</p>":"")+"</div></details>";
   $("#readout").innerHTML=h;
-  // notes
   let nh="";
   if(S.events.length){
-    nh+="<p>† <b>"+esc(S.team)+" "+S.season+":</b> "+eventList(S.events)+". Net "+sgn(S.events.reduce((a,e)=>a+e.delta,0))+" pts. Game-by-game totals count a deduction from the first game after its date.</p>";
+    nh+="<p>\u2020 <b>"+esc(S.team)+" "+S.season+":</b> "+eventList(S.events)+". Net "+sgn(S.events.reduce((a,e)=>a+e.delta,0))+" pts. Game-by-game totals count a deduction from the first game after its date.</p>";
   }
   const withEv=m.list.filter(o=>o.c.events.length&&!(S.excl&&o.c.season===S.excl.season&&o.c.team===S.excl.team));
   if(withEv.length){
-    nh+="<p>† Matching past cases with a points event that season: "+withEv.map(o=>esc(o.c.team)+" "+o.c.season+" (net "+sgn(o.c.net)+", "+o.p+" pts after game "+S.n+")").join("; ")+".</p>";
+    nh+="<p>\u2020 Matching past cases with a points event that season: "+withEv.map(o=>esc(o.c.team)+" "+o.c.season+" (net "+sgn(o.c.net)+", "+o.p+" pts after game "+S.n+")").join("; ")+".</p>";
   }
   const old=m.list.filter(o=>o.c.games===42).length;
   if(old)nh+="<p>"+old+" of the "+m.n+" matching cases are from 1992-95, when seasons had 42 games and 22 teams.</p>";
+  if(lens==="top4")nh+="<p>"+esc(eurNote())+"</p>";
   $("#notes").innerHTML=nh?"<h2>Footnotes</h2>"+nh:"";
   $("#notes").hidden=!nh;
 }
-
+function renderFinish(S){
+  const m=S.m,LN=LENS[S.lens],b=bandCounts(m.list);
+  const rows=[["title","Title (1st)"],["top4","Top four (1st\u20134th)"],["mid","Mid-table (5th to safe)"],["rel","Relegated (bottom places)"]];
+  S.bands=rows.map(([k,lab])=>{const c=wilson(b[k],m.n);return {key:k,lab,k:b[k],n:m.n,share:m.n?pct(b[k]/m.n):"\u2013",ci:c?pct(c[0])+" to "+pct(c[1]):"\u2013"}});
+  const cur=S.lens;
+  let t='<table><thead><tr><th style="text-align:left">Finished</th><th>k of n</th><th>Share</th><th>95% interval</th></tr></thead><tbody>';
+  S.bands.forEach(r=>{t+='<tr'+(r.key===cur?' class="cur"':'')+'><td style="text-align:left">'+r.lab+"</td><td>"+r.k+" of "+r.n+"</td><td>"+r.share+"</td><td>"+r.ci+"</td></tr>"});
+  t+="</tbody></table>";
+  $("#finishinfo").innerHTML="Final league positions of the "+m.n+" past teams on <b>"+ruleText(S.pts,state.tol,S.rank)+"</b> after game "+S.n+". Same match rule as above; change it there.";
+  const others=["title","top4","rel"].filter(x=>x!==LN.cut);
+  S.tieOther=tieNote(m.list,others);
+  let h="";
+  if(m.n){
+    h+='<div class="chart-box">'+finishSVG(m.list,{w:360,h:170})+'</div><div class="legend"><span><i style="border-color:#14b8a6"></i>Champions</span><span><i style="border-color:#8be9de"></i>2nd\u20134th</span><span><i style="border-color:#6b6b6b"></i>Mid-table</span><span><i style="border-color:#ff5d5d"></i>Relegated</span></div>';
+    h+='<div style="overflow-x:auto;margin-top:8px">'+t+"</div>";
+    if(S.warn)h+='<div class="dash">'+esc(S.warn.text)+"</div>";
+    if(S.tieOther)h+='<p class="tienote">\u2021 '+esc(S.tieOther)+"</p>";
+    h+='<p class="small">Bars count past teams by final position. Positions use the points rules of each season, so the bottom places are 3 in most seasons and 4 in 1994-95. Top four includes the champions.</p>';
+  }else h='<p class="small">No past team matches this rule, so there is nothing to show.</p>';
+  $("#finish").innerHTML=h;
+}
+function finishSVG(list,o){
+  const W=o.w||360,H=o.h||170,compact=!!o.compact;
+  const m=compact?{l:20,r:4,t:12,b:16}:{l:26,r:6,t:14,b:20};
+  const fs=compact?8:10;
+  const P=Math.max(20,...list.map(x=>x.c.final_rank));
+  const cnt=[];for(let p=1;p<=P;p++)cnt.push({title:0,top4:0,mid:0,rel:0,n:0});
+  list.forEach(x=>{const c=x.c,k=c.final_rank===1?"title":c.final_rank<=4?"top4":c.relegated?"rel":"mid";cnt[c.final_rank-1][k]++;cnt[c.final_rank-1].n++});
+  const mx=Math.max(1,...cnt.map(x=>x.n));
+  const step=mx<=5?1:mx<=10?2:mx<=40?5:10;
+  const ymax=Math.max(step,Math.ceil(mx/step)*step);
+  const bw=(W-m.l-m.r)/P;
+  const y=v=>H-m.b-v/ymax*(H-m.t-m.b);
+  const col={title:"#14b8a6",top4:"#8be9de",mid:"#6b6b6b",rel:"#ff5d5d"};
+  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Number of similar past teams by final league position" font-family="Segoe UI, Helvetica, Arial, sans-serif">';
+  for(let v=0;v<=ymax;v+=step){
+    s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#2a2a2a" stroke-width="1"/><text x="'+(m.l-3)+'" y="'+(y(v)+3)+'" fill="#9a9a9a" font-size="'+fs+'" text-anchor="end">'+v+"</text>";
+  }
+  cnt.forEach((c,i)=>{
+    let base=0;const x0=m.l+i*bw+bw*0.12,w=bw*0.76;
+    ["rel","mid","top4","title"].forEach(k=>{
+      if(!c[k])return;
+      s+='<rect x="'+x0.toFixed(1)+'" y="'+y(base+c[k]).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(y(base)-y(base+c[k])).toFixed(1)+'" fill="'+col[k]+'"/>';
+      base+=c[k];
+    });
+    if(c.n&&bw>=11)s+='<text x="'+(x0+w/2).toFixed(1)+'" y="'+(y(c.n)-2).toFixed(1)+'" fill="#d0d0d0" font-size="'+(fs-1)+'" text-anchor="middle">'+c.n+"</text>";
+    const p=i+1;
+    if(p===1||p%5===0||p===P)s+='<text x="'+(x0+w/2).toFixed(1)+'" y="'+(H-m.b+fs+3)+'" fill="#9a9a9a" font-size="'+fs+'" text-anchor="middle">'+p+"</text>";
+  });
+  return s+"</svg>";
+}
 /* ---------------- share card ---------------- */
 function cardHTML(S,size){
-  const L=lineAt(S.n),m=S.m,ci=S.ci;
+  const LN=LENS[S.lens],L=lensLine(S.lens,S.n),m=S.m,ci=S.ci;
   const ppg=(S.pts/S.n).toFixed(2);
   const rule=state.tol;
-  const dag=(S.events.length)?" †":"";
-  let big=m.n?'<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">similar past teams were relegated: <b>'+pct(m.k/m.n)+'</b> <span style="color:#9a9a9a">(95% interval '+pct(ci[0])+" to "+pct(ci[1])+")</span></div>":'<div class="k">0 <small>of</small> 0</div><div class="x">No similar past teams.</div>';
-  const chips='<div class="cchips"><span class="chip nr">No-return line: '+(L.no_return<0?"none":L.no_return)+'</span><span class="chip z60">60% line: '+(L.line60<0?"none":L.line60)+"</span></div>";
-  const sim='<div class="csim">Similar = '+ruleText(S.pts,rule)+" after game "+S.n+", 1992-93 to 2025-26, "+(S.excl?"excluding this one":"all seasons")+".</div>";
+  const dag=(S.events.length)?" \u2020":"";
+  let big=m.n?'<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">similar past teams '+LN.verb+': <b>'+pct(m.k/m.n)+'</b> <span style="color:#9a9a9a">(95% interval '+pct(ci[0])+" to "+pct(ci[1])+")</span></div>":'<div class="k">0 <small>of</small> 0</div><div class="x">No similar past teams.</div>';
+  const chips='<div class="cchips"><span class="chip nr">'+LN.floor+': '+(L.floor<0?"none":L.floor)+'</span><span class="chip z60">60% line: '+(L.line60<0?"none":L.line60)+"</span></div>";
+  const sim='<div class="csim">Similar = '+ruleText(S.pts,rule,S.rank)+" after game "+S.n+", 1992-93 to 2025-26, "+(S.excl?"excluding this one":"all seasons")+".</div>";
   const warn=S.warn?'<div class="cdash">'+esc(S.warn.text)+"</div>":"";
-  const foot='<div class="cfoot"><b>Describes past cases, not a prediction.</b>'+(S.events.length?" † Points deduction in this club’s season.":"")+"<br>databybrian.github.io/football-lab · Data: footballcsv, openfootball, football-data.co.uk</div>";
+  const pc=paceShort(S.pace,S);
+  const pace=pc?'<div class="csim" style="color:#8be9de">'+esc(pc)+"</div>":"";
+  const tie=S.tieLens?'<div class="csim">\u2021 '+esc(S.tieLens.split(". ")[0])+".</div>":"";
+  const foot='<div class="cfoot"><b>Describes past cases, not a prediction.</b>'+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>databybrian.github.io/football-lab \u00b7 Data: footballcsv, openfootball, football-data.co.uk</div>";
   const dims={wide:[236,200],square:null,portrait:[328,130],story:[328,320]}[size];
   let chart="";
   if(dims){
-    chart='<div>'+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],compact:true})+'</div><div class="clegend"><span><i style="border-color:#ff5d5d"></i>no-return</span><span><i style="border-color:#d8a31a"></i>60%</span><span><i style="border-color:#14b8a6"></i>team</span></div>';
+    chart='<div>'+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],compact:true,lens:S.lens,pace:S.pace})+'</div><div class="clegend">'+legendHTML(S,true).join("")+"</div>";
   }
-  const head='<div class="chead"><span class="t">RELEGATION REALITY CHECK</span><span class="d">'+esc(S.label)+"</span></div>";
-  const team='<div class="cteam">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games · "+ppg+" per game</div>";
+  const head='<div class="chead"><span class="t">'+LN.head+'</span><span class="d">'+esc(S.label)+"</span></div>";
+  const team='<div class="cteam">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games \u00b7 "+ppg+" per game \u00b7 "+ordRange(S.rank)+"</div>";
   if(size==="wide"){
-    return head+'<div class="cmain"><div class="ccol l">'+team+'<div class="chl">'+big+"</div>"+chips+warn+sim+foot+'</div><div class="ccol r">'+chart+"</div></div>";
+    return head+'<div class="cmain"><div class="ccol l">'+team+'<div class="chl">'+big+"</div>"+chips+warn+sim+pace+tie+foot+'</div><div class="ccol r">'+chart+"</div></div>";
   }
-  return head+'<div class="cmain">'+team+'<div class="chl">'+big+"</div>"+chips+(size==="square"?"":chart)+warn+sim+foot+"</div>";
+  return head+'<div class="cmain">'+team+'<div class="chl">'+big+"</div>"+chips+(size==="square"?"":chart)+warn+sim+pace+tie+foot+"</div>";
 }
 function fitCard(card){
   const main=card.querySelector(".cmain");if(!main)return;
@@ -660,35 +878,52 @@ function renderCard(S){
   scaleCard();
 }
 function chartCardHTML(S,size){
-  const L=lineAt(S.n);
+  const LN=LENS[S.lens],L=lensLine(S.lens,S.n);
   const dims={wide:[600,170],square:[330,150],portrait:[330,235],story:[330,330]}[size];
-  const nr=L.no_return<0?"none yet":L.no_return+" pts",z6=L.line60<0?"none yet":L.line60+" pts";
-  const dag=S.events.length?" †":"";
+  const nr=L.floor<0?"none yet":L.floor+" pts",z6=L.line60<0?"none yet":L.line60+" pts";
+  const dag=S.events.length?" \u2020":"";
   const head='<div class="chead"><span class="t">POINTS BY GAME</span><span class="d">'+esc(S.label)+"</span></div>";
-  const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games · "+(S.pts/S.n).toFixed(2)+" per game</div></div>";
-  const chart='<div>'+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],nohit:true})+'</div><div class="clegend"><span><i style="border-color:#ff5d5d"></i>no-return line</span><span><i style="border-color:#d8a31a"></i>60% line</span><span><i style="border-color:#14b8a6"></i>'+esc(S.team)+"</span>"+(S.N>38?"<span>dashed: games 39 to 42, 3 seasons only</span>":"")+"</div>";
-  const info='<div class="csim">Game '+S.n+": no-return line "+nr+" · 60% line "+z6+" · based on "+L.cases+" team-seasons ("+L.seasons+" seasons)</div>";
-  const foot='<div class="cfoot"><b>Describes past cases, not a prediction.</b>'+(S.events.length?" † Points deduction in this club’s season.":"")+"<br>databybrian.github.io/football-lab · Data: footballcsv, openfootball, football-data.co.uk</div>";
+  const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games \u00b7 "+(S.pts/S.n).toFixed(2)+" per game \u00b7 "+ordRange(S.rank)+"</div></div>";
+  const chart='<div>'+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],nohit:true,lens:S.lens,pace:S.pace})+'</div><div class="clegend">'+legendHTML(S,false).join("")+(S.N>38?"<span>dashed: games 39 to 42, 3 seasons only</span>":"")+"</div>";
+  const pc=paceShort(S.pace,S);
+  const info='<div class="csim">'+LN.label+" lens \u00b7 Game "+S.n+": "+LN.floorS+" line "+nr+" \u00b7 60% line "+z6+" \u00b7 based on "+L.cases+" team-seasons ("+L.seasons+" seasons)"+(pc?"<br>"+esc(pc):"")+"</div>";
+  const foot='<div class="cfoot"><b>Describes past cases, not a prediction.</b>'+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>databybrian.github.io/football-lab \u00b7 Data: footballcsv, openfootball, football-data.co.uk</div>";
   return head+'<div class="cmain col">'+team+chart+info+foot+"</div>";
 }
 function readoutCardHTML(S,size){
-  const m=S.m,ci=S.ci,rule=state.tol;
-  const dag=S.events.length?" †":"";
-  const head='<div class="chead"><span class="t">IN SIMILAR PAST CASES</span><span class="d">'+esc(S.label)+"</span></div>";
-  const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games · "+(S.pts/S.n).toFixed(2)+" per game</div></div>";
+  const LN=LENS[S.lens],m=S.m,ci=S.ci,rule=state.tol;
+  const dag=S.events.length?" \u2020":"";
+  const head='<div class="chead"><span class="t">PAST CASES \u00b7 '+LN.label.toUpperCase()+'</span><span class="d">'+esc(S.label)+"</span></div>";
+  const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games \u00b7 "+(S.pts/S.n).toFixed(2)+" per game \u00b7 "+ordRange(S.rank)+"</div></div>";
   const st='<div class="cst '+S.statusCls+'">'+S.statusHTML+"</div>";
-  const big=m.n?'<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">past teams on <b>'+ruleText(S.pts,rule)+"</b> after game "+S.n+" were relegated: <b>"+pct(m.k/m.n)+'</b> <span style="color:#a8a8a8">(95% interval '+pct(ci[0])+" to "+pct(ci[1])+")</span></div>":'<div class="k">0 <small>of</small> 0</div><div class="x">No past team matches '+ruleText(S.pts,rule)+" after game "+S.n+".</div>";
+  const big=m.n?'<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">past teams on <b>'+ruleText(S.pts,rule,S.rank)+"</b> after game "+S.n+" "+LN.verb+": <b>"+pct(m.k/m.n)+'</b> <span style="color:#a8a8a8">(95% interval '+pct(ci[0])+" to "+pct(ci[1])+")</span></div>":'<div class="k">0 <small>of</small> 0</div><div class="x">No past team matches '+ruleText(S.pts,rule,S.rank)+" after game "+S.n+".</div>";
   const warn=S.warn?'<div class="cdash">'+esc(S.warn.text)+"</div>":"";
   let tab="";
   if(size!=="square"){
     tab='<table class="ctab"><thead><tr><th>Match rule</th><th>k of n</th><th>Share</th><th>95% interval</th></tr></thead><tbody>'+S.rules.map(r=>"<tr><td>"+r.lab+" ("+r.txt+")</td><td>"+r.k+" of "+r.n+"</td><td>"+r.share+"</td><td>"+r.ci+"</td></tr>").join("")+"</tbody></table>";
   }
-  const foot='<div class="cfoot"><b>Describes past cases, not a prediction.</b>'+(S.events.length?" † Points deduction in this club’s season.":"")+"<br>databybrian.github.io/football-lab · Data: footballcsv, openfootball, football-data.co.uk</div>";
-  return head+'<div class="cmain col">'+team+st+'<div class="chl">'+big+"</div>"+warn+tab+foot+"</div>";
+  const tie=S.tieLens?'<div class="csim">\u2021 '+esc(S.tieLens.split(". ")[0])+".</div>":"";
+  const foot='<div class="cfoot"><b>Describes past cases, not a prediction.</b>'+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>databybrian.github.io/football-lab \u00b7 Data: footballcsv, openfootball, football-data.co.uk</div>";
+  return head+'<div class="cmain col">'+team+st+'<div class="chl">'+big+"</div>"+warn+tab+tie+foot+"</div>";
+}
+function finishCardHTML(S,size){
+  const LN=LENS[S.lens],m=S.m;
+  const dims={wide:[600,105],square:[330,95],portrait:[330,140],story:[330,200]}[size];
+  const dag=S.events.length?" \u2020":"";
+  const head='<div class="chead"><span class="t">WHERE SIMILAR TEAMS FINISHED</span><span class="d">'+esc(S.label)+"</span></div>";
+  const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games \u00b7 "+ordRange(S.rank)+" \u00b7 "+m.n+" similar past teams ("+ruleText(S.pts,state.tol,S.rank)+")</div></div>";
+  const chart=m.n?'<div>'+finishSVG(m.list,{w:dims[0],h:dims[1],compact:true})+'</div><div class="clegend"><span><i style="border-color:#14b8a6"></i>champions</span><span><i style="border-color:#8be9de"></i>2nd\u20134th</span><span><i style="border-color:#6b6b6b"></i>mid-table</span><span><i style="border-color:#ff5d5d"></i>relegated</span></div>':'<div class="csim">No past team matches this rule.</div>';
+  const tab=m.n?'<table class="ctab"><thead><tr><th>Finished</th><th>k of n</th><th>Share</th><th>95% interval</th></tr></thead><tbody>'+S.bands.map(r=>"<tr"+(r.key===S.lens?' style="color:#14b8a6;font-weight:700"':"")+"><td>"+r.lab+"</td><td>"+r.k+" of "+r.n+"</td><td>"+r.share+"</td><td>"+r.ci+"</td></tr>").join("")+"</tbody></table>":"";
+  const warn=S.warn?'<div class="cdash">'+esc(S.warn.text)+"</div>":"";
+  const tn=[S.tieLens,S.tieOther].filter(Boolean).map(x=>x.split(". ")[0]).join(". ");
+  const tie=tn?'<div class="csim">\u2021 '+esc(tn)+".</div>":"";
+  const foot='<div class="cfoot"><b>Describes past cases, not a prediction.</b>'+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>databybrian.github.io/football-lab \u00b7 Data: footballcsv, openfootball, football-data.co.uk</div>";
+  return head+'<div class="cmain col">'+team+chart+tab+warn+tie+foot+"</div>";
 }
 function htmlFor(kind,S,size){
   if(kind==="chart")return chartCardHTML(S,size);
   if(kind==="readout")return readoutCardHTML(S,size);
+  if(kind==="finish")return finishCardHTML(S,size);
   return cardHTML(S,size);
 }
 async function buildCanvas(kind){
@@ -726,17 +961,17 @@ async function saveKind(kind,msg){
   }catch(e){msg.className="msg err";msg.textContent="Could not save: "+e.message}
 }
 async function saveAll(){
-  const msg=$("#zipmsg");msg.className="msg";msg.textContent="Making 3 images…";
+  const msg=$("#zipmsg");msg.className="msg";msg.textContent="Making 4 images\u2026";
   try{
     if(typeof JSZip==="undefined")throw new Error("the zip library did not load");
     const zip=new JSZip();
-    for(const kind of ["chart","readout","share"]){
+    for(const kind of ["chart","readout","finish","share"]){
       const c=await buildCanvas(kind);
       zip.file(fileName(kind),await toBlob(c));
     }
     const z=await zip.generateAsync({type:"blob"});
     download(z,fileName("all","zip"));
-    msg.className="msg ok";msg.textContent="Saved a zip with 3 PNGs (chart, readout, share card).";
+    msg.className="msg ok";msg.textContent="Saved a zip with 4 PNGs (chart, readout, finish, share card).";
   }catch(e){msg.className="msg err";msg.textContent="Could not save the zip: "+e.message}
 }
 async function copyCard(){
@@ -764,13 +999,13 @@ function render(){
   main.hidden=false;
   renderChart(S);
   renderReadout(S);
+  renderFinish(S);
   renderCard(S);
   if(state.mode==="past"){
-    const r=S.rec;
-    $("#pastinfo").innerHTML=esc(S.team)+" finished "+ordinal(r.final_rank)+" on "+r.final_pts+" pts and "+(r.relegated?"<b>was relegated</b>":"stayed up")+(r.events.length?" †":"")+".";
+    const r=S.rec,fl=((TGT.tie_flags[S.season]||{})[S.team])||[];
+    $("#pastinfo").innerHTML=esc(S.team)+" finished "+ordinal(r.final_rank)+" on "+r.final_pts+" pts and "+(r.relegated?"<b>was relegated</b>":"stayed up")+(r.events.length?" \u2020":"")+(fl.length?" \u2021 (level on points with a club on the other side of a cutoff; decided on goal difference, then goals scored)":"")+".";
   }
 }
-
 /* ---------------- events ---------------- */
 function setMode(mode){
   state.mode=mode;
@@ -796,7 +1031,9 @@ function bind(){
   ch.addEventListener("pointermove",e=>{if(down)chartPointer(e)});
   ch.addEventListener("pointerup",()=>{down=false});
   ch.addEventListener("pointercancel",()=>{down=false});
-  $$("#tol button").forEach(b=>b.onclick=()=>{state.tol=b.dataset.t;$$("#tol button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+  $$("#tol button").forEach(b=>b.onclick=()=>{state.tol=b.dataset.t;render()});
+  $$("#lens button").forEach(b=>b.onclick=()=>{state.lens=b.dataset.l;render()});
+  $("#btn-save-finish").onclick=()=>saveKind("finish",$("#msg-finish"));
   $$("#sizes button").forEach(b=>b.onclick=()=>{state.size=b.dataset.s;$$("#sizes button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(lastS)renderCard(lastS)});
   $("#btn-save").onclick=()=>saveKind("share",$("#sharemsg"));
   $("#btn-save-chart").onclick=()=>saveKind("chart",$("#msg-chart"));
@@ -805,7 +1042,7 @@ function bind(){
   $("#btn-copy").onclick=copyCard;
   window.addEventListener("resize",()=>{if(lastS)scaleCard()});
 }
-window.__lab={state,match,wilson,parseTable,getSel:()=>lastS};
+window.__lab={state,match,wilson,parseTable,getSel:()=>lastS,lensLine,rankRange,ptsList,tieNote,paceFor,bandCounts,POOL:()=>POOL};
 init();
 })();
 </script>
