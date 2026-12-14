@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Football Lab - Stage 3 checks. Run from the repo root after build_data.py and build_targets.py:
    python analysis/check_stage3.py
-Checks the lines from the original notebook still hold, the champion totals, and the new Top four and Title lines."""
+Pinned checks: numbers that must never change when the data is rebuilt (relegation lines, champion total, Top four and Title lines)."""
 import json, sys
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent / "data"

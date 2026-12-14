@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Football Lab: title, top four or relegation?</title>
-<meta name="description" content="Is your team really in a relegation fight? A transparent football lab: real Premier League results from 1992-93, historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.">
+<meta name="description" content="Is your team really in a relegation fight? A transparent football lab: real Premier League results, historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Football Lab">
 <meta property="og:title" content="Football Lab: is your team really in a relegation fight?">
-<meta property="og:description" content="See how teams on the same points after the same number of games fared, across 34 Premier League seasons. Real results, honest sample sizes, no predictions.">
+<meta property="og:description" content="See how teams on the same points after the same number of games fared, across every Premier League season on record. Real results, honest sample sizes, no predictions.">
 <meta property="og:url" content="https://databybrian.github.io/football-lab/">
 <meta property="og:image" content="https://databybrian.github.io/football-lab/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -99,7 +99,7 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 .card.story{width:360px;height:640px}
 .card.portrait{width:360px;height:450px}
 .chead{background:#000;display:flex;align-items:center;justify-content:space-between;padding:.7em 1em .7em 1.3em;border-left:.55em solid var(--g);flex:none}
-.chead .t{font-weight:700;letter-spacing:.06em;font-size:1em}
+.chead .t{font-weight:700;letter-spacing:.02em;font-size:1em}
 .chead .d{background:var(--gt);color:var(--g);border-radius:99em;padding:.2em .8em;font-size:.9em;font-weight:600}
 .cmain{flex:1;min-height:0;overflow:hidden;padding:1.1em 1.3em;display:flex;flex-direction:column;gap:.7em;background:var(--panel)}
 .card.wide .cmain{flex-direction:row;gap:1.2em}
@@ -149,7 +149,7 @@ tr.cur td{background:var(--gt)}
 <body>
 <div class="wrap">
 <h1 class="top">Football Lab</h1>
-<p class="sub">Reality Check: title, top four or relegation · Premier League, 1992-93 to now</p>
+<p class="sub" id="subline">Reality check: title, top four or relegation · Premier League</p>
 
 <p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it really in a relegation fight, or chasing the top four, or the title? Here is what happened to teams in the same spot. <span class="small">Plain counting on real results. Not a prediction, no odds.</span></p>
 
@@ -169,7 +169,7 @@ tr.cur td{background:var(--gt)}
     <textarea id="paste" spellcheck="false" autocapitalize="off" placeholder="Arsenal, 14, 31&#10;Everton, 14, 18"></textarea>
     <div class="row" style="margin-top:8px">
       <button class="btn primary" id="btn-use">Use this table</button>
-      <button class="btn" id="btn-load">Reset to 2026-27 table</button>
+      <button class="btn" id="btn-load">Reset to current table</button>
       <button class="btn" id="btn-clear">Clear</button>
     </div>
     <p class="hint">Extra columns are fine: the first number is read as played and the last as points. Ranks at the start of a line are ignored. Club names like “Man Utd” are matched to full names. Nothing is uploaded; it all stays on your device. The lines are Premier League only, so a table from another league is compared with Premier League history. A sample file is in <code>examples/sample-table.csv</code>.</p>
@@ -267,12 +267,12 @@ tr.cur td{background:var(--gt)}
   <p><b>60% line.</b> After n games: the highest total at or below which at least 60% of past teams were relegated, never allowed to fall as n rises.</p>
   <p><b>Three lenses.</b> The first lens shown depends on the club’s table position at that game: positions 1 to 3 start with the title lens, 4 to 8 with the top-four lens, the rest with relegation (set in <code>config/leagues.json</code>). Switch lens by hand any time. “Top four” always means league positions 1 to 4, so every season is comparable.</p>
   <p><b>Floor line (title and top four).</b> After n games: the lowest points total ever reached by a past team that went on to reach the target, minus 1. At or below it, no past team made it. <b>60% line:</b> the lowest total above the floor at which at least 60% of past teams with that total or more reached the target, never allowed to fall as n rises. It is left out where no such total exists.</p>
-  <p><b>Needed pace.</b> The lines are read at the last game of the season (game 38). The pace is the points still needed to reach that line, spread over the games left. It is arithmetic, not a forecast.</p>
+  <p><b>Needed pace.</b> The lines are read at the last game of the season. The pace is the points still needed to reach that line, spread over the games left. It is arithmetic, not a forecast.</p>
   <p><b>Table places.</b> Clubs level on points share a range: three clubs level from 5th are all shown as 5th to 7th, and the next club is 8th. Goal difference is not used for places during the season. Final positions use goal difference, then goals scored; a ‡ marks a team that finished level on points with a club on the other side of a cutoff, so its side was decided by that tie-breaker.</p>
   <p><b>Similar past cases.</b> Past team-seasons with a similar points total after the same number of games. We show “k of n”, a 95% Wilson score interval (E. B. Wilson, 1927) and a warning when n is small. This describes what happened. It does not say what will happen.</p>
-  <p>Lines count game numbers, not share of the season. 1992-93 to 1994-95 had 22 teams and 42 games (1994-95 had 4 relegation places), so the same game number is earlier in those seasons. Games 39 to 42 exist only in those 3 seasons. A deduction counts from the date it applied, so a club can be on few points while a deduction is in force and still stay up.</p>
+  <p id="rulesline"></p>
   <p id="srcline"></p>
-  <p class="small">The 60% line was rebuilt after the original notebook was lost. It matches a summary of that notebook at games 14, 16, 20, 24 and 30. No betting content: no odds, tips or signals.</p>
+  <p class="small">No betting content: no odds, tips or signals.</p>
 </section>
 </div>
 
@@ -285,10 +285,10 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MINUS="\u2212";
-let LINES=null,TG=null,CUR=null,META=null,CFG=null,TGT=null,POOL=[],CANON=new Map(),ALIAS={},ROUTE={title:3,top4:8},EUR=[];
+let INFO=null,EURNV="",LINES=null,TG=null,CUR=null,META=null,CFG=null,TGT=null,POOL=[],CANON=new Map(),ALIAS={},ROUTE={title:3,top4:8},EUR=[];
 const state={mode:"current",tol:"1",size:"wide",lens:"auto",
   cur:{rows:[],idx:-1,n:null},
-  past:{season:"2023-24",team:"Everton",n:13}};
+  past:{season:null,team:null,n:13}};
 let lastS=null;
 
 /* ---------------- helpers ---------------- */
@@ -302,9 +302,28 @@ function wilson(k,n){
   const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
   return [Math.max(0,c-h),Math.min(1,c+h)];
 }
-function lineAt(n){return LINES[n-1]}
+function rangeText(a){return a.length<2?(a[0]||""):a[0]+" to "+a[a.length-1]}
+function seasonInfo(){
+  const E=META.leagues.epl,R=E.rules,ss=E.seasons,mod=CUR.rules.games;
+  const long=ss.filter(x=>R[x].games>mod),oddRel=ss.filter(x=>R[x].rel_spots!==CUR.rules.rel_spots);
+  return {first:E.first_season||ss[0],last:E.last_season||ss[ss.length-1],count:E.season_count||ss.length,mod,
+    long,longRange:rangeText(long),maxG:long.length?R[long[0]].games:mod,longTeams:long.length?R[long[0]].teams:CUR.rules.teams,
+    oddRel,oddSpots:oddRel.length?R[oddRel[0]].rel_spots:CUR.rules.rel_spots};
+}
+function applyMeta(){
+  const I=INFO,E=META.leagues.epl;
+  $("#subline").textContent="Reality check: title, top four or relegation \u00b7 "+E.name+", "+I.first+" to now";
+  $("#btn-load").textContent="Reset to "+CUR.season+" table";
+  const set=(sel,t)=>{const e=document.querySelector(sel);if(e)e.setAttribute("content",t)};
+  set('meta[name="description"]',"Is your team really in a relegation fight? A transparent football lab: real "+E.name+" results from "+I.first+", historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.");
+  set('meta[property="og:description"]',"See how teams on the same points after the same number of games fared, across "+I.count+" "+E.name+" seasons. Real results, honest sample sizes, no predictions.");
+  let t="Lines count game numbers, not share of the season. ";
+  if(I.long.length){t+=I.longRange+" had "+I.longTeams+" teams and "+I.maxG+" games"+(I.oddRel.length?" ("+rangeText(I.oddRel)+" had "+I.oddSpots+" relegation places)":"")+", so the same game number is earlier in those seasons. Games "+(I.mod+1)+" to "+I.maxG+" exist only in those "+I.long.length+" seasons. "}
+  t+="A deduction counts from the date it applied, so a club can be on few points while a deduction is in force and still stay up.";
+  $("#rulesline").textContent=t;
+}
 function sampleWarn(cases,n){
-  if(n>38)return {lvl:2,text:"Only 3 seasons (1992-93 to 1994-95) reach game "+n+", so every figure at this game number rests on very few teams."};
+  if(n>INFO.mod)return {lvl:2,text:"Only "+INFO.long.length+" seasons ("+INFO.longRange+") reach game "+n+", so every figure at this game number rests on very few teams."};
   if(cases===0)return {lvl:2,text:"No comparable past teams."};
   if(cases<10)return {lvl:2,text:"Very small sample ("+cases+(cases===1?" team":" teams")+"). Treat this as an anecdote, not a pattern."};
   if(cases<30)return {lvl:1,text:"Small sample ("+cases+(cases===1?" team":" teams")+"). The interval is wide; read it with care."};
@@ -324,9 +343,14 @@ async function init(){
   }
   try{CFG=await loadJSON("config/leagues.json");ALIAS=(CFG.leagues.epl.aliases)||{};
     const lr=CFG.leagues.epl.lens_routing;if(lr){ROUTE={title:lr.title_max_position,top4:lr.top4_max_position}}
-    const ep=CFG.leagues.epl.european_places;if(ep&&ep.cl_league_places)EUR=ep.cl_league_places;
+    const ep=CFG.leagues.epl.european_places;if(ep&&ep.cl_league_places)EUR=ep.cl_league_places;if(ep&&ep.not_verified_before)EURNV=ep.not_verified_before;
   }catch(e){CFG=null}
+  INFO=seasonInfo();
+  const dp=META.leagues.epl.default_past||{};
+  state.past.season=TG.seasons[dp.season]?dp.season:INFO.last;
+  state.past.team=TG.seasons[state.past.season][dp.team]?dp.team:null;
   buildPool();
+  applyMeta();
   bind();
   $("#paste").value=curAsText();
   useTable();
@@ -347,9 +371,9 @@ function buildPool(){
 }
 /* ---------------- lenses, table places, pace ---------------- */
 const LENS={
-  rel:{label:"Relegation",head:"RELEGATION REALITY CHECK",floor:"No-return line",floorS:"no-return",verb:"were relegated",never:"stayed up",cut:"rel",tag:"Rel"},
-  top4:{label:"Top four",head:"TOP FOUR REALITY CHECK",floor:"Floor line",floorS:"floor",verb:"finished in the top four",never:"finished in the top four",cut:"top4",tag:"Top 4"},
-  title:{label:"Title",head:"TITLE RACE REALITY CHECK",floor:"Floor line",floorS:"floor",verb:"won the title",never:"won the title",cut:"title",tag:"Title"}
+  rel:{label:"Relegation",head:"Relegation reality check",floor:"No-return line",floorS:"no-return",verb:"were relegated",never:"stayed up",cut:"rel",tag:"Rel"},
+  top4:{label:"Top four",head:"Top four reality check",floor:"Floor line",floorS:"floor",verb:"finished in the top four",never:"finished in the top four",cut:"top4",tag:"Top 4"},
+  title:{label:"Title",head:"Title race reality check",floor:"Floor line",floorS:"floor",verb:"won the title",never:"won the title",cut:"title",tag:"Title"}
 };
 function lensLine(lens,n){
   n=Math.max(1,Math.min(42,n));
@@ -691,7 +715,7 @@ function eventList(events){
 }
 function statusFor(S,L){
   const lens=S.lens,LN=LENS[lens],fl=L.floor>=0,z6=L.line60>=0,pts=S.pts,n=S.n;
-  const based=L.cases+" team-seasons"+(L.seasons<34?", "+L.seasons+" seasons only":"");
+  const based=L.cases+" team-seasons"+(L.seasons<INFO.count?", "+L.seasons+" seasons only":"");
   if(lens==="rel"){
     if(fl&&pts<=L.floor)return {cls:"nr",txt:"<b>At or below the no-return line.</b> In the past, no team on "+pts+" pts or fewer after "+n+" games has stayed up ("+based+")."};
     if(z6&&pts<=L.line60)return {cls:"z60",txt:"<b>Inside the 60% zone.</b> At least 60% of past teams on "+pts+" pts or fewer after "+n+" games went down. "+(fl?"That is "+(pts-L.floor)+" above the no-return line.":"")};
@@ -720,7 +744,7 @@ function eurNote(){
   const x=EUR.filter(r=>r.places>4);
   let t="Top four here always means league positions 1 to 4, so every season is comparable. ";
   if(x.length)t+=x.map(r=>"In "+(r.from===r.to?r.from:r.from+" to "+r.to)+" the club in "+ordinal(r.places)+" place also qualified for the Champions League ("+r.source+"); that is not counted as a top-four finish here.").join(" ")+" ";
-  return t+"Champions League places before 2001-02 have not been verified and play no part in these numbers.";
+  return t+(EURNV?"Champions League places before "+EURNV+" have not been verified and play no part in these numbers.":"");
 }
 function renderReadout(S){
   const lens=S.lens,LN=LENS[lens],L=lensLine(lens,S.n);
@@ -739,7 +763,7 @@ function renderReadout(S){
     h+='<div class="hl"><div class="big">0 <small>of</small> 0</div><div>No past team matches <b>'+ruleText(S.pts,rule,rr)+"</b> after game "+S.n+".</div></div>";
   }
   if(warn)h+='<div class="dash">'+esc(warn.text)+"</div>";
-  h+='<p class="small">\u201cSimilar\u201d here means '+ruleText(S.pts,rule,rr)+" after game "+S.n+", all seasons from 1992-93"+(S.excl?", leaving out this team-season itself":"")+".</p>";
+  h+='<p class="small">\u201cSimilar\u201d here means '+ruleText(S.pts,rule,rr)+" after game "+S.n+", all seasons from "+INFO.first+(S.excl?", leaving out this team-season itself":"")+".</p>";
   const edge=lens==="rel"?["atmost","Or fewer"]:["atleast","Or more"];
   let rt='<table><thead><tr><th style="text-align:left">Match rule</th><th>k of n</th><th>Share</th><th>95% interval</th></tr></thead><tbody>';
   S.rules=[];
@@ -772,7 +796,7 @@ function renderReadout(S){
     nh+="<p>\u2020 Matching past cases with a points event that season: "+withEv.map(o=>esc(o.c.team)+" "+o.c.season+" (net "+sgn(o.c.net)+", "+o.p+" pts after game "+S.n+")").join("; ")+".</p>";
   }
   const old=m.list.filter(o=>o.c.games===42).length;
-  if(old)nh+="<p>"+old+" of the "+m.n+" matching cases are from 1992-95, when seasons had 42 games and 22 teams.</p>";
+  if(old)nh+="<p>"+old+" of the "+m.n+" matching cases are from "+INFO.longRange+", when seasons had "+INFO.maxG+" games and "+INFO.longTeams+" teams.</p>";
   if(lens==="top4")nh+="<p>"+esc(eurNote())+"</p>";
   $("#notes").innerHTML=nh?"<h2>Footnotes</h2>"+nh:"";
   $("#notes").hidden=!nh;
@@ -836,7 +860,7 @@ function cardHTML(S,size){
   const dag=(S.events.length)?" \u2020":"";
   let big=m.n?'<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">similar past teams '+LN.verb+': <b>'+pct(m.k/m.n)+'</b> <span style="color:#9a9a9a">(95% interval '+pct(ci[0])+" to "+pct(ci[1])+")</span></div>":'<div class="k">0 <small>of</small> 0</div><div class="x">No similar past teams.</div>';
   const chips='<div class="cchips"><span class="chip nr">'+LN.floor+': '+(L.floor<0?"none":L.floor)+'</span><span class="chip z60">60% line: '+(L.line60<0?"none":L.line60)+"</span></div>";
-  const sim='<div class="csim">Similar = '+ruleText(S.pts,rule,S.rank)+" after game "+S.n+", 1992-93 to 2025-26, "+(S.excl?"excluding this one":"all seasons")+".</div>";
+  const sim='<div class="csim">Similar = '+ruleText(S.pts,rule,S.rank)+" after game "+S.n+", "+INFO.first+" to "+INFO.last+", "+(S.excl?"excluding this one":"all seasons")+".</div>";
   const warn=S.warn?'<div class="cdash">'+esc(S.warn.text)+"</div>":"";
   const pc=paceShort(S.pace,S);
   const pace=pc?'<div class="csim" style="color:#8be9de">'+esc(pc)+"</div>":"";
@@ -882,7 +906,7 @@ function chartCardHTML(S,size){
   const dims={wide:[600,170],square:[330,150],portrait:[330,235],story:[330,330]}[size];
   const nr=L.floor<0?"none yet":L.floor+" pts",z6=L.line60<0?"none yet":L.line60+" pts";
   const dag=S.events.length?" \u2020":"";
-  const head='<div class="chead"><span class="t">POINTS BY GAME</span><span class="d">'+esc(S.label)+"</span></div>";
+  const head='<div class="chead"><span class="t">Points by game</span><span class="d">'+esc(S.label)+"</span></div>";
   const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games \u00b7 "+(S.pts/S.n).toFixed(2)+" per game \u00b7 "+ordRange(S.rank)+"</div></div>";
   const chart='<div>'+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],nohit:true,lens:S.lens,pace:S.pace})+'</div><div class="clegend">'+legendHTML(S,false).join("")+(S.N>38?"<span>dashed: games 39 to 42, 3 seasons only</span>":"")+"</div>";
   const pc=paceShort(S.pace,S);
@@ -893,7 +917,7 @@ function chartCardHTML(S,size){
 function readoutCardHTML(S,size){
   const LN=LENS[S.lens],m=S.m,ci=S.ci,rule=state.tol;
   const dag=S.events.length?" \u2020":"";
-  const head='<div class="chead"><span class="t">PAST CASES \u00b7 '+LN.label.toUpperCase()+'</span><span class="d">'+esc(S.label)+"</span></div>";
+  const head='<div class="chead"><span class="t">Past cases \u00b7 '+LN.label+'</span><span class="d">'+esc(S.label)+"</span></div>";
   const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games \u00b7 "+(S.pts/S.n).toFixed(2)+" per game \u00b7 "+ordRange(S.rank)+"</div></div>";
   const st='<div class="cst '+S.statusCls+'">'+S.statusHTML+"</div>";
   const big=m.n?'<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">past teams on <b>'+ruleText(S.pts,rule,S.rank)+"</b> after game "+S.n+" "+LN.verb+": <b>"+pct(m.k/m.n)+'</b> <span style="color:#a8a8a8">(95% interval '+pct(ci[0])+" to "+pct(ci[1])+")</span></div>":'<div class="k">0 <small>of</small> 0</div><div class="x">No past team matches '+ruleText(S.pts,rule,S.rank)+" after game "+S.n+".</div>";
@@ -910,7 +934,7 @@ function finishCardHTML(S,size){
   const LN=LENS[S.lens],m=S.m;
   const dims={wide:[600,105],square:[330,95],portrait:[330,140],story:[330,200]}[size];
   const dag=S.events.length?" \u2020":"";
-  const head='<div class="chead"><span class="t">WHERE SIMILAR TEAMS FINISHED</span><span class="d">'+esc(S.label)+"</span></div>";
+  const head='<div class="chead"><span class="t">Where similar teams finished</span><span class="d">'+esc(S.label)+"</span></div>";
   const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">'+S.pts+" pts after "+S.n+" games \u00b7 "+ordRange(S.rank)+" \u00b7 "+m.n+" similar past teams ("+ruleText(S.pts,state.tol,S.rank)+")</div></div>";
   const chart=m.n?'<div>'+finishSVG(m.list,{w:dims[0],h:dims[1],compact:true})+'</div><div class="clegend"><span><i style="border-color:#14b8a6"></i>champions</span><span><i style="border-color:#8be9de"></i>2nd\u20134th</span><span><i style="border-color:#6b6b6b"></i>mid-table</span><span><i style="border-color:#ff5d5d"></i>relegated</span></div>':'<div class="csim">No past team matches this rule.</div>';
   const tab=m.n?'<table class="ctab"><thead><tr><th>Finished</th><th>k of n</th><th>Share</th><th>95% interval</th></tr></thead><tbody>'+S.bands.map(r=>"<tr"+(r.key===S.lens?' style="color:#14b8a6;font-weight:700"':"")+"><td>"+r.lab+"</td><td>"+r.k+" of "+r.n+"</td><td>"+r.share+"</td><td>"+r.ci+"</td></tr>").join("")+"</tbody></table>":"";

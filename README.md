@@ -1,6 +1,6 @@
 # Football Lab
 
-A static web app that answers football-history questions with plain arithmetic on real results. The first module, the Relegation Reality Check, asks: a team is on P points after N games, is it really in a relegation fight? No model, no betting, no predictions. No server, no accounts, no tracking. Nothing you type leaves your browser.
+A static web app that answers football-history questions with plain arithmetic on real results. The first module, the Reality Check, asks: a team is on P points after N games, is it really in a relegation fight? No model, no betting, no predictions. No server, no accounts, no tracking. Nothing you type leaves your browser.
 
 Live demo: https://databybrian.github.io/football-lab/
 
@@ -60,14 +60,17 @@ Live demo: https://databybrian.github.io/football-lab/
 
 **A worked example.** Sunderland 2013-14 had 8 points after 13 games, inside the 60% zone. In 53 similar past cases (7 to 9 points after game 13, leaving Sunderland out), 28 teams went down: 53%, interval 40% to 66%. Sunderland stayed up.
 
-## Checked against the original analysis
+## Pinned checks
 
-The lines were rebuilt from the match results and checked against the original notebook.
+`analysis/check_stage3.py` pins numbers that must not change when the data is rebuilt:
 
 - The no-return line is 3, 8 and 15 at games 13, 16 and 24.
-- Man Utd on 8 points after 13 games matches, and so does 10 of 18 teams on exactly 8 points then being relegated.
-- The 60% line matches the notebook's summary at games 14, 16, 20, 24 and 30 (11, 13, 17, 23, 30). The notebook itself no longer exists, so those five points are the independent check.
-- The one difference is deductions: the notebook applied them to final tables only, this site counts them from the date they took effect.
+- The 60% line is 11, 13, 17, 23 and 30 at games 14, 16, 20, 24 and 30.
+- Man Utd on 8 points after 13 games, and 10 of 18 teams on exactly 8 points then being relegated (26 of 40 on 8 or fewer).
+- The lowest 38-game champion total is 75 (Man Utd, 1996-97).
+- Top four floor and 60% line are 17 and 24 at game 14; title 20 and 34.
+
+Deductions count from the first game after their date, which is why the game-13 no-return line is 3.
 
 ## Current table format
 

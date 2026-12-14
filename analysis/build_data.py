@@ -228,8 +228,15 @@ def main():
         "matches_played": cur_matches, "source": current_source, "rules": cur_rules,
         "table": [{"team": t, "played": len(cur_rows[t]), "pts": cur_pts[t],
                    "cum": cur_rows[t]} for t in cur_tab]})
+    done = list(teamgames)
+    dp = lg.get("site", {}).get("default_past", {})
+    if dp.get("season") not in teamgames or dp.get("team") not in teamgames.get(dp.get("season"), {}):
+        print(f"WARNING: site.default_past {dp} is not in the data; the site will fall back to the latest season")
+        dp = {}
     dump("meta.json", {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-        "leagues": {lgid: {"name": lg["name"], "seasons": list(teamgames), "current_season": cur_season,
+        "leagues": {lgid: {"name": lg["name"], "seasons": done, "current_season": cur_season,
+                           "first_season": done[0], "last_season": done[-1], "season_count": len(done),
+                           "default_past": dp,
                            "rules": {s: rules_for(lg, s) for s in teamgames},
                            "sources": "footballcsv/england and openfootball/england (CC0)"}}})
     print(f"Current season source: {current_source}")

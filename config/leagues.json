@@ -77,6 +77,13 @@
         "Wolverhampton": "Wolverhampton Wanderers"
       },
       "current_season": "2026-27",
+      "site": {
+        "_note": "Which past season and club the Past seasons tab opens on. Must exist in the data; if not, the site falls back to the latest finished season.",
+        "default_past": {
+          "season": "2023-24",
+          "team": "Everton"
+        }
+      },
       "point_events": {
         "1996-97": [
           {
