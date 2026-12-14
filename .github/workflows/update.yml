@@ -1,0 +1,74 @@
+name: Update data
+
+# Weekly refresh of the data/*.json files the site reads. Can also be started by hand:
+# Actions tab > Update data > Run workflow.
+on:
+  schedule:
+    - cron: "23 6 * * 1"   # Mondays 06:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write   # push the updated data/*.json to main
+  pages: write      # ask GitHub Pages to rebuild after a push
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'databybrian/football-lab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build data (football-data.co.uk, openfootball fallback)
+        shell: bash
+        run: |
+          python analysis/build_data.py 2>&1 | tee build.log
+          if grep -q "football-data.co.uk failed" build.log; then
+            echo "::warning::football-data.co.uk download failed. The current season came from openfootball instead (see the log)."
+          fi
+          if grep -q "WARNING" build.log; then
+            echo "::warning::build_data.py printed a WARNING. Read the log before trusting this update."
+          fi
+
+      - name: Build targets
+        run: python analysis/build_targets.py
+
+      - name: Check numbers (stops here and commits nothing if a check fails)
+        run: python analysis/check_stage3.py
+
+      - name: Commit data/*.json if the results changed
+        id: commit
+        shell: bash
+        run: |
+          # meta.json carries a build date, so it changes every run. Commit only when a results file changed.
+          if git diff --quiet -- data/epl_lines.json data/epl_teamgames.json data/epl_current.json data/epl_targets.json; then
+            echo "No new results. Nothing to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/*.json
+          # Safety net: nothing except data/*.json may ever be committed (never data/raw/).
+          if git diff --cached --name-only | grep -v -E '^data/[^/]+\.json$'; then
+            echo "::error::Files other than data/*.json were staged. Stopping."
+            exit 1
+          fi
+          git commit -m "Weekly data update ($(date -u +%F))"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Ask GitHub Pages to rebuild
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${{ github.repository }}/pages/builds"

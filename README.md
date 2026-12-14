@@ -13,6 +13,7 @@ Live demo: https://databybrian.github.io/football-lab/
 - **Current table with a verdict per club**: every team is compared with the lines at its own game number and marked *no-return*, *60% zone* or *above both*
 - **Two-line chart**: the point of no return and the 60% line, game by game, with the team's own points on top. Drag the chart or use the slider to move through the season
 - **In similar past cases**: how many past teams on a similar total after the same number of games were relegated, always shown as *k of n* with a 95% interval and a warning when the sample is small
+- **What if**: pick how many points a club takes from its remaining games, or use its recent or needed pace, and see the total against the lines. Arithmetic on a number you choose, not a forecast
 - **Four ways to match**: *Exactly*, *±1*, *±2* or *or fewer*, all shown side by side so you can see how much the answer depends on the choice
 - **Every case on show**: open the list of past teams behind any number
 - **Deductions handled properly**: deductions are dated events, so appeals and restorations work. Affected clubs get a † and a footnote
@@ -62,7 +63,7 @@ Live demo: https://databybrian.github.io/football-lab/
 
 ## Pinned checks
 
-`analysis/check_stage3.py` pins numbers that must not change when the data is rebuilt:
+`analysis/check_stage3.py` pins numbers that must not change when the data is rebuilt. Numbers that grow with each season (case counts, Top four and Title lines) are kept in a separate group that does not fail a normal season rollover:
 
 - The no-return line is 3, 8 and 15 at games 13, 16 and 24.
 - The 60% line is 11, 13, 17, 23 and 30 at games 14, 16, 20, 24 and 30.
@@ -104,7 +105,9 @@ The lines are Premier League only, so a table from another league is compared wi
 | `index.html` | The whole app |
 | `lib/` | html2canvas and JSZip, bundled |
 | `data/` | The small JSON files the app reads |
-| `analysis/` | `build_data.py` builds `data/`, `check_targets.py` checks the numbers |
+| `analysis/` | `build_data.py` and `build_targets.py` build `data/`, `check_stage3.py` checks the numbers |
+| `.github/workflows/update.yml` | The weekly data update |
+| `ROUTINE.md` | Weekly and new-season steps in plain words |
 | `config/leagues.json` | Rules per season, aliases and dated point events |
 | `PROMPT.md` | The chatbot prompt for formatting a table |
 | `examples/` | A sample table, and the sample images used in this README |
@@ -134,7 +137,8 @@ Then visit http://localhost:8000. To rebuild the data and re-check the numbers:
 
 ```
 python analysis/build_data.py
-python analysis/check_targets.py
+python analysis/build_targets.py
+python analysis/check_stage3.py
 ```
 
 ## Notes
@@ -146,7 +150,7 @@ python analysis/check_targets.py
 
 ## What's next
 
-Safety bands, a what-if tool for points needed from the remaining games, and a final-position fan chart. Then other leagues, one at a time.
+Other leagues, one at a time, then more questions on the same data.
 
 ## Licence
 

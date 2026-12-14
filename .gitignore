@@ -6,7 +6,8 @@ __pycache__/
 *.pkl
 outputs/*
 !outputs/.gitkeep
-cd /c/Users/kange/projects/football-lab
-cat .gitignore
-printf '\ndata/raw/current/\ndata/raw/of/2026-27.txt\n__pycache__/\n' >> .gitignore
-cat .gitignore
+build.log
+
+# Raw source files are never committed. The football-data.co.uk originals contain betting odds,
+# and the CC0 files are re-downloaded by analysis/build_data.py.
+data/raw/

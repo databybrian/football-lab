@@ -1,20 +1,44 @@
 # Data sources and verification
 
-|Seasons|Source|Licence|
-|-|-|-|
-|1992-93 to 2020-21|github.com/footballcsv/england (`eng.1.csv` per season)|CC0 1.0 (LICENSE.md in the repo)|
-|2021-22 to 2025-26|github.com/openfootball/england (`1-premierleague.txt`, parsed by `update\_data.py`)|CC0 1.0 (LICENSE.md in the repo)|
-|Current season, weekly|football-data.co.uk `E0.csv` (default in `update\_data.py`)|Current-season results (scores only) come from football-data.co.uk (© Football-Data, all rights reserved; used for personal research, raw files not redistributed). Past seasons come from footballcsv/england and openfootball/england (CC0). Bookmaker odds are not used.|
+| Seasons | Source | Licence |
+| --- | --- | --- |
+| 1992-93 to 2020-21 | github.com/footballcsv/england (`eng.1.csv` per season) | CC0 1.0 |
+| 2021-22 to the last finished season | github.com/openfootball/england (`1-premierleague.txt`) | CC0 1.0 |
+| Current season, weekly | football-data.co.uk `E0.csv` (scores only). openfootball is the fallback | See below |
 
-Checks run (`python verification/verify\_sources.py`):
+Everything is fetched by `analysis/build_data.py` into `data/raw/`, which is never committed. The site reads only derived files: `data/*.json`.
 
-1. Every completed season has the right number of teams and games per team (38; 42 in 1992-95), no duplicate fixtures, no impossible scores.
-2. Relegated teams computed from the results match an independent published list (NBC Sports, 34 of 34 seasons, including four relegated in 1994-95 and the 2025-26 relegations).
-3. 2000-01 to 2020-21: footballcsv and openfootball agree on all 7,980 results (0 differences).
+## football-data.co.uk: what the site says, checked 14 December 2026
+
+Pages read: https://football-data.co.uk/englandm.php, https://football-data.co.uk/notes.txt and https://football-data.co.uk/disclaimer.php.
+
+- The England data page says "My data is free" (and promotes a paid API from a partner). It describes the CSV files as meant for quantitative testing of betting systems in spreadsheet applications.
+- `notes.txt` is a column key and a list of the sources the files were compiled from. It contains no licence wording.
+- The disclaimer page is a liability and gambling disclaimer. It contains no licence wording.
+- None of the three pages grants or forbids reuse or republication of results, and the data is not under an open licence. Do not describe it as CC0 or openly licensed.
+
+**Owner's position:** using scores only, for analysis, with attribution in every output and without publishing their original files, is acceptable. This is the owner's reading; football-data.co.uk has not confirmed it in writing. If certainty is wanted, ask through https://football-data.co.uk/contact.php and file the reply here.
+
+**What the project does to stay inside that position:**
+
+- Only the date, the two team names and the full-time score are read. No odds column is ever read.
+- Raw CSV files are never committed or uploaded: `data/raw/` is in `.gitignore`, and the Action stages only `data/*.json` and refuses to commit anything else.
+- The published JSON holds cumulative points per club per game, not their files.
+- football-data.co.uk is credited in the page, the share cards and the README.
+- If the football-data.co.uk download fails, the build falls back to openfootball and says so in the log.
+
+**Cleanup done on 14 December 2026:** an earlier commit had tracked `data/raw/current/E0.csv`, an original file that includes odds columns. It was removed from tracking; see GIT-STEPS.md for the optional history purge.
+
+## Checks run when the data was first built
+
+1. Every completed season has the right number of teams and games per team (38; 42 in 1992-95), no duplicate fixtures, no impossible scores. `build_data.py` enforces this on every run.
+2. Relegated teams computed from the results matched an independent published list (NBC Sports, 34 of 34 seasons, including four relegated in 1994-95 and the 2025-26 relegations).
+3. 2000-01 to 2020-21: footballcsv and openfootball agreed on all 7,980 results (0 differences).
 4. Hand-check, 1996-97 (single-source season): complete final table (P, W, D, L, GF, GA, Pts) for all 20 teams equals RSSSF's, including Middlesbrough's 3-point deduction.
 5. Spot facts from published sources: Derby 11 pts (2007-08), West Ham 39 pts / GD -19 (2025-26), Everton 40, Forest 32, Luton 26 (2023-24), Portsmouth 19 (2009-10): all match.
-This check found one error, now fixed: Everton's 2023-24 deduction was entered as 10 and is 8 (6 + 2). It did not change relegation outcomes or the historical lines.
 
-Not independently checked: individual results for 1992-93 to 1999-00 and 2021-22 to 2025-26 (single source each; counts, relegation outcomes and the 1996-97 table verified, other seasons' tables not);
-points deductions (see config.py) were entered by hand.
+Not independently checked: individual results for 1992-93 to 1999-00 and 2021-22 to 2025-26 (single source each; counts, relegation outcomes and the 1996-97 table verified, other seasons' tables not). Points deductions are entered by hand in `config/leagues.json`, with a date and a note.
 
+## Pinned numbers
+
+`analysis/check_stage3.py` pins numbers that must not change when the data is rebuilt, and separates them from numbers that grow with each season. See ROUTINE.md.
