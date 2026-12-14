@@ -4,8 +4,7 @@ name: Update data
 # Actions tab > Update data > Run workflow.
 on:
   schedule:
-    - cron: "03 * * 1"   # Mondays 06:00 EAT
-    - cron: "03 * * 4"   # Thurdays 06:00 EAT
+    - cron: "0 3 * * 1,4"  # Mondays and Thursdays, 03:00 UTC = 06:00 EAT
   workflow_dispatch:
 
 permissions:

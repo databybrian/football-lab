@@ -4,7 +4,7 @@ Plain steps for the days the weekly Action cannot do the job. Run every command 
 
 ## Weekly (automatic)
 
-The Action `Update data` runs every Monday (06:23 UTC). It downloads the current season from football-data.co.uk, rebuilds `data/*.json`, runs the checks and commits only `data/*.json`, and only if results changed. It never commits `data/raw/`.
+The Action `Update data` runs every Monday and Thursday (03:00 UTC, 06:00 EAT). It downloads the current season from football-data.co.uk, rebuilds `data/\*.json`, runs the checks and commits only `data/\*.json`, and only if results changed. It never commits `data/raw/`.
 
 To run it by hand: GitHub, Actions tab, Update data, Run workflow.
 
@@ -17,14 +17,15 @@ What to look at afterwards (Actions tab, open the latest run):
 
 ## If you must do it by hand
 
-    git pull
-    python analysis/build_data.py
-    python analysis/build_targets.py
-    python analysis/check_stage3.py
+&#x20;   git pull
+    python analysis/build\_data.py
+    python analysis/build\_targets.py
+    python analysis/check\_stage3.py
     git status
-    git add data/*.json
+    git add data/\*.json
     git commit -m "Data update"
     git push origin main
+
 
 In the build log, `Current season source: football-data.co.uk` should show and there should be no PROBLEMS or WARNING. `git status` must never list `data/raw/`.
 
@@ -36,29 +37,31 @@ In the build log, `Current season source: football-data.co.uk` should show and t
 
 ## A rule change (teams, games or relegation places)
 
-Add the season to `season_overrides` in `config/leagues.json` with `teams`, `games` and `rel_spots`. The build stops with PROBLEMS if the data and the config disagree, so fix the config, not the data.
+Add the season to `season\_overrides` in `config/leagues.json` with `teams`, `games` and `rel\_spots`. The build stops with PROBLEMS if the data and the config disagree, so fix the config, not the data.
 
 ## A points deduction or restoration
 
-Add a dated event to `point_events` for that season in `config/leagues.json`:
+Add a dated event to `point\_events` for that season in `config/leagues.json`:
 
-    {"team": "Manchester City", "date": "YYYY-MM-DD", "delta": -9, "note": "short reason"}
+&#x20;   {"team": "Manchester City", "date": "YYYY-MM-DD", "delta": -9, "note": "short reason"}
+
 
 `delta` is negative for a deduction and positive for a restoration on appeal. The event counts from the first game after its date. Verify the date and amount against the club or league statement first. Rebuild and check.
 
 ## New season (after the last match of the finished season)
 
-1. In `config/leagues.json`: set `current_season` to the new season, and move the openfootball `seasons` range end to the new season.
+1. In `config/leagues.json`: set `current\_season` to the new season, and move the openfootball `seasons` range end to the new season.
 2. Delete the cached openfootball file for the finished season on your computer: `data/raw/of/<finished season>.txt`.
-3. Add `season_overrides` or `point_events` if the rules changed, and `aliases` for newly promoted clubs.
-4. Run `build_data.py`, `build_targets.py` and `check_stage3.py`.
-5. The pinned numbers must still pass. The snapshot group will print INFO lines because the season count changed: read them, then in `analysis/check_stage3.py` set `SNAP_SEASON` to the new last finished season and update the snapshot values.
-6. Commit `config/leagues.json`, `analysis/check_stage3.py` and `data/*.json`.
+3. Add `season\_overrides` or `point\_events` if the rules changed, and `aliases` for newly promoted clubs.
+4. Run `build\_data.py`, `build\_targets.py` and `check\_stage3.py`.
+5. The pinned numbers must still pass. The snapshot group will print INFO lines because the season count changed: read them, then in `analysis/check\_stage3.py` set `SNAP\_SEASON` to the new last finished season and update the snapshot values.
+6. Commit `config/leagues.json`, `analysis/check\_stage3.py` and `data/\*.json`.
 
 The page text (season range, season count, default past season, built date) comes from `data/meta.json`, so `index.html` needs no edit.
 
 ## Never
 
-- Never commit `data/raw/` or upload raw files anywhere. The football-data.co.uk originals include odds columns.
-- Never read the odds columns.
-- Never override a failing pinned check to make a run go green.
+* Never commit `data/raw/` or upload raw files anywhere. The football-data.co.uk originals include odds columns.
+* Never read the odds columns.
+* Never override a failing pinned check to make a run go green.
+
