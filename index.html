@@ -228,6 +228,21 @@ tr.cur td{background:var(--gt)}
   <div class="row" style="margin-top:8px"><button class="btn" id="btn-save-chart">Save chart PNG</button><span class="msg" id="msg-chart" aria-live="polite"></span></div>
 </section>
 
+<section class="panel" id="whatif-panel">
+  <h2>What if</h2>
+  <p class="info" id="wi-info" style="margin-top:0"></p>
+  <div class="stepper">
+    <input type="range" id="wi-range" min="0" max="3" value="0" aria-label="Points from the remaining games">
+    <span class="lab" id="wi-lab" style="min-width:64px"></span>
+  </div>
+  <div class="seg">
+    <button class="btn" id="wi-recent">Recent pace</button>
+    <button class="btn" id="wi-need">Needed pace</button>
+    <button class="btn" id="wi-reset">Clear</button>
+  </div>
+  <div id="wi-out"></div>
+</section>
+
 <section class="panel" id="readout-panel">
   <h2>In similar past cases</h2>
   <div class="seg" id="tol" role="group" aria-label="How to match past teams">
@@ -286,7 +301,7 @@ const $$=s=>Array.from(document.querySelectorAll(s));
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MINUS="\u2212";
 let INFO=null,EURNV="",LINES=null,TG=null,CUR=null,META=null,CFG=null,TGT=null,POOL=[],CANON=new Map(),ALIAS={},ROUTE={title:3,top4:8},EUR=[];
-const state={mode:"current",tol:"1",size:"wide",lens:"auto",
+const state={wi:null,mode:"current",tol:"1",size:"wide",lens:"auto",
   cur:{rows:[],idx:-1,n:null},
   past:{season:null,team:null,n:13}};
 let lastS=null;
@@ -404,6 +419,18 @@ function paceFor(S){
   if(L.floor>=0)refs.push(rel?{lab:"get above the no-return line",done:"Already above the no-return line",tot:L.floor+1}:{lab:"reach the lowest total that has made it",done:"Already at or above the lowest total that has made it",tot:L.floor+1});
   refs.forEach(r=>{r.need=r.tot-S.pts;r.ppg=R>0?Math.max(0,r.need)/R:null;r.ok=r.need<=3*R});
   return {R,refs,now:S.pts/S.n,N:S.N};
+}
+function wiKey(S){return S.mode+"|"+S.team+"|"+S.season+"|"+S.n}
+function wiFor(S){
+  const R=S.N-S.n;
+  if(R<=0||!state.wi||state.wi.key!==wiKey(S))return null;
+  const x=Math.max(0,Math.min(3*R,Math.round(state.wi.x)));
+  return {x,R,tot:S.pts+x};
+}
+function recentRate(S){
+  if(!S.path||S.n<2)return {ppg:S.pts/S.n,k:S.n,label:"season pace"};
+  const k=Math.min(5,S.n),base=S.n>k?S.path[S.n-k-1]:0;
+  return {ppg:(S.pts-base)/k,k,label:"last "+k+" games"};
 }
 function paceText(p,S,long){
   if(p.R===0)return "Season complete: "+S.pts+" pts after "+p.N+" games.";
@@ -573,6 +600,7 @@ function getSel(){
   S.rank=selRank(S);S.lensAuto=routeLens(S.rank);
   S.lens=state.lens==="auto"?S.lensAuto:state.lens;
   S.pace=paceFor(S);
+  S.wi=wiFor(S);
   return S;
 }
 function getSel0(){
@@ -608,6 +636,7 @@ function chartSVG(o){
   if(o.path)ymax=Math.max(ymax,...o.path);
   const pr=o.pace&&o.pace.R>0&&o.pace.refs.length&&o.pace.refs[0].need>0?o.pace.refs[0]:null;
   if(pr)ymax=Math.max(ymax,pr.tot);
+  if(o.wi)ymax=Math.max(ymax,o.wi.tot);
   ymax=Math.max(ymax,o.pts);
   ymax=Math.ceil(ymax/10)*10;
   const x=n=>m.l+(n-1)/(N-1)*(W-m.l-m.r);
@@ -650,6 +679,10 @@ function chartSVG(o){
     s+='<path d="M'+x(o.n).toFixed(1)+" "+y(o.pts).toFixed(1)+" L"+x(N).toFixed(1)+" "+y(pr.tot).toFixed(1)+'" fill="none" stroke="#8be9de" stroke-width="'+(compact?1.6:2)+'" stroke-dasharray="2 3" stroke-linecap="round"/>';
     s+='<circle cx="'+x(N).toFixed(1)+'" cy="'+y(pr.tot).toFixed(1)+'" r="'+(compact?2.5:3.5)+'" fill="none" stroke="#8be9de" stroke-width="1.5"/>';
   }
+  if(o.wi){
+    s+='<path d="M'+x(o.n).toFixed(1)+" "+y(o.pts).toFixed(1)+" L"+x(N).toFixed(1)+" "+y(o.wi.tot).toFixed(1)+'" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/>';
+    s+='<circle cx="'+x(N).toFixed(1)+'" cy="'+y(o.wi.tot).toFixed(1)+'" r="4" fill="#ffffff" stroke="#14b8a6" stroke-width="1.5"/>';
+  }
   // crosshair + marker
   s+='<line x1="'+x(o.n)+'" x2="'+x(o.n)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="3 3"/>';
   s+='<circle cx="'+x(o.n)+'" cy="'+y(o.pts)+'" r="'+(compact?4:5.5)+'" fill="#14b8a6" stroke="#ffffff" stroke-width="1.5"/>';
@@ -659,13 +692,14 @@ function chartSVG(o){
   s+="</svg>";
   return s;
 }
-function legendHTML(S,compact){
+function legendHTML(S,compact,wi){
   const LN=LENS[S.lens],lg=[];
   lg.push('<span><i style="border-color:#ff5d5d"></i>'+(compact?LN.floorS:LN.floor)+'</span>');
   lg.push('<span><i style="border-color:#d8a31a"></i>60% line</span>');
   lg.push('<span><i style="border-color:#14b8a6"></i>'+esc(compact?"team":S.team)+"</span>");
   const p=S.pace;
   if(p.R>0&&p.refs.length&&p.refs[0].need>0)lg.push('<span><i style="border-color:#8be9de;border-top-style:dotted"></i>'+(compact?"pace needed":"Pace needed to the "+(S.lens==="rel"?"60% zone":"60% line"))+"</span>");
+  if(wi&&S.wi)lg.push('<span><i style="border-color:#ffffff;border-top-style:dashed"></i>What if: '+S.wi.tot+' pts at game '+S.N+'</span>');
   return lg;
 }
 function renderChart(S){
@@ -680,7 +714,7 @@ function renderChart(S){
     :state.lens==="auto"
     ?"Auto picks the "+auto+" lens for a club in "+ordRange(S.rank)+" place (title: 1st to "+ordinal(ROUTE.title)+", top four: up to "+ordinal(ROUTE.top4)+", then relegation). Tap another lens to compare."
     :"You chose the "+LN.label+" lens. Auto would show the "+auto+" lens here.";
-  $("#chart").innerHTML=chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:360,h:250,lens:S.lens,pace:S.pace});
+  $("#chart").innerHTML=chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:360,h:250,lens:S.lens,pace:S.pace,wi:S.wi});
   const rng=$("#g-range");
   rng.max=S.maxN;rng.min=1;rng.value=S.n;rng.disabled=S.fixed||S.maxN<2;
   $("#g-minus").disabled=S.fixed||S.n<=1;
@@ -690,9 +724,31 @@ function renderChart(S){
   const fT=L.floor<0?"none yet":L.floor+" pts";
   const z6=L.line60<0?"none yet":L.line60+" pts";
   $("#chartinfo").innerHTML="<b>Game "+S.n+":</b> "+esc(S.team)+" "+S.pts+" pts \u00b7 "+LN.floorS+" line "+fT+" \u00b7 60% line "+z6+" \u00b7 based on "+L.cases+" team-seasons ("+L.seasons+(L.seasons===1?" season)":" seasons)")+(S.lens==="rel"?"":", "+L.reached+" of which "+LN.verb)+(S.fixed?'<br>Only the table was entered, so the game number is fixed at '+S.n+".":"");
-  const lg=legendHTML(S,false);
-  if(S.N>38)lg.push('<span>Dashed: games 39 to 42, only 3 seasons</span>');
+  const lg=legendHTML(S,false,true);
+  if(S.N>INFO.mod)lg.push('<span>Dashed: games 39 to 42, only 3 seasons</span>');
   $("#legend").innerHTML=lg.join("");
+}
+function renderWhatIf(S){
+  const R=S.N-S.n,panel=$("#whatif-panel");
+  panel.hidden=R<=0;
+  if(R<=0)return;
+  const LN=LENS[S.lens],L=lensLine(S.lens,S.N),rr=recentRate(S);
+  const rng=$("#wi-range");rng.min=0;rng.max=3*R;
+  const w=S.wi;
+  const val=w?w.x:Math.min(3*R,Math.round(rr.ppg*R));
+  if(Number(rng.value)!==val)rng.value=val;
+  $("#wi-lab").textContent=val+" pts";
+  const ref=S.pace.refs[0];
+  $("#wi-need").disabled=!ref||ref.need>3*R;
+  $("#wi-info").textContent="Pick how many points "+S.team+" take from the last "+R+(R===1?" game":" games")+" (0 to "+3*R+"). Plain arithmetic on a number you choose, not a forecast.";
+  if(!w){$("#wi-out").innerHTML='<p class="hint">Drag the slider or tap a button to try a total. Recent pace uses the '+rr.label+" ("+rr.ppg.toFixed(2)+" per game).</p>";return}
+  const st=statusFor({lens:S.lens,pts:w.tot,n:S.N},L);
+  const m=match(S.N,w.tot,"1",S.excl,S.lens,S.rank),ci=wilson(m.k,m.n),warn=sampleWarn(m.n,S.N);
+  let h='<p class="pace" style="margin-top:10px"><b>'+w.x+" more pts</b> ("+(w.x/R).toFixed(2)+" per game) would mean <b>"+w.tot+" pts at game "+S.N+"</b>. Recent pace: "+rr.ppg.toFixed(2)+" per game ("+rr.label+"), which gives "+Math.min(3*R,Math.round(rr.ppg*R))+" more.</p>";
+  h+='<div class="status '+st.cls+'">'+st.txt+"</div>";
+  h+=m.n?'<p class="small">Past teams on '+ruleText(w.tot,"1",null)+" after game "+S.N+" "+LN.verb+": <b>"+m.k+" of "+m.n+"</b> ("+pct(m.k/m.n)+", 95% interval "+pct(ci[0])+" to "+pct(ci[1])+").</p>":'<p class="small">No past team finished game '+S.N+" on "+ruleText(w.tot,"1",null)+".</p>";
+  if(warn)h+='<div class="dash">'+esc(warn.text)+"</div>";
+  $("#wi-out").innerHTML=h;
 }
 function chartPointer(e){
   const svg=$("#chart svg");if(!svg||!lastS||lastS.fixed)return;
@@ -1022,6 +1078,7 @@ function render(){
   if(!S){main.hidden=true;return}
   main.hidden=false;
   renderChart(S);
+  renderWhatIf(S);
   renderReadout(S);
   renderFinish(S);
   renderCard(S);
@@ -1047,6 +1104,11 @@ function bind(){
   $("#btn-clear").onclick=()=>{$("#paste").value="";useTable()};
   $("#sel-season").onchange=e=>{state.past.season=e.target.value;fillTeamSelect();state.past.team=$("#sel-team").value;render()};
   $("#sel-team").onchange=e=>{state.past.team=e.target.value;render()};
+  const setWi=x=>{if(!lastS)return;state.wi={key:wiKey(lastS),x};render()};
+  $("#wi-range").oninput=e=>setWi(Number(e.target.value));
+  $("#wi-recent").onclick=()=>{if(!lastS)return;const R=lastS.N-lastS.n;setWi(Math.min(3*R,Math.round(recentRate(lastS).ppg*R)))};
+  $("#wi-need").onclick=()=>{if(!lastS)return;const r=lastS.pace.refs[0];if(r)setWi(Math.max(0,r.need))};
+  $("#wi-reset").onclick=()=>{state.wi=null;render()};
   $("#g-minus").onclick=()=>lastS&&setN(lastS.n-1);
   $("#g-plus").onclick=()=>lastS&&setN(lastS.n+1);
   $("#g-range").oninput=e=>setN(Number(e.target.value));
