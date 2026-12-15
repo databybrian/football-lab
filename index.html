@@ -224,9 +224,36 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
 </section>
 
 <section id="main" hidden>
+<section class="panel" id="share-panel">
+  <h2>Team card and downloads</h2>
+  <div>
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div><label>Image size</label>
+    <div class="seg" id="sizes" role="group" aria-label="Image size">
+      <button data-s="wide" aria-pressed="true">16:9</button>
+      <button data-s="square" aria-pressed="false">Square</button>
+      <button data-s="portrait" aria-pressed="false">4:5</button>
+      <button data-s="story" aria-pressed="false">Story</button>
+    </div></div>
+    <button class="btn primary" id="btn-zip">Save all (zip)</button>
+  </div>
+  <p class="msg" id="zipmsg" aria-live="polite"></p>
+  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions and the team card (table slice, cards, last match and form; this season only) in one zip of PNGs. Use the buttons below to preview, save or copy either the team card or the share card on its own.</p>
+  <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
+    <button data-k="table" aria-pressed="true">Team card</button>
+    <button data-k="share" aria-pressed="false">Share card</button>
+  </div>
+  <div class="cardwrap" id="cardwrap" style="margin-top:8px"><div class="scaler" id="scaler"><div class="card wide" id="card"></div></div></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn primary" id="btn-save">Save PNG</button>
+    <button class="btn" id="btn-copy">Copy image</button>
+    
+  </div>
+  <p class="msg" id="sharemsg" aria-live="polite"></p>
+  </div>
+</section>
 <section class="panel" id="team-panel">
   <h2 id="chart-title">Points after each game</h2>
-  <div id="matchblock"></div>
   <p class="story" id="story"></p>
   <p class="pace" id="pacebox"></p>
   <div class="seg lensbar" id="lens" role="group" aria-label="Which question to ask">
@@ -292,34 +319,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
 
 <section class="panel foot" id="notes"></section>
 
-<details class="panel xp" id="share-panel">
-  <summary>Team card, share card and downloads</summary>
-  <div class="xpb">
-  <div class="row" style="justify-content:space-between;align-items:flex-end">
-    <div><label>Image size</label>
-    <div class="seg" id="sizes" role="group" aria-label="Image size">
-      <button data-s="wide" aria-pressed="true">16:9</button>
-      <button data-s="square" aria-pressed="false">Square</button>
-      <button data-s="portrait" aria-pressed="false">4:5</button>
-      <button data-s="story" aria-pressed="false">Story</button>
-    </div></div>
-    <button class="btn primary" id="btn-zip">Save all (zip)</button>
-  </div>
-  <p class="msg" id="zipmsg" aria-live="polite"></p>
-  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions and the team card (table slice, cards, last match and form; this season only) in one zip of PNGs. Use the buttons below to preview, save or copy either the team card or the share card on its own.</p>
-  <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
-    <button data-k="table" aria-pressed="true">Team card</button>
-    <button data-k="share" aria-pressed="false">Share card</button>
-  </div>
-  <div class="cardwrap" id="cardwrap" style="margin-top:8px"><div class="scaler" id="scaler"><div class="card wide" id="card"></div></div></div>
-  <div class="row" style="margin-top:10px">
-    <button class="btn primary" id="btn-save">Save PNG</button>
-    <button class="btn" id="btn-copy">Copy image</button>
-    
-  </div>
-  <p class="msg" id="sharemsg" aria-live="polite"></p>
-  </div>
-</details>
+
 </section>
 </div>
 
@@ -667,7 +667,6 @@ function renderChart(S){
   $("#chart-title").textContent=S.team+", "+S.season;
   $("#story").className="story "+S.story.cls;
   $("#story").textContent=S.story.stand+" "+S.story.means;
-  $("#matchblock").innerHTML=matchBlock(S);
   $("#pacebox").innerHTML=paceText(S.pace,S,true,S.tn);
   $$("#lens button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===state.lens));
   const auto=LENS[S.lensAuto].label;
@@ -1017,7 +1016,6 @@ function bind(){
   $("#btn-save-finish").onclick=()=>saveKind("finish",$("#msg-finish"));
   $("#btn-save-whatif").onclick=()=>saveKind("whatif",$("#msg-whatif"));
   $$("#sizes button").forEach(b=>b.onclick=()=>{state.size=b.dataset.s;$$("#sizes button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(lastS)renderCard(lastS)});
-  $("#share-panel").addEventListener("toggle",()=>{if(lastS&&$("#share-panel").open)renderCard(lastS)});
   $("#btn-save").onclick=()=>saveKind(curKind(),$("#sharemsg"));
   $$("#prevkind button").forEach(b=>b.onclick=()=>{PK=b.dataset.k;if(lastS)render()});
   $("#btn-save-chart").onclick=()=>saveKind("chart",$("#msg-chart"));
