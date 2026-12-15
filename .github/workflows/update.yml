@@ -1,7 +1,7 @@
 name: Update data
 
-# Weekly refresh of the data/*.json files the site reads. Can also be started by hand:
-# Actions tab > Update data > Run workflow.
+# Weekly refresh of the data/*.json files the site reads + weekly digest email.
+# Supports both schedule and workflow_dispatch (e.g., from cron-job.org or manual runs).
 on:
   schedule:
     - cron: "0 3 * * 1,4"  # Mondays and Thursdays, 03:00 UTC = 06:00 EAT
@@ -43,6 +43,32 @@ jobs:
 
       - name: Check numbers (stops here and commits nothing if a check fails)
         run: python analysis/check_stage3.py
+
+      - name: Restore digest state from previous run if available
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: outputs/digest_state.json
+          key: digest-state-${{ github.run_id }}
+          restore-keys: |
+            digest-state-
+
+      - name: Scan matchweek for editorial digest
+        run: python analysis/matchweek_digest.py --out-dir outputs
+
+      - name: Email weekly digest
+        uses: dawidd6/action-send-mail@v24
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "Football Lab: Weekly Matchweek Digest"
+          to: ${{ secrets.MAIL_USERNAME }}
+          from: "Football Lab Bot"
+          body: file://outputs/digest.md
+          attachments: outputs/digest.md,outputs/digest.json
 
       - name: Commit data/*.json if the results changed
         id: commit
