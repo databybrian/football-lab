@@ -67,7 +67,9 @@ jobs:
           subject: "Football Lab: Weekly Matchweek Digest"
           to: ${{ secrets.MAIL_USERNAME }}
           from: 'Football Lab Bot <${{ secrets.MAIL_USERNAME }}>'
-          body: file://outputs/digest.html
+          # html_body sends the page as real HTML; body is the plain-text fallback for clients that do not show HTML.
+          html_body: file://outputs/digest.html
+          body: file://outputs/digest.md
           attachments: outputs/digest.md
 
       - name: Commit data/*.json if the results changed

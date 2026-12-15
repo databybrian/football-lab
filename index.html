@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Favicon -->
-<link rel="icon" type="image/svg+xml" href="./assets/images/football-lab-favicon.svg">
 <title>Football Lab: title, top four or relegation?</title>
+<link rel="icon" type="image/svg+xml" href="assets/images/football-lab-favicon.svg">
 <meta name="description" content="Is your team really in a relegation fight? A transparent football lab: real Premier League results, historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Football Lab">
@@ -62,8 +61,6 @@ th:nth-child(2),td:nth-child(2){text-align:left}
 tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--panel2)}
 tbody tr.sel{background:var(--gt);outline:1px solid var(--g)}
-tbody tr.cut td{border-top:2px dashed var(--red)}
-tbody tr.top4cut td{border-top:2px dashed #56b6ff}
 .chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.72rem;font-weight:600;white-space:nowrap}
 .chip.nr{background:var(--redt);color:#ff8a8a}
 .chip.z60{background:var(--ambert);color:var(--amberlt)}
@@ -161,7 +158,14 @@ table.ft td.cnt{font-weight:700;font-size:1.02rem;white-space:nowrap} table.ft t
 .form{margin:6px 0 8px;font-size:.88rem} .fm{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:3px;font-weight:700;font-size:.8rem;margin-left:4px;color:#0b0b0b}
 .fm.W{background:#14b8a6} .fm.D{background:#a8a8a8} .fm.L{background:#ff5d5d}
 th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
-#tbl th:nth-child(6),#tbl td:nth-child(6){padding-left:14px}
+#tbl th:last-child,#tbl td:last-child{text-align:left;padding-left:14px}
+#tbl tr.sepr,#tbl tr.sepr:hover{cursor:default;background:none} #tbl tr.sepr td{padding:0;border:0}
+.dline{border-top:2px dashed var(--red);margin:1px 0} .dline.t4{border-top-color:#4da3ff}
+.ttab{width:100%;border-collapse:collapse;font-size:.95em} .ttab th,.ttab td{padding:.3em .35em;border-bottom:1px solid #2a2a2a;text-align:right}
+.ttab th:nth-child(2),.ttab td:nth-child(2),.ttab th:last-child,.ttab td:last-child{text-align:left} .ttab th{color:#a8a8a8;font-weight:500;font-size:.85em}
+.ttab .chip{font-size:.8em;padding:.1em .6em} .ttab tr.sepc td{padding:0;border:0}
+.card .lastm{font-size:1em;background:#1e1e1e} .card .cardsline,.card .form{font-size:1em;margin:.2em 0}
+.card.wide .ccol.r.tinfo{align-items:stretch;justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -289,7 +293,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
 <section class="panel foot" id="notes"></section>
 
 <details class="panel xp" id="share-panel">
-  <summary>Share card and image downloads</summary>
+  <summary>Team card, share card and downloads</summary>
   <div class="xpb">
   <div class="row" style="justify-content:space-between;align-items:flex-end">
     <div><label>Image size</label>
@@ -302,11 +306,16 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
     <button class="btn primary" id="btn-zip">Save all (zip)</button>
   </div>
   <p class="msg" id="zipmsg" aria-live="polite"></p>
-  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions and share card in one zip of PNGs.</p>
-  <div class="cardwrap" id="cardwrap" style="margin-top:10px"><div class="scaler" id="scaler"><div class="card wide" id="card"></div></div></div>
+  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions and the team card (table slice, cards, last match and form; this season only) in one zip of PNGs. Use the buttons below to preview, save or copy either the team card or the share card on its own.</p>
+  <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
+    <button data-k="table" aria-pressed="true">Team card</button>
+    <button data-k="share" aria-pressed="false">Share card</button>
+  </div>
+  <div class="cardwrap" id="cardwrap" style="margin-top:8px"><div class="scaler" id="scaler"><div class="card wide" id="card"></div></div></div>
   <div class="row" style="margin-top:10px">
     <button class="btn primary" id="btn-save">Save PNG</button>
     <button class="btn" id="btn-copy">Copy image</button>
+    
   </div>
   <p class="msg" id="sharemsg" aria-live="polite"></p>
   </div>
@@ -504,9 +513,10 @@ function resultFor(m,team){
   const home=m[2]===team,f=home?m[4]:m[5],a=home?m[5]:m[4];
   return f>a?"W":f===a?"D":"L";
 }
-function matchBlock(S){
+function matchBlock(S,n){
   if(S.mode!=="current"){return ""}
-  const ms=teamMatches(S.team),m=ms[S.n-1];
+  n=n||S.n;
+  const ms=teamMatches(S.team),m=ms[n-1];
   let h="";
   if(CUR.cards)h+='<p class="cardsline">Cards this season: <i class="yc"></i><b>'+S.row.yc+'</b> yellow, <i class="rc"></i><b>'+S.row.rc+'</b> red</p>';
   if(!m)return h;
@@ -514,13 +524,13 @@ function matchBlock(S){
   const word={W:"won",D:"drew",L:"lost"}[res];
   const ht=m[mcol("hthg")],ha=m[mcol("htag")];
   const hasHt=ht!=null&&ha!=null;
-  h+='<div class="lastm"><b>'+(S.n===S.maxN?"Last match":"Game "+S.n)+"</b> \u00b7 "+fmtDate(m[0])+"<br>"+esc(m[2])+" "+m[4]+"\u2013"+m[5]+" "+esc(m[3])+" ("+esc(S.team)+" "+word+(home?" at home":" away")+")<br>"+(hasHt?"Half-time "+ht+"\u2013"+ha+" \u00b7 ":"")+"Full-time "+m[4]+"\u2013"+m[5];
+  h+='<div class="lastm"><b>'+(n===S.maxN?"Last match":"Game "+n)+"</b> \u00b7 "+fmtDate(m[0])+"<br>"+esc(m[2])+" "+m[4]+"\u2013"+m[5]+" "+esc(m[3])+" ("+esc(S.team)+" "+word+(home?" at home":" away")+")<br>"+(hasHt?"Half-time "+ht+"\u2013"+ha+" \u00b7 ":"")+"Full-time "+m[4]+"\u2013"+m[5];
   if(CUR.cards){
     const iy=home?mcol("hy"):mcol("ay"),oy=home?mcol("ay"):mcol("hy"),ir=home?mcol("hr"):mcol("ar"),or=home?mcol("ar"):mcol("hr");
     h+="<br>Cards: "+esc(S.team)+" "+m[iy]+" yellow, "+m[ir]+" red; "+esc(opp)+" "+m[oy]+" yellow, "+m[or]+" red";
   }
   h+="</div>";
-  const last=ms.slice(Math.max(0,S.n-6),S.n).map(x=>resultFor(x,S.team));
+  const last=ms.slice(Math.max(0,n-6),n).map(x=>resultFor(x,S.team));
   h+='<p class="form">Form <span class="small">(latest on the right)</span> '+last.map(r=>'<span class="fm '+r+'">'+r+"</span>").join("")+"</p>";
   return h;
 }
@@ -607,13 +617,13 @@ function chipFor(lens,pts,L){
 function renderTable(){
   const tb=$("#tbl tbody");tb.innerHTML="";
   const rows=state.cur.rows,rules=CUR.rules,cards=!!CUR.cards;
+  const sep=cls=>{const t=document.createElement("tr");t.className="sepr";t.innerHTML='<td colspan="6"><div class="dline '+cls+'"></div></td>';tb.appendChild(t)};
   rows.forEach((r,i)=>{
+    if(i===4)sep("t4");
+    if(i===rows.length-rules.rel_spots)sep("");
     const rk={best:r.rank,worst:r.rank,T:rows.length},lens=routeLens(rk),L=lensLine(lens,Math.min(r.played,42));
     const tr=document.createElement("tr");
     if(i===state.cur.idx)tr.className="sel";
-    if(r.rank===5)tr.className+=(tr.className?" ":"")+"top4cut";
-    if(i===rows.length-rules.rel_spots)tr.className+=(tr.className?" ":"")+"cut";
-    if(i===rows.length-rules.rel_spots)tr.className+=" cut";
     tr.innerHTML="<td>"+r.rank+"</td><td>"+esc(r.team)+"</td><td>"+r.played+"</td><td>"+sgn(r.gd)+"</td><td><b>"+r.pts+"</b></td><td>"+chipFor(lens,r.pts,L)+"</td>";
     tr.tabIndex=0;
     const pick=()=>{state.cur.idx=i;state.cur.n=null;renderTable();render();$("#main").scrollIntoView({behavior:"smooth",block:"start"})};
@@ -621,7 +631,7 @@ function renderTable(){
     tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
     tb.appendChild(tr);
   });
-  $("#tblhint").textContent="Tap a club to read its story. Places are exact: clubs level on points are split by goal difference (GD), then goals scored. The blue dashed line marks the top four; the red dashed line marks the bottom "+numWord(rules.rel_spots)+" places. The last column shows which view fits the club\u2019s place and where it sits against that view\u2019s lines.";
+  $("#tblhint").textContent="Tap a club to read its story. Places are exact: clubs level on points are split by goal difference (GD), then goals scored. The blue dashed line marks the top four and the red one the bottom "+numWord(rules.rel_spots)+" places. The last column shows which view fits the club\u2019s place and where it sits against that view\u2019s lines.";
 }
 /* ---------------- selection ---------------- */
 function getSel(){
@@ -838,10 +848,12 @@ function scaleCard(){
   sc.style.width=w+"px";
   wrap.style.height=Math.ceil(h*k)+"px";
 }
+let PK="table";
+function curKind(){return state.mode==="current"&&PK==="table"?"table":"share"}
 function renderCard(S){
   const card=$("#card");
   card.className="card "+state.size;
-  card.innerHTML=cardHTML(S,state.size);
+  card.innerHTML=htmlFor(curKind(),S,state.size);
   fitCard(card);
   scaleCard();
 }
@@ -889,11 +901,36 @@ function whatIfCardHTML(S,size){
   const chart="<div>"+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],compact:true,nohit:true,lens:S.lens,wi})+'</div><div class="clegend">'+legendHTML(Object.assign({},S,{wi}),true,true).join("")+"</div>";
   return head+'<div class="cmain col">'+teamBlock(S,false)+'<div class="chl">'+big+"</div>"+'<div class="cst '+st.cls+'">'+st.html+"</div>"+(size==="square"?"":chart)+'<div class="cfoot"><b>Arithmetic on a chosen pace, not a forecast.</b>'+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>"+FOOT_SRC+"</div></div>";
 }
+/* team card: a small slice of the table around the club, plus cards, last match and form (current season only) */
+function tableCardHTML(S,size){
+  const rows=CUR.table,idx=rows.findIndex(r=>r.team===S.team);
+  const W={wide:6,square:5,portrait:7,story:10}[size];
+  let above=Math.min(2,idx),below=W-1-above;
+  if(idx+below>rows.length-1){below=rows.length-1-idx;above=Math.min(idx,W-1-below)}
+  const first=idx-above,last=idx+below,relAt=rows.length-CUR.rules.rel_spots;
+  const sep='<tr class="sepc"><td colspan="6"><div class="dline CLS"></div></td></tr>';
+  let tb="",t4=false,rl=false;
+  for(let i=first;i<=last;i++){
+    if(i===4&&i>first){tb+=sep.replace("CLS","t4");t4=true}
+    if(i===relAt&&i>first){tb+=sep.replace("CLS","");rl=true}
+    const r=rows[i],lens=routeLens({best:r.rank,worst:r.rank,T:rows.length});
+    tb+="<tr"+(i===idx?' class="cur"':"")+"><td>"+r.rank+"</td><td>"+esc(r.team)+"</td><td>"+r.played+"</td><td>"+sgn(r.gd)+"</td><td><b>"+r.pts+"</b></td><td>"+chipFor(lens,r.pts,lensLine(lens,Math.min(r.played,42)))+"</td></tr>";
+  }
+  const key=(t4?"Blue dashed line: top four. ":"")+(rl?"Red dashed line: bottom "+numWord(CUR.rules.rel_spots)+" places.":"");
+  const lastDate=CUR.matches.reduce((a,x)=>x[0]>a?x[0]:a,"");
+  const head='<div class="chead"><span class="t">Table and form</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+S.maxN+" games</span></div>";
+  const tab='<table class="ttab"><thead><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th><th>Context</th></tr></thead><tbody>'+tb+"</tbody></table>"+(key?'<div class="csim">'+key+"</div>":"");
+  const info='<div class="cteam" style="font-size:1.6em">'+esc(S.team)+", "+esc(CUR.season)+"</div>"+matchBlock(S,S.maxN);
+  const foot='<div class="cfoot"><b>Real results'+(lastDate?" to "+fmtDate(lastDate):"")+".</b> Places: points, then goal difference, then goals scored. Cards are for interest only.<br>"+FOOT_SRC+"</div>";
+  if(size==="wide")return head+'<div class="cmain"><div class="ccol l">'+tab+foot+'</div><div class="ccol r tinfo">'+info+"</div></div>";
+  return head+'<div class="cmain">'+tab+info+foot+"</div>";
+}
 function htmlFor(kind,S,size){
   if(kind==="chart")return chartCardHTML(S,size);
   if(kind==="readout")return readoutCardHTML(S,size);
   if(kind==="finish")return finishCardHTML(S,size);
   if(kind==="whatif")return whatIfCardHTML(S,size);
+  if(kind==="table")return tableCardHTML(S,size);
   return cardHTML(S,size);
 }
 async function buildCanvas(kind){
@@ -914,7 +951,7 @@ async function buildCanvas(kind){
 }
 async function saveAll(){
   const msg=$("#zipmsg"),S=lastS;
-  const kinds=["chart"].concat(S&&S.wiDef?["whatif"]:[],["readout","finish","share"]);
+  const kinds=["chart"].concat(S&&S.wiDef?["whatif"]:[],["readout","finish"],S&&S.mode==="current"?["table"]:[]);
   msg.className="msg";msg.textContent="Making "+kinds.length+" images\u2026";
   try{
     if(typeof JSZip==="undefined")throw new Error("the zip library did not load");
@@ -941,6 +978,8 @@ function render(){
   renderFinish(S);
   renderNotes(S);
   renderCard(S);
+  const tb=$("#prevkind button[data-k=table]");tb.hidden=state.mode!=="current";
+  $$("#prevkind button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===curKind()));
   if(state.mode==="past"){
     const r=S.rec,fl=((TGT.tie_flags[S.season]||{})[S.team])||[];
     $("#pastinfo").innerHTML=esc(S.team)+" finished "+ordinal(r.final_rank)+" on "+ptsW(r.final_pts)+" and "+(r.relegated?"<b>was relegated</b>":"stayed up")+(r.events.length?" \u2020":"")+(fl.length?" \u2021":"")+".";
@@ -979,7 +1018,8 @@ function bind(){
   $("#btn-save-whatif").onclick=()=>saveKind("whatif",$("#msg-whatif"));
   $$("#sizes button").forEach(b=>b.onclick=()=>{state.size=b.dataset.s;$$("#sizes button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(lastS)renderCard(lastS)});
   $("#share-panel").addEventListener("toggle",()=>{if(lastS&&$("#share-panel").open)renderCard(lastS)});
-  $("#btn-save").onclick=()=>saveKind("share",$("#sharemsg"));
+  $("#btn-save").onclick=()=>saveKind(curKind(),$("#sharemsg"));
+  $$("#prevkind button").forEach(b=>b.onclick=()=>{PK=b.dataset.k;if(lastS)render()});
   $("#btn-save-chart").onclick=()=>saveKind("chart",$("#msg-chart"));
   $("#btn-save-readout").onclick=()=>saveKind("readout",$("#msg-readout"));
   $("#btn-zip").onclick=saveAll;
@@ -1214,15 +1254,15 @@ async function saveKind(kind,msg){
 async function copyCard(){
   const msg=$("#sharemsg");msg.className="msg";msg.textContent="Making the image…";
   try{
-    const c=await buildCanvas("share");const b=await toBlob(c);
+    const k=curKind(),c=await buildCanvas(k);const b=await toBlob(c);
     if(navigator.clipboard&&window.ClipboardItem){
       try{await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);msg.className="msg ok";msg.textContent="Image copied.";return}catch(e){}
     }
-    const f=new File([b],fileName("share"),{type:"image/png"});
+    const f=new File([b],fileName(k),{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
       try{await navigator.share({files:[f]});msg.className="msg ok";msg.textContent="Shared.";return}catch(e){if(e&&e.name==="AbortError"){msg.textContent="";return}}
     }
-    download(b,fileName("share"));
+    download(b,fileName(k));
     msg.className="msg warn";msg.textContent="Copy is not available here, so the PNG was downloaded instead.";
   }catch(e){msg.className="msg err";msg.textContent="Could not copy: "+e.message}
 }
