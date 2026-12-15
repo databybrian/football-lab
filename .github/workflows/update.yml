@@ -21,9 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -66,7 +66,7 @@ jobs:
           password: ${{ secrets.MAIL_PASSWORD }}
           subject: "Football Lab: Weekly Matchweek Digest"
           to: ${{ secrets.MAIL_USERNAME }}
-          from: "Football Lab Bot"
+          from: 'Football Lab Bot <${{ secrets.MAIL_USERNAME }}>'
           body: file://outputs/digest.md
           attachments: outputs/digest.md,outputs/digest.json
 
