@@ -4,14 +4,14 @@ Plain steps for the days the weekly Action cannot do the job. Run every command 
 
 ## Weekly (automatic)
 
-The Action `Update data` runs every Monday and Thursday (03:00 UTC, 06:00 EAT). It downloads the current season from football-data.co.uk, rebuilds `data/\*.json`, runs the checks and commits only `data/\*.json`, and only if results changed. It never commits `data/raw/`.
+The Action `Update data` runs every Monday and Thursday (03:00 UTC, 06:00 EAT). It downloads the current season from football-data.co.uk (match fields and cards), rebuilds `data/\*.json`, runs the checks and commits only `data/\*.json`, and only if results changed. It never commits `data/raw/`.
 
 To run it by hand: GitHub, Actions tab, Update data, Run workflow.
 
 What to look at afterwards (Actions tab, open the latest run):
 
 1. Green tick: done. A yellow warning line means read the log.
-2. "football-data.co.uk download failed ... openfootball": the site still updated, but from openfootball, which can lag by days. Run it again later.
+2. "football-data.co.uk download failed ... openfootball": the site still updated, but from openfootball, which can lag by days and has no card columns, so the cards disappear from the table until the next good run. Run it again later.
 3. Red cross in "Check numbers": nothing was committed. Read which check failed. A pinned number changing means the data or config is wrong; do not override it.
 4. "Nothing to commit": no new results since the last run. Normal.
 

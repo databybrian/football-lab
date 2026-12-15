@@ -38,7 +38,7 @@ def canon(name, aliases):
 
 
 def parse_fc(path, aliases):
-    """footballcsv: Round,Date,Team 1,FT,Team 2 ; returns [(date, home, away, hg, ag)]"""
+    """footballcsv: Round,Date,Team 1,FT,Team 2 ; returns [(date, i, home, away, hg, ag, extra)]"""
     out = []
     for i, r in enumerate(csv.DictReader(open(path, encoding="utf-8"))):
         ft = (r.get("FT") or "").replace("\u2013", "-").strip()
@@ -47,7 +47,7 @@ def parse_fc(path, aliases):
             continue
         d = datetime.strptime(re.sub(r"\s*\(.*?\)", "", r["Date"]).strip(), "%a %b %d %Y").date()
         out.append((d, i, canon(r["Team 1"], aliases), canon(r["Team 2"], aliases),
-                    int(m.group(1)), int(m.group(2))))
+                    int(m.group(1)), int(m.group(2)), {}))
     return out
 
 
@@ -66,31 +66,43 @@ def parse_of(path, aliases, season):
             last_month = mon
             cur = date(year, mon, day)
             continue
+        tm = re.match(r"^\s*(\d\d:\d\d)\s+", line)
         body = re.sub(r"^\s*\d\d:\d\d\s+", "", line).strip()
-        m = re.match(r"^(.+?)\s+v\s+(.+?)\s+(\d+)-(\d+)(?:\s*\(|\s*$)", body)
+        m = re.match(r"^(.+?)\s+v\s+(.+?)\s+(\d+)-(\d+)(?:\s*\((\d+)-(\d+)\))?(?=\s*\(|\s*$)", body)
         if m:
-            h, a, hg, ag = m.group(1), m.group(2), m.group(3), m.group(4)
+            h, a, hg, ag, ht1, ht2 = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5), m.group(6)
         else:
-            m = re.match(r"^(.+?)\s+(\d+)-(\d+)(?:\s*\([^)]*\))?\s+(.+?)$", body)
+            m = re.match(r"^(.+?)\s+(\d+)-(\d+)(?:\s*\((?:(\d+)-(\d+))?[^)]*\))?\s+(.+?)$", body)
             if not m:
                 continue
-            h, hg, ag, a = m.group(1), m.group(2), m.group(3), m.group(4)
+            h, hg, ag, ht1, ht2, a = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5), m.group(6)
         if cur is None:
             continue
-        out.append((cur, i, canon(h, aliases), canon(a, aliases), int(hg), int(ag)))
+        out.append((cur, i, canon(h, aliases), canon(a, aliases), int(hg), int(ag),
+                    {"time": tm.group(1) if tm else None,
+                     "hthg": int(ht1) if ht1 else None, "htag": int(ht2) if ht2 else None}))
     return out
 
 
+def _int(v):
+    v = (v or "").strip()
+    return int(v) if v.lstrip("-").isdigit() else None
+
+
 def parse_fduk(path, aliases):
-    """football-data.co.uk E0.csv: Date (dd/mm/yy or dd/mm/yyyy), HomeTeam, AwayTeam, FTHG, FTAG."""
+    """football-data.co.uk E0.csv. Reads ONLY: Date, Time, HomeTeam, AwayTeam, FTHG, FTAG, FTR, HTHG, HTAG, HY, AY, HR, AR.
+    No odds column is ever read. Returns [(date, i, home, away, hg, ag, extra)] where extra holds time, result and cards."""
     out = []
     for i, r in enumerate(csv.DictReader(open(path, encoding="utf-8-sig"))):
         if not r.get("FTHG", "").strip() or not r.get("Date", "").strip():
             continue
         ds = r["Date"].strip()
         d = datetime.strptime(ds, "%d/%m/%Y" if len(ds) == 10 else "%d/%m/%y").date()
+        extra = {"time": (r.get("Time") or "").strip() or None, "ftr": (r.get("FTR") or "").strip() or None,
+                 "hthg": _int(r.get("HTHG")), "htag": _int(r.get("HTAG")),
+                 "hy": _int(r.get("HY")), "ay": _int(r.get("AY")), "hr": _int(r.get("HR")), "ar": _int(r.get("AR"))}
         out.append((d, i, canon(r["HomeTeam"], aliases), canon(r["AwayTeam"], aliases),
-                    int(r["FTHG"]), int(r["FTAG"])))
+                    int(r["FTHG"]), int(r["FTAG"]), extra))
     return out
 
 
@@ -108,7 +120,7 @@ def build_season(matches, season, rules, events):
     for e in events:
         ev.setdefault(e["team"], []).append([date.fromisoformat(e["date"]), e["delta"], False])
     pts, gf, ga, rows = {}, {}, {}, {}
-    for d, _, h, a, hg, ag in matches:
+    for d, _, h, a, hg, ag, _x in matches:
         for t in (h, a):
             rows.setdefault(t, []); pts.setdefault(t, 0); gf.setdefault(t, 0); ga.setdefault(t, 0)
             for e in ev.get(t, []):
@@ -123,6 +135,44 @@ def build_season(matches, season, rules, events):
             if not e[2]:
                 raise SystemExit(f"{season}: event for {t} dated {e[0]} falls after their last game - check the date")
     return rows, pts, gf, ga
+
+
+def current_extras(matches, teams):
+    """Exact-table inputs for the in-progress season: per-team cumulative goal difference and goals for after each
+    game (same game order as the points path), card totals when the source has them, and a compact match list."""
+    matches = sorted(matches, key=lambda m: (m[0], m[1]))
+    gdc = {t: [] for t in teams}; gfc = {t: [] for t in teams}
+    yc = {t: 0 for t in teams}; rc = {t: 0 for t in teams}
+    cards = bool(matches) and all(m[6].get("hy") is not None and m[6].get("ay") is not None
+                                  and m[6].get("hr") is not None and m[6].get("ar") is not None for m in matches)
+    ml = []
+    for d, _, h, a, hg, ag, x in matches:
+        for t, f, g, y, r in ((h, hg, ag, x.get("hy"), x.get("hr")), (a, ag, hg, x.get("ay"), x.get("ar"))):
+            gdc[t].append((gdc[t][-1] if gdc[t] else 0) + f - g)
+            gfc[t].append((gfc[t][-1] if gfc[t] else 0) + f)
+            if cards:
+                yc[t] += y; rc[t] += r
+        ftr = x.get("ftr") or ("H" if hg > ag else "D" if hg == ag else "A")
+        ml.append([d.isoformat(), x.get("time"), h, a, hg, ag, ftr, x.get("hthg"), x.get("htag")]
+                  + ([x["hy"], x["ay"], x["hr"], x["ar"]] if cards else []))
+    return gdc, gfc, yc, rc, cards, ml
+
+
+def current_payload(lgid, cur_season, matches, current, current_source):
+    cur_rows, cur_pts, cur_gf, cur_ga, cur_matches, cur_rules = current
+    gdc, gfc, yc, rc, cards, ml = current_extras(matches, list(cur_rows))
+    # Exact table: points, then goal difference, then goals scored (head-to-head is not modelled).
+    cur_tab = sorted(cur_rows, key=lambda t: (-cur_pts[t], -(cur_gf[t] - cur_ga[t]), -cur_gf[t], t))
+    if not cards:
+        print("NOTE: card columns are not available from this source; the current table is built without them")
+    mcols = ["date", "time", "home", "away", "fthg", "ftag", "ftr", "hthg", "htag"] + (["hy", "ay", "hr", "ar"] if cards else [])
+    return {"league": lgid, "season": cur_season, "complete": False,
+            "matches_played": cur_matches, "source": current_source, "rules": cur_rules, "cards": cards,
+            "match_columns": mcols, "matches": ml,
+            "table": [dict({"team": t, "rank": i + 1, "played": len(cur_rows[t]), "pts": cur_pts[t],
+                            "gf": cur_gf[t], "ga": cur_ga[t], "gd": cur_gf[t] - cur_ga[t],
+                            "cum": cur_rows[t], "gd_cum": gdc[t], "gf_cum": gfc[t]},
+                           **({"yc": yc[t], "rc": rc[t]} if cards else {})) for i, t in enumerate(cur_tab)]}
 
 
 def main():
@@ -149,7 +199,7 @@ def main():
                 if p.exists():
                     p.unlink()
                 fetch(fd["url"].format(code=s[2:4] + s[5:7]), p)
-                seasons_data[s] = parse_fduk(p, aliases)  # reads only date, teams, full-time goals
+                seasons_data[s] = parse_fduk(p, aliases)  # match fields and cards only; no odds column is read
                 current_source = "football-data.co.uk"
                 continue
             except Exception as e:
@@ -223,11 +273,8 @@ def main():
     cur_rows, cur_pts, cur_gf, cur_ga, cur_matches, cur_rules = current
     if len(cur_rows) != cur_rules["teams"]:
         print(f"WARNING: current season has {len(cur_rows)} team names, expected {cur_rules['teams']} - add a missing alias to config/leagues.json")
-    cur_tab = sorted(cur_rows, key=lambda t: (-cur_pts[t], -(cur_gf[t] - cur_ga[t]), -cur_gf[t], t))
-    dump(f"{lgid}_current.json", {"league": lgid, "season": cur_season, "complete": False,
-        "matches_played": cur_matches, "source": current_source, "rules": cur_rules,
-        "table": [{"team": t, "played": len(cur_rows[t]), "pts": cur_pts[t],
-                   "cum": cur_rows[t]} for t in cur_tab]})
+    dump(f"{lgid}_current.json", current_payload(lgid, cur_season, seasons_data[cur_season], current,
+                                                 current_source))
     done = list(teamgames)
     dp = lg.get("site", {}).get("default_past", {})
     if dp.get("season") not in teamgames or dp.get("team") not in teamgames.get(dp.get("season"), {}):

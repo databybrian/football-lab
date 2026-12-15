@@ -57,6 +57,22 @@ eq("meta season count matches the data", (meta["season_count"], meta["last_seaso
 eq("default_past exists in the data", meta.get("default_past", {}).get("team") in tgames.get(meta.get("default_past", {}).get("season"), {}), True)
 eq("known tie-break seasons are still flagged", set(["1995-96", "2015-16"]) <= set(tg["tie_seasons"]["top4"]), True)
 
+# current table: exact places from goals (only when the file has the Stage 3c fields)
+if cur["table"] and "gd" in cur["table"][0]:
+    T = cur["table"]
+    eq("current table is in order: points, goal difference, goals scored",
+       all((T[i]["pts"], T[i]["gd"], T[i]["gf"]) >= (T[i + 1]["pts"], T[i + 1]["gd"], T[i + 1]["gf"]) for i in range(len(T) - 1)), True)
+    eq("current places are exactly 1 to N, no ranges", [r["rank"] for r in T], list(range(1, len(T) + 1)))
+    eq("goal difference equals goals for minus against", all(r["gd"] == r["gf"] - r["ga"] for r in T), True)
+    eq("last cumulative goal difference equals the table", all(r["gd_cum"][-1] == r["gd"] and len(r["gd_cum"]) == r["played"] for r in T), True)
+    eq("every match is in the match list", len(cur["matches"]), cur["matches_played"])
+    eq("match list agrees with the table (goals for)", sum(m[4] + m[5] for m in cur["matches"]), sum(r["gf"] for r in T))
+    eq("card columns present exactly when flagged", all(("yc" in r) == bool(cur["cards"]) for r in T), True)
+    eq("no odds column is ever stored", not any(k.lower().startswith(("b365", "ps", "wh", "max", "avg", "bw", "iw", "vc")) for k in cur["match_columns"]), True)
+else:
+    print("FAIL current table has no exact-place fields: run analysis/build_data.py")
+    bad.append("current table fields")
+
 # ---------- 3. SNAPSHOT (grow with each season) ----------
 SNAP_SEASON = "2025-26"
 print(f"\n== Snapshot (compared exactly while last finished season is {SNAP_SEASON}; now {meta['last_season']}) ==")

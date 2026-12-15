@@ -10,7 +10,8 @@ Live demo: https://databybrian.github.io/football-lab/
 
 ## Features
 
-- **Current table with a verdict per club**: every team is compared with the lines at its own game number and marked *no-return*, *60% zone* or *above both*
+- **Exact current table**: places use points, then goal difference, then goals scored, with yellow and red card totals for interest. Every club is marked against the lines at its own game number
+- **A story per club**: two plain sentences, in the present tense for this season and the past tense for past seasons, saying where the club stands and what it means
 - **Two-line chart**: the point of no return and the 60% line, game by game, with the team's own points on top. Drag the chart or use the slider to move through the season
 - **In similar past cases**: how many past teams on a similar total after the same number of games were relegated, always shown as *k of n* with a 95% interval and a warning when the sample is small
 - **What if**: pick how many points a club takes from its remaining games, or use its recent or needed pace, and see the total against the lines. Arithmetic on a number you choose, not a forecast
@@ -22,7 +23,6 @@ Live demo: https://databybrian.github.io/football-lab/
   - PNG of the share card, the chart or the readout
   - A zip of all three
   - Four sizes: Wide 16:9, Square 1:1, Instagram 4:5, Story 9:16 (Wide exports exactly 1920×1080)
-- **Your own table**: paste or type a newer table and the same lines are applied
 - **Copy / Share**: clipboard or your device's share sheet, with a fallback to download
 - **Offline**: all libraries are bundled in `lib/`, no CDN
 
@@ -73,31 +73,6 @@ Live demo: https://databybrian.github.io/football-lab/
 
 Deductions count from the first game after their date, which is why the game-13 no-return line is 3.
 
-## Current table format
-
-Plain text, one team per line. Open *Use a different or newer table* on the page and paste:
-
-```
-Team, Played, Points
-Arsenal, 14, 31
-Man Utd, 14, 11
-Crystal Palace, 14, 8
-```
-
-| Part | What it does |
-| --- | --- |
-| `Team, Played, Points` | One club per line. A header line is ignored |
-| Extra columns | The first number is read as played and the last as points |
-| Rank at the start | Ignored |
-| Club names | `Man Utd`, `Spurs` and similar are matched to full names (aliases are in `config/leagues.json`) |
-| Bad lines | Skipped, with a message saying why |
-
-The lines are Premier League only, so a table from another league is compared with Premier League history.
-
-## Format any table with a chatbot
-
-[`PROMPT.md`](PROMPT.md) is a ready-made prompt. Paste it into any chatbot with a league table (text or screenshot) and paste the answer into the box. Use the code block's Copy button.
-
 ## What's in the repo
 
 | File | Purpose |
@@ -109,17 +84,15 @@ The lines are Premier League only, so a table from another league is compared wi
 | `.github/workflows/update.yml` | The weekly data update |
 | `ROUTINE.md` | Weekly and new-season steps in plain words |
 | `config/leagues.json` | Rules per season, aliases and dated point events |
-| `PROMPT.md` | The chatbot prompt for formatting a table |
-| `examples/` | A sample table, and the sample images used in this README |
+| `examples/` | The sample images used in this README |
 | `og-image.png` | The link-preview image |
 | `DATA_SOURCES.md` | Where the data comes from and how it was checked |
-| `TRACKER.md` | The weekly update and charts |
 | `LICENSE` | MIT |
 
 ## Data and credit
 
 - Results to 2025-26: [footballcsv/england](https://github.com/footballcsv/england) and [openfootball/england](https://github.com/openfootball/england), both CC0.
-- Current season: scores from [football-data.co.uk](https://www.football-data.co.uk), with openfootball as the fallback. Only scores are used, the odds columns are never read and the raw files are not committed.
+- Current season: date, time, teams, full-time score, result and yellow and red cards from [football-data.co.uk](https://www.football-data.co.uk), with openfootball as the fallback (no cards then). The odds columns are never read and the raw files are not committed.
 - Interval method: E. B. Wilson (1927), *Probable inference, the law of succession, and statistical inference*.
 - Libraries: html2canvas (MIT) and JSZip (MIT or GPLv3).
 
@@ -145,7 +118,6 @@ python analysis/check_stage3.py
 
 - Saving, copying and the share sheet depend on the browser and device. If one fails, the page says so and saves a PNG instead.
 - A saved zip opens in any file manager, but some phones list downloads differently.
-- The game number is fixed when you paste a table that differs from the loaded one, because only the table is known, not each game.
 - Everything runs in your browser. Nothing is uploaded.
 
 ## What's next

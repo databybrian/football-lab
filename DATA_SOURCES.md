@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 1992-93 to 2020-21 | github.com/footballcsv/england (`eng.1.csv` per season) | CC0 1.0 |
 | 2021-22 to the last finished season | github.com/openfootball/england (`1-premierleague.txt`) | CC0 1.0 |
-| Current season, weekly | football-data.co.uk `E0.csv` (scores only). openfootball is the fallback | See below |
+| Current season, weekly | football-data.co.uk `E0.csv` (match fields and cards, never odds). openfootball is the fallback | See below |
 
 Everything is fetched by `analysis/build_data.py` into `data/raw/`, which is never committed. The site reads only derived files: `data/*.json`.
 
@@ -17,15 +17,15 @@ Pages read: https://football-data.co.uk/englandm.php, https://football-data.co.u
 - The disclaimer page is a liability and gambling disclaimer. It contains no licence wording.
 - None of the three pages grants or forbids reuse or republication of results, and the data is not under an open licence. Do not describe it as CC0 or openly licensed.
 
-**Owner's position:** using scores only, for analysis, with attribution in every output and without publishing their original files, is acceptable. This is the owner's reading; football-data.co.uk has not confirmed it in writing. If certainty is wanted, ask through https://football-data.co.uk/contact.php and file the reply here.
+**Owner's position:** using match results and cards only, for analysis, with attribution in every output and without publishing their original files, is acceptable. This is the owner's reading; football-data.co.uk has not confirmed it in writing. If certainty is wanted, ask through https://football-data.co.uk/contact.php and file the reply here.
 
 **What the project does to stay inside that position:**
 
-- Only the date, the two team names and the full-time score are read. No odds column is ever read.
+- Only these columns are read: Date, Time, HomeTeam, AwayTeam, FTHG, FTAG, FTR, HY, AY, HR, AR (since Stage 3c; cards are shown in the table only and feed no line or statistic). No odds column is ever read, and `check_stage3.py` fails if one is ever stored.
+- If the football-data.co.uk download fails, the build uses openfootball: the same results and goals, without the card columns, and the site simply leaves the cards out.
 - Raw CSV files are never committed or uploaded: `data/raw/` is in `.gitignore`, and the Action stages only `data/*.json` and refuses to commit anything else.
-- The published JSON holds cumulative points per club per game, not their files.
+- The published JSON holds cumulative points and goal difference per club per game, a compact list of the match fields above and the card totals, not their files.
 - football-data.co.uk is credited in the page, the share cards and the README.
-- If the football-data.co.uk download fails, the build falls back to openfootball and says so in the log.
 
 **Cleanup done on 14 December 2026:** an earlier commit had tracked `data/raw/current/E0.csv`, an original file that includes odds columns. It was removed from tracking; see GIT-STEPS.md for the optional history purge.
 

@@ -24,7 +24,7 @@
         },
         "footballdata": {
           "url": "https://www.football-data.co.uk/mmz4281/{code}/E0.csv",
-          "licence": "No formal licence; (c) Football-Data, all rights reserved. Used for scores only; odds columns are never read. Raw CSV is not committed. Attribute football-data.co.uk.",
+          "licence": "No formal licence; (c) Football-Data, all rights reserved. Used for match fields and cards only (Date, Time, HomeTeam, AwayTeam, FTHG, FTAG, FTR, HY, AY, HR, AR); odds columns are never read. Raw CSV is not committed. Attribute football-data.co.uk.",
           "note": "Default source for the in-progress season; openfootball is the fallback (--current-source openfootball to force it)"
         }
       },
