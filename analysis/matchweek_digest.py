@@ -6,12 +6,15 @@ Run from repo root after check_stage3.py:
 
 Reads:  data/epl_current.json, data/epl_lines.json, data/epl_targets.json,
         data/epl_teamgames.json, data/meta.json, config/leagues.json
-Writes: <out-dir>/digest.md, <out-dir>/digest.json, <out-dir>/digest_state.json
+Writes: <out-dir>/digest.md, <out-dir>/digest.html, <out-dir>/digest.json,
+        <out-dir>/digest_state.json
 Standard library only. Does not mutate data/*.json.
 """
 import argparse
+import html
 import json
 import math
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -77,9 +80,86 @@ def sample_caveat(n: int, game_n: int, modern_games: int) -> str | None:
     return None
 
 
+def _humanize_bracket_tag(match: re.Match) -> str:
+    inner = match.group(1).strip()
+    parts = [p.strip() for p in re.split(r"\s*\(\s*", inner.rstrip(")")) if p.strip()]
+    if not parts:
+        return ""
+    label = parts[0].lower().capitalize()
+    if len(parts) > 1:
+        return f"{label} ({', '.join(parts[1:])})."
+    return f"{label}."
+
+
+def render_html(
+    season: str,
+    today_str: str,
+    matches_played: int,
+    new_matches_delta: int,
+    source: str,
+    is_quiet: bool,
+    top_events: list[dict],
+) -> str:
+    e_season = html.escape(season)
+    e_today = html.escape(today_str)
+    e_source = html.escape(source)
+
+    if is_quiet:
+        body_section = """
+  <div style="background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 18px 20px; margin: 16px 0 20px 0;">
+    <p style="margin: 0; font-size: 15px; font-weight: 500; color: #374151;">No new event this week.</p>
+  </div>"""
+    else:
+        cards = []
+        for i, ev in enumerate(top_events, 1):
+            headline = html.escape(ev["headline"])
+            clean_detail = re.sub(r"^\[([^\]]+)\]\s*", _humanize_bracket_tag, ev["detail"])
+            detail_html = html.escape(clean_detail)
+            is_last = i == len(top_events)
+            border_style = "" if is_last else "border-bottom: 1px solid #e5e7eb; padding-bottom: 14px;"
+            cards.append(f"""
+  <div style="margin-bottom: 14px; {border_style}">
+    <p style="margin: 0 0 5px 0; font-size: 15px; font-weight: 600; color: #111827;">
+      {i}. {headline}
+    </p>
+    <p style="margin: 0; font-size: 14px; color: #374151;">
+      {detail_html}
+    </p>
+  </div>""")
+        body_section = f"""
+  <h3 style="margin: 0 0 14px 0; font-size: 16px; font-weight: 600; color: #111827;">What happened this gameweek</h3>
+{''.join(cards)}"""
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Football Lab — Weekly Digest ({e_season})</title>
+</head>
+<body style="margin: 0; padding: 24px 16px; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1f2937; line-height: 1.55;">
+  <div style="max-width: 640px; margin: 0 auto;">
+    <h2 style="margin: 0 0 8px 0; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; color: #111827;">
+      Football Lab &mdash; Weekly Digest ({e_season})
+    </h2>
+    <p style="margin: 0 0 16px 0; font-size: 13px; color: #4b5563;">
+      <strong>Run:</strong> {e_today} &middot; <strong>Matches played:</strong> {matches_played} (+{new_matches_delta} since last check) &middot;
+      <strong>Source:</strong> <code style="background-color: #f3f4f6; padding: 2px 5px; border-radius: 4px; font-size: 12px; color: #111827;">{e_source}</code>
+    </p>
+    <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0 18px 0;">
+{body_section}
+    <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 18px 0 14px 0;">
+    <p style="margin: 0; font-size: 12px; font-style: italic; color: #6b7280;">
+      Plain counting on real Premier League results (<code style="background-color: #f3f4f6; padding: 1px 4px; border-radius: 3px; font-style: normal; color: #374151;">1992-93</code> onward). Describes past cases, not a prediction.
+    </p>
+  </div>
+</body>
+</html>
+"""
+
+
 def main():
     ap = argparse.ArgumentParser(description="Generate weekly Football Lab editorial digest.")
-    ap.add_argument("--out-dir", default="outputs", help="Directory for digest.md, digest.json, and digest_state.json")
+    ap.add_argument("--out-dir", default="outputs", help="Directory for digest.md, digest.html, digest.json, and digest_state.json")
     ap.add_argument("--max-stories", type=int, default=5, help="Maximum key events in editorial summary")
     args = ap.parse_args()
 
@@ -155,7 +235,7 @@ def main():
     events = []
 
     if new_matches > 0 and table:
-        for idx, row in enumerate(table):
+        for row in table:
             team = row["team"]
             n = row["played"]
             pts = row["pts"]
@@ -203,7 +283,6 @@ def main():
                 d_gd = gd - prev_gd
                 gd_delta_str = f" (GD {'+' if d_gd > 0 else ''}{d_gd} in last game)"
 
-            # Trigger 1: At or below floor / no-return line
             if L["floor"] is not None and L["floor"] >= 0 and pts <= L["floor"]:
                 crossed = (
                     prev_pts is not None
@@ -240,7 +319,6 @@ def main():
                     "caveat": caveat,
                 })
 
-            # Trigger 2: Relegation 60% zone entry or Top4/Title 60% line reach
             elif lens == "rel" and L["line60"] is not None and L["line60"] >= 0 and pts <= L["line60"]:
                 crossed = (
                     prev_pts is not None
@@ -312,7 +390,6 @@ def main():
                         "caveat": caveat,
                     })
 
-            # Trigger 3: Steep run-in pace gap (required PPG vs current PPG)
             if rem > 0 and L_end["line60"] is not None and L_end["line60"] >= 0:
                 target_tot = (L_end["line60"] + 1) if lens == "rel" else L_end["line60"]
                 need = target_tot - pts
@@ -346,7 +423,6 @@ def main():
                             "caveat": caveat,
                         })
 
-        # Trigger 4: Effective-date point events in current season
         for ev in point_events:
             if ev.get("date", "") <= today_str:
                 t_row = next((r for r in table if r["team"] == ev["team"]), None)
@@ -375,12 +451,13 @@ def main():
 
     is_quiet = len(top_events) == 0
     status_line = "No new event this week" if is_quiet else f"{len(top_events)} key gameweek event(s) flagged"
+    new_matches_delta = max(0, new_matches)
 
     payload = {
         "generated_utc": now_iso,
         "season": season,
         "matches_played": matches_played,
-        "new_matches_since_last_run": max(0, new_matches),
+        "new_matches_since_last_run": new_matches_delta,
         "source": source,
         "historical_seasons": f"{meta['first_season']} to {meta['last_season']} ({meta['season_count']} seasons)",
         "quiet_run": is_quiet,
@@ -390,7 +467,7 @@ def main():
 
     md_lines = [
         f"# Football Lab — Weekly Digest ({season})",
-        f"- **Run:** {today_str} · **Matches played:** {matches_played} (+{max(0, new_matches)} since last check) · **Source:** `{source}`",
+        f"- **Run:** {today_str} · **Matches played:** {matches_played} (+{new_matches_delta} since last check) · **Source:** `{source}`",
         "",
     ]
     if is_quiet:
@@ -405,13 +482,24 @@ def main():
         md_lines.append("---")
         md_lines.append("*Plain counting on real Premier League results (`1992-93` onward). Describes past cases, not a prediction.*")
 
+    html_doc = render_html(
+        season=season,
+        today_str=today_str,
+        matches_played=matches_played,
+        new_matches_delta=new_matches_delta,
+        source=source,
+        is_quiet=is_quiet,
+        top_events=top_events,
+    )
+
     (out_dir / "digest.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     (out_dir / "digest.md").write_text("\n".join(md_lines).strip() + "\n", encoding="utf-8")
+    (out_dir / "digest.html").write_text(html_doc, encoding="utf-8")
     state_path.write_text(
         json.dumps({"season": season, "matches_played": matches_played, "updated_utc": now_iso}, indent=2),
         encoding="utf-8",
     )
-    print(f"Wrote {out_dir / 'digest.md'} and {out_dir / 'digest.json'} ({status_line})")
+    print(f"Wrote {out_dir / 'digest.md'}, {out_dir / 'digest.html'}, and {out_dir / 'digest.json'} ({status_line})")
 
 
 if __name__ == "__main__":
