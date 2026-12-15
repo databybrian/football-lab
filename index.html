@@ -63,6 +63,7 @@ tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--panel2)}
 tbody tr.sel{background:var(--gt);outline:1px solid var(--g)}
 tbody tr.cut td{border-top:2px dashed var(--red)}
+tbody tr.top4cut td{border-top:2px dashed #56b6ff}
 .chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.72rem;font-weight:600;white-space:nowrap}
 .chip.nr{background:var(--redt);color:#ff8a8a}
 .chip.z60{background:var(--ambert);color:var(--amberlt)}
@@ -160,6 +161,7 @@ table.ft td.cnt{font-weight:700;font-size:1.02rem;white-space:nowrap} table.ft t
 .form{margin:6px 0 8px;font-size:.88rem} .fm{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:3px;font-weight:700;font-size:.8rem;margin-left:4px;color:#0b0b0b}
 .fm.W{background:#14b8a6} .fm.D{background:#a8a8a8} .fm.L{background:#ff5d5d}
 th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
+#tbl th:nth-child(6),#tbl td:nth-child(6){padding-left:14px}
 </style>
 </head>
 <body>
@@ -609,6 +611,8 @@ function renderTable(){
     const rk={best:r.rank,worst:r.rank,T:rows.length},lens=routeLens(rk),L=lensLine(lens,Math.min(r.played,42));
     const tr=document.createElement("tr");
     if(i===state.cur.idx)tr.className="sel";
+    if(r.rank===5)tr.className+=(tr.className?" ":"")+"top4cut";
+    if(i===rows.length-rules.rel_spots)tr.className+=(tr.className?" ":"")+"cut";
     if(i===rows.length-rules.rel_spots)tr.className+=" cut";
     tr.innerHTML="<td>"+r.rank+"</td><td>"+esc(r.team)+"</td><td>"+r.played+"</td><td>"+sgn(r.gd)+"</td><td><b>"+r.pts+"</b></td><td>"+chipFor(lens,r.pts,L)+"</td>";
     tr.tabIndex=0;
@@ -617,7 +621,7 @@ function renderTable(){
     tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
     tb.appendChild(tr);
   });
-  $("#tblhint").textContent="Tap a club to read its story. Places are exact: clubs level on points are split by goal difference (GD), then goals scored. The dashed line marks the bottom "+numWord(rules.rel_spots)+" places. The last column shows which view fits the club\u2019s place and where it sits against that view\u2019s lines.";
+  $("#tblhint").textContent="Tap a club to read its story. Places are exact: clubs level on points are split by goal difference (GD), then goals scored. The blue dashed line marks the top four; the red dashed line marks the bottom "+numWord(rules.rel_spots)+" places. The last column shows which view fits the club\u2019s place and where it sits against that view\u2019s lines.";
 }
 /* ---------------- selection ---------------- */
 function getSel(){
