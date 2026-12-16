@@ -552,9 +552,9 @@ function matchBlock(S,n){
   const hasHt=ht!=null&&ha!=null;
   h+='<div class="lastm"><b>'+(n===S.maxN?"Last match":"Game "+n)+"</b> \u00b7 "+fmtDate(m[0])+"<br>"+esc(m[2])+" "+m[4]+"\u2013"+m[5]+" "+esc(m[3])+" ("+esc(S.team)+" "+word+(home?" at home":" away")+")<br>"+(hasHt?"Half-time "+ht+"\u2013"+ha+" \u00b7 ":"")+"Full-time "+m[4]+"\u2013"+m[5];
   if(CUR.cards){
-    const iy=home?mcol("hy"):mcol("ay"),oy=home?mcol("ay"):mcol("hy"),ir=home?mcol("hr"):mcol("ar"),or=home?mcol("ar"):mcol("hr");
-    h+="<br>Cards: "+esc(S.team)+" "+m[iy]+" yellow, "+m[ir]+" red; "+esc(opp)+" "+m[oy]+" yellow, "+m[or]+" red";
-  }
+  const iy=home?mcol("hy"):mcol("ay"),oy=home?mcol("ay"):mcol("hy"),ir=home?mcol("hr"):mcol("ar"),or=home?mcol("ar"):mcol("hr");
+  h+="<br>Cards: "+esc(S.team)+" <i class=\"yc\"></i><b>"+m[iy]+"</b> yellow, <i class=\"rc\"></i><b>"+m[ir]+"</b> red; "+esc(opp)+" <i class=\"yc\"></i><b>"+m[oy]+"</b> yellow, <i class=\"rc\"></i><b>"+m[or]+"</b> red";
+}
   h+="</div>";
   const last=ms.slice(Math.max(0,n-6),n).map(x=>resultFor(x,S.team));
   h+='<p class="form">Form <span class="small"></span> '+last.map(r=>'<span class="fm '+r+'">'+r+"</span>").join("")+"</p>";
