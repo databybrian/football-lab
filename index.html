@@ -557,7 +557,7 @@ function matchBlock(S,n){
   }
   h+="</div>";
   const last=ms.slice(Math.max(0,n-6),n).map(x=>resultFor(x,S.team));
-  h+='<p class="form">Form <span class="small">(latest on the right)</span> '+last.map(r=>'<span class="fm '+r+'">'+r+"</span>").join("")+"</p>";
+  h+='<p class="form">Form <span class="small"></span> '+last.map(r=>'<span class="fm '+r+'">'+r+"</span>").join("")+"</p>";
   return h;
 }
 
