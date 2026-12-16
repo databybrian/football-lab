@@ -1,0 +1,4 @@
+{
+  "_note": "Set kofi_url to your Ko-fi page (https://ko-fi.com/yourname) once PayPal or Stripe is connected on Ko-fi. While it is empty, no support link appears on the site or in the digest email.",
+  "kofi_url": "https://ko-fi.com/databybrian"
+}
