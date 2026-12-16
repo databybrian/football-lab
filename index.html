@@ -66,6 +66,11 @@ tbody tr.sel{background:var(--gt);outline:1px solid var(--g)}
 .chip.z60{background:var(--ambert);color:var(--amberlt)}
 .chip.ok{background:var(--gt);color:var(--g)}
 .chart-box{width:100%}
+.chart-wrap{position:relative}
+.chart-wrap .hit{cursor:crosshair}
+.cguide{position:absolute;top:0;width:1px;background:rgba(255,255,255,.35);pointer-events:none}
+.ctip{position:absolute;top:8px;z-index:2;pointer-events:none;background:rgba(0,0,0,.88);border:1px solid var(--line);border-radius:4px;padding:6px 9px;font-size:.78rem;line-height:1.4;max-width:62%}
+.ctip .t{color:#14b8a6} .ctip .f{color:#ff8a8a} .ctip .z{color:#e8b83a} .ctip .g{color:var(--muted);margin-top:2px}
 .chart-box svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .stepper{display:flex;gap:8px;align-items:center;margin:6px 0}
 .stepper .btn{width:48px;padding:0;font-size:1.2rem}
@@ -289,7 +294,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
     <button class="btn" id="g-plus" aria-label="Next game">›</button>
     <span class="lab" id="g-lab"></span>
   </div>
-  <div class="chart-box" id="chart"></div>
+  <div class="chart-wrap"><div class="chart-box" id="chart"></div><div class="cguide" id="cguide" hidden></div><div class="ctip" id="ctip" hidden></div></div>
   <div class="legend" id="legend"></div>
   <p class="info" id="chartinfo"></p>
   <div class="row" style="margin-top:8px"><button class="btn" id="btn-save-chart">Save chart PNG</button><span class="msg" id="msg-chart" aria-live="polite"></span></div>
@@ -1075,10 +1080,11 @@ function bind(){
   $("#g-plus").onclick=()=>lastS&&setN(lastS.n+1);
   $("#g-range").oninput=e=>setN(Number(e.target.value));
   const ch=$("#chart");let down=false;
-  ch.addEventListener("pointerdown",e=>{down=true;try{ch.setPointerCapture(e.pointerId)}catch(_){}chartPointer(e)});
-  ch.addEventListener("pointermove",e=>{if(down)chartPointer(e)});
-  ch.addEventListener("pointerup",()=>{down=false});
-  ch.addEventListener("pointercancel",()=>{down=false});
+  ch.addEventListener("pointerdown",e=>{down=true;try{ch.setPointerCapture(e.pointerId)}catch(_){}chartPointer(e);showChartTip(e)});
+  ch.addEventListener("pointermove",e=>{if(down)chartPointer(e);if(down||e.pointerType==="mouse")showChartTip(e)});
+  ch.addEventListener("pointerup",e=>{down=false;if(e.pointerType!=="mouse"){clearTimeout(tipTimer);tipTimer=setTimeout(hideChartTip,1800)}});
+  ch.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!down)hideChartTip()});
+  ch.addEventListener("pointercancel",()=>{down=false;hideChartTip()});
   $$("#tol button").forEach(b=>b.onclick=()=>{state.tol=b.dataset.t;render()});
   $$("#lens button").forEach(b=>b.onclick=()=>{state.lens=b.dataset.l;render()});
   $("#btn-save-finish").onclick=()=>saveKind("finish",$("#msg-finish"));
@@ -1197,8 +1203,8 @@ function fillTeamSelect(){
 /* ---------------- chart ---------------- */
 function chartSVG(o){
   const W=o.w||360,H=o.h||250,compact=!!o.compact;
-  const m=compact?{l:22,r:6,t:6,b:16}:{l:28,r:10,t:10,b:24};
-  const fs=compact?8:10;
+  const m=compact?{l:30,r:6,t:6,b:26}:{l:38,r:10,t:10,b:36};
+  const fs=compact?8:10,lf=compact?8:10.5;
   const N=o.N;
   const lens=o.lens||"rel";
   let ymax=10;
@@ -1219,6 +1225,8 @@ function chartSVG(o){
   }
   const xt=[];for(let n=5;n<=N;n+=5)xt.push(n);xt.unshift(1);if(N%5!==0&&N-xt[xt.length-1]>2)xt.push(N);
   xt.forEach(n=>{s+='<text x="'+x(n)+'" y="'+(H-m.b+fs+4)+'" fill="#9a9a9a" font-size="'+fs+'" text-anchor="middle">'+n+"</text>"});
+  s+='<text x="'+((m.l+W-m.r)/2).toFixed(1)+'" y="'+(H-3)+'" fill="#b0b0b0" font-size="'+lf+'" text-anchor="middle">Games played</text>';
+  s+='<text transform="rotate(-90 '+(lf+1)+" "+((m.t+H-m.b)/2).toFixed(1)+')" x="'+(lf+1)+'" y="'+((m.t+H-m.b)/2).toFixed(1)+'" fill="#b0b0b0" font-size="'+lf+'" text-anchor="middle">Points</text>';
   // line helpers
   const runs=(key,from,to)=>{
     const out=[];let cur=[];
@@ -1281,6 +1289,29 @@ function chartPointer(e){
   let n=Math.round((px-ml)/(W-ml-mr)*(N-1))+1;
   n=Math.max(1,Math.min(lastS.maxN,n));
   setN(n);
+}
+/* tooltip: values at the game under the pointer (hover with a mouse, press or drag on a phone) */
+let tipTimer=null;
+function hideChartTip(){const t=$("#ctip"),g=$("#cguide");if(t)t.hidden=true;if(g)g.hidden=true}
+function showChartTip(e){
+  const S=lastS,tip=$("#ctip"),gd=$("#cguide"),svg=$("#chart svg");
+  if(!S||!svg||!tip)return;
+  const hit=svg.querySelector(".hit");if(!hit)return;
+  clearTimeout(tipTimer);
+  const r=svg.getBoundingClientRect(),W=Number(hit.dataset.w),ml=Number(hit.dataset.ml),mr=Number(hit.dataset.mr),N=Number(hit.dataset.n);
+  const px=(e.clientX-r.left)/r.width*W;
+  const n=Math.max(1,Math.min(N,Math.round((px-ml)/(W-ml-mr)*(N-1))+1));
+  const L=lensLine(S.lens,n),LN=LENS[S.lens],v=S.path?S.path[n-1]:undefined,lab=x=>x<0?"none yet":x;
+  let h="<b>Game "+n+"</b>";
+  if(v!==undefined)h+='<div class="t">'+esc(S.team)+": "+ptsW(v)+"</div>";
+  h+='<div class="f">'+LN.floor+": "+lab(L.floor)+'</div><div class="z">60% line: '+lab(L.line60)+"</div>";
+  if(v!==undefined){const g=gapInfo(S.lens,v,L);if(g.fl||g.z6)h+='<div class="g">'+esc(g.head)+"</div>"}
+  tip.innerHTML=h;tip.hidden=false;gd.hidden=false;
+  const cx=(ml+(n-1)/(N-1)*(W-ml-mr))/W*r.width;
+  gd.style.left=cx.toFixed(1)+"px";gd.style.height=r.height+"px";
+  const right=cx>r.width/2;
+  tip.style.left=(right?cx-10:cx+10).toFixed(1)+"px";
+  tip.style.transform=right?"translateX(-100%)":"none";
 }
 function setN(n){
   if(state.mode==="current")state.cur.n=n;else state.past.n=n;
