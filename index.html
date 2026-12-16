@@ -125,6 +125,48 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 table.ft.fin td.pcts{color:inherit}
 .support{margin:6px 0 24px;padding:14px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:.9rem;color:var(--muted)}
 .support p{margin:0 0 8px}.support a.btn{display:inline-block;text-decoration:none}
+
+.support{margin:6px 0 24px;padding:14px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:.9rem;color:var(--muted)}
+.support p{margin:0 0 8px}.support a.btn{display:inline-block;text-decoration:none}
+
+/* Ko-fi support links */
+.support-top{
+  margin:0 0 14px;
+  font-size:.82rem;
+  color:var(--muted);
+}
+
+.support-top a{
+  color:var(--g);
+  font-weight:600;
+  text-decoration:none;
+}
+
+.support-top a:hover{
+  text-decoration:underline;
+}
+
+.support-free{
+  color:var(--muted);
+}
+
+.support-inline{
+  margin:14px 0 4px;
+  padding:10px 12px;
+  background:var(--panel2);
+  border-left:3px solid var(--g);
+  border-radius:3px;
+  font-size:.82rem;
+  color:var(--muted);
+}
+
+.support-inline a{
+  color:var(--g);
+  font-weight:600;
+  text-decoration:none;
+}
+
+.offscreen{position:fixed;left:-10000px;top:0}
 .offscreen{position:fixed;left:-10000px;top:0}
 .cst{border-radius:.3em;padding:.5em .8em;font-size:.95em}
 .cst.nr{background:var(--redt);border-left:.4em solid var(--red)}
@@ -176,6 +218,14 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
 <div class="wrap">
 <h1 class="top">Football Lab</h1>
 <p class="sub" id="subline">Premier League</p>
+<p class="support-top" id="support-top" hidden>
+  <span>☕</span>
+  Enjoying Football Lab?
+  <a id="kofi-top" target="_blank" rel="noopener noreferrer">
+    Buy me a coffee
+  </a>
+  <span class="support-free">· Always free, no ads.</span>
+</p>
 <p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it really in a relegation fight, or chasing the top four, or the title? Here is what happened to teams in the same spot. <span class="small">Plain counting on real results. Not a prediction, no odds.</span></p>
 
 <section class="panel foot" id="about">
@@ -254,6 +304,16 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
     
   </div>
   <p class="msg" id="sharemsg" aria-live="polite"></p>
+  <p class="support-inline" id="support-download" hidden>
+  ☕ <b>Found Football Lab useful?</b>
+  It's free to use and always will be.
+  <a id="kofi-download"
+     target="_blank"
+     rel="noopener noreferrer">
+    Buy me a coffee
+  </a>
+  if you'd like to support its development.
+</p>
   </div>
 </section>
 <section class="panel" id="team-panel">
@@ -566,7 +626,17 @@ async function init(){
   }catch(e){CFG=null}
   try{
     const site=await loadJSON("config/site.json");
-    if(site.kofi_url&&/^https:\/\/ko-fi\.com\/[A-Za-z0-9_-]+\/?$/.test(site.kofi_url)){SUPPORT=site.kofi_url;$("#kofi").href=SUPPORT;$("#support").hidden=false}
+    if(site.kofi_url&&/^https:\/\/ko-fi\.com\/[A-Za-z0-9_-]+\/?$/.test(site.kofi_url)){
+  SUPPORT=site.kofi_url;
+
+  $("#kofi").href=SUPPORT;
+  $("#kofi-top").href=SUPPORT;
+  $("#kofi-download").href=SUPPORT;
+
+  $("#support").hidden=false;
+  $("#support-top").hidden=false;
+  $("#support-download").hidden=false;
+}
   }catch(e){}
   INFO=seasonInfo();
   const dp=META.leagues.epl.default_past||{};
