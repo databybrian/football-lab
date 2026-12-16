@@ -310,7 +310,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
   </div>
   <div id="wi-out"></div>
   <div class="row" style="margin-top:8px"><button class="btn" id="btn-save-whatif">Save what-if PNG</button><span class="msg" id="msg-whatif" aria-live="polite"></span></div>
-  <p class="hint">The saved image always uses the recent pace, whatever the slider says.</p>
+  <p class="hint">The saved image always uses the season-long pace, whatever the slider says.</p>
   </div>
 </details>
 
@@ -405,7 +405,7 @@ function gapInfo(lens,pts,L){
   else{cls="z60";head=z6?"Between the two lines.":"Above the floor line."}
   return {cls,head,nm,fl,z6};
 }
-function marginList(pts,L,g,first,withVal){
+function marginList(pts,L,g,first,withVal,bare){
   const it=[];
   if(g.fl)it.push({x:pts-L.floor,name:g.nm.f,v:L.floor});
   if(g.z6)it.push({x:pts-L.line60,name:g.nm.z,v:L.line60});
@@ -414,15 +414,15 @@ function marginList(pts,L,g,first,withVal){
     const a=Math.abs(o.x);
     const nm=o.name+(withVal?" ("+o.v+")":"");
     if(o.x===0)return "level with "+nm;
-    return (i===0?ptsW(a):String(a))+(o.x>0?" above ":" below ")+nm;
+    return (i===0&&!bare?ptsW(a):String(a))+(o.x>0?" above ":" below ")+nm;
   }).join(" and ");
 }
-/* forward-looking sentence: the recent pace carried to the last game, set against the lines there. Arithmetic, not a forecast. */
+/* forward-looking sentence: the season-long pace carried to the last game, set against the lines there. Plain arithmetic. */
 function forwardSentence(S,p){
   const d=S.wiDef;
   if(!d)return "";
-  const L=lensLine(S.lens,S.N),g=gapInfo(S.lens,d.tot,L),ml=marginList(d.tot,L,g,"z",true);
-  return (p?"At their pace then they were on course to reach ":"At current pace they are on course to reach ")+d.tot+" points at game "+S.N+(ml?", "+ml:"")+".";
+  const L=lensLine(S.lens,S.N),g=gapInfo(S.lens,d.tot,L),ml=marginList(d.tot,L,g,"f",true,true);
+  return (p?"At their season-long pace, they were projected to finish on approximately ":"At their season-long pace, they are projected to finish on approximately ")+d.tot+" points"+(ml?", "+ml:"")+".";
 }
 function story(S,tn){
   const p=tn==="past",L=lensLine(S.lens,S.n),LN=LENS[S.lens],g=gapInfo(S.lens,S.pts,L),was=p?"was":"is";
@@ -521,14 +521,18 @@ function whatIfLead(S,x,R,past){
   return x+" more points ("+(x/R).toFixed(2)+" per game) "+(past?"would have taken ":"would take ")+esc(S.team)+" to <b>"+(S.pts+x)+" points</b> by the end of the season.";
 }
 
-/* chart footnote: the recent pace carried to the last game, against the lines there */
-function chartNote(S){
+/* note under the chart: recent form (last five games) as a separate observation, classified against the season average */
+function chartNoteParts(S){
   const L=lensLine(S.lens,S.N),past=S.tn==="past",d=S.wiDef,LN=LENS[S.lens];
   const drawn=" Lines are drawn from "+L.cases+" team-seasons across "+L.seasons+(L.seasons===1?" season.":" seasons.");
-  if(!d){const L0=lensLine(S.lens,S.n);return "At game "+S.n+" the "+LN.floorS+" line "+(past?"stood":"stands")+" at "+(L0.floor<0?"none yet":ptsW(L0.floor))+" and the 60% line at "+(L0.line60<0?"none yet":ptsW(L0.line60))+", drawn from "+L0.cases+" team-seasons across "+L0.seasons+" seasons."}
-  const g=gapInfo(S.lens,d.tot,L),ml=marginList(d.tot,L,g,"f",true);
-  return "At "+(past?"their pace then":"current pace")+" ("+d.rr.ppg.toFixed(2)+" per game"+(d.rr.label==="season pace"?" this season":" over the last "+d.rr.k+" games")+"), "+S.team+(past?" were":" are")+" on course for "+ptsW(d.tot)+" at game "+S.N+(ml?", "+ml:"")+"."+drawn;
+  if(!d){const L0=lensLine(S.lens,S.n);return {lead:"",rest:"At game "+S.n+" the "+LN.floorS+" line "+(past?"stood":"stands")+" at "+(L0.floor<0?"none yet":ptsW(L0.floor))+" and the 60% line at "+(L0.line60<0?"none yet":ptsW(L0.line60))+", drawn from "+L0.cases+" team-seasons across "+L0.seasons+" seasons."}}
+  const f=S.recent,pace=f?f.rr:d.rr,tot=f?f.tot:d.tot;
+  const g=gapInfo(S.lens,tot,L),ml=marginList(tot,L,g,"f",true,true);
+  const lead=f?"Recent form "+(past?"was ":"is ")+{below:"below",inline:"in line with",above:"above"}[f.cls]+" the season average.":"";
+  const who=f?"At "+pace.ppg.toFixed(2)+" points per game over their last five matches, ":"At their season-long pace ("+pace.ppg.toFixed(2)+" per game), ";
+  return {lead,rest:who+S.team+(past?" were":" are")+" projected to finish on approximately "+tot+" points"+(ml?", "+ml:"")+"."+drawn};
 }
+function chartNote(S){const p=chartNoteParts(S);return (p.lead?p.lead+" ":"")+p.rest}
 /* last match, season cards and recent form (current season only; built from the match list) */
 function teamMatches(team){
   if(!CUR.byTeam){CUR.byTeam={};CUR.matches.forEach(m=>{(CUR.byTeam[m[2]]=CUR.byTeam[m[2]]||[]).push(m);(CUR.byTeam[m[3]]=CUR.byTeam[m[3]]||[]).push(m)})}
@@ -671,7 +675,8 @@ function getSel(){
   S.pace=paceFor(S);
   S.wi=wiFor(S);
   const R0=S.N-S.n;
-  if(R0>0){const rr=recentRate(S),x=Math.min(3*R0,Math.round(rr.ppg*R0));S.wiDef={x,R:R0,tot:S.pts+x,rr}}else S.wiDef=null;
+  if(R0>0){const rr=seasonRate(S),x=Math.min(3*R0,Math.round(rr.ppg*R0));S.wiDef={x,R:R0,tot:S.pts+x,rr}}else S.wiDef=null;
+  S.recent=recentForm(S);
   S.tn=tenseFor(S);
   S.story=story(S,S.tn);
   return S;
@@ -707,7 +712,7 @@ function renderChart(S){
   $("#g-minus").disabled=S.n<=1;
   $("#g-plus").disabled=S.n>=S.maxN;
   $("#g-lab").textContent="Game "+S.n;
-  $("#chartinfo").textContent=chartNote(S);
+  {const p=chartNoteParts(S);$("#chartinfo").innerHTML=(p.lead?"<b>"+esc(p.lead)+"</b> ":"")+esc(p.rest)}
   const lg=legendHTML(Object.assign({},S,{wi:S.wi||S.wiDef,wiIsDefault:!S.wi}),false,true);
   if(S.N>INFO.mod)lg.push('<span>Dashed: games 39 to 42, only 3 seasons</span>');
   $("#legend").innerHTML=lg.join("");
@@ -716,7 +721,7 @@ function renderWhatIf(S){
   const R=S.N-S.n,panel=$("#whatif-panel"),past=S.tn==="past";
   panel.hidden=R<=0;
   if(R<=0)return;
-  const LN=LENS[S.lens],rr=recentRate(S);
+  const LN=LENS[S.lens],rr=S.wiDef.rr;
   const defX=S.wiDef.x;
   const rng=$("#wi-range");rng.min=0;rng.max=3*R;
   const w=S.wi,val=w?w.x:defX;
@@ -950,7 +955,7 @@ function finishCardHTML(S,size){
   const tn=[S.tieLens,S.tieOther].filter(Boolean).map(x=>x.split(". ")[0]).join(". ");
   return head+'<div class="cmain col">'+team+chart+tab+warn+tieLine(tn)+footHTML(S)+"</div>";
 }
-/* the what-if card always shows the recent pace, whatever the slider says */
+/* the what-if card always shows the season-long pace, whatever the slider says */
 function whatIfCardHTML(S,size){
   const past=S.tn==="past",d=S.wiDef,LN=LENS[S.lens];
   const dims={wide:[600,100],square:[330,85],portrait:[330,140],story:[330,230]}[size];
@@ -1122,6 +1127,18 @@ function wiFor(S){
   const x=Math.max(0,Math.min(3*R,Math.round(state.wi.x)));
   return {x,R,tot:S.pts+x};
 }
+/* season-long pace: all points so far over all games so far (the series used for the chart line and the summaries) */
+function seasonRate(S){return {ppg:S.n?S.pts/S.n:0,k:S.n,label:"season pace"}}
+/* recent form: last five games against the season average. Delta = last-five PPG minus season PPG. */
+const FORM_BAND=0.10;
+function recentForm(S){
+  const R=S.N-S.n;
+  if(!S.path||S.n<=5||R<=0)return null;
+  const rr=recentRate(S),sr=seasonRate(S),x=Math.min(3*R,Math.round(rr.ppg*R));
+  const delta=Math.round((rr.ppg-sr.ppg)*1e6)/1e6;
+  const cls=delta<=-FORM_BAND+1e-9?"below":delta>=FORM_BAND-1e-9?"above":"inline";
+  return {rr,x,R,tot:S.pts+x,delta,cls};
+}
 function recentRate(S){
   if(!S.path||S.n<2)return {ppg:S.pts/S.n,k:S.n,label:"season pace"};
   const k=Math.min(5,S.n),base=S.n>k?S.path[S.n-k-1]:0;
@@ -1252,7 +1269,7 @@ function legendHTML(S,compact,wi){
   lg.push('<span><i style="border-color:#14b8a6"></i>'+esc(compact?"team":S.team)+"</span>");
   const p=S.pace;
   if(p.R>0&&p.refs.length&&p.refs[0].need>0)lg.push('<span><i style="border-color:#8be9de;border-top-style:dotted"></i>'+(compact?"pace needed":"Pace needed to the "+(S.lens==="rel"?"60% zone":"60% line"))+"</span>");
-  if(wi&&S.wi)lg.push('<span><i style="border-color:#ffffff;border-top-style:dashed"></i>'+(S.wiIsDefault?'At current pace: ':'What if: ')+S.wi.tot+' pts at game '+S.N+'</span>');
+  if(wi&&S.wi)lg.push('<span><i style="border-color:#ffffff;border-top-style:dashed"></i>'+(S.wiIsDefault?'At season pace: ':'What if: ')+S.wi.tot+' pts at game '+S.N+'</span>');
   return lg;
 }
 function chartPointer(e){
