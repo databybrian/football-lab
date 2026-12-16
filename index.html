@@ -121,6 +121,10 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 .cfoot b{color:var(--text)}
 .clegend{font-size:.78em;color:var(--muted);display:flex;gap:.9em;flex-wrap:wrap;justify-content:center}
 .clegend i{display:inline-block;width:1.4em;border-top:.25em solid;vertical-align:middle;margin-right:.3em}
+.legend i.sq{width:10px;height:10px;border:0;border-radius:2px;margin-right:5px}.clegend i.sq{width:.8em;height:.8em;border:0;border-radius:.1em;margin-right:.35em}
+table.ft.fin td.pcts{color:inherit}
+.support{margin:6px 0 24px;padding:14px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:.9rem;color:var(--muted)}
+.support p{margin:0 0 8px}.support a.btn{display:inline-block;text-decoration:none}
 .offscreen{position:fixed;left:-10000px;top:0}
 .cst{border-radius:.3em;padding:.5em .8em;font-size:.95em}
 .cst.nr{background:var(--redt);border-left:.4em solid var(--red)}
@@ -321,6 +325,12 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
 
 
 </section>
+
+<footer class="support" id="support" hidden>
+  <p><b>Football Lab is free, with no ads.</b> If it helped you, you can buy me a coffee.</p>
+  <a class="btn primary" id="kofi" target="_blank" rel="noopener noreferrer">Buy me a coffee on Ko-fi</a>
+  <p class="hint" style="margin:8px 0 0">Opens Ko-fi in a new tab. Choose an amount and pay with PayPal or a card. No Ko-fi account needed.</p>
+</footer>
 </div>
 
 <script src="lib/html2canvas.min.js"></script>
@@ -332,7 +342,7 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MINUS="\u2212";
-let INFO=null,EURNV="",LINES=null,TG=null,CUR=null,META=null,CFG=null,TGT=null,POOL=[],ROUTE={title:3,top4:8},EUR=[];
+let SUPPORT="",INFO=null,EURNV="",LINES=null,TG=null,CUR=null,META=null,CFG=null,TGT=null,POOL=[],ROUTE={title:3,top4:8},EUR=[];
 const state={wi:null,mode:"current",tol:"1",size:"wide",lens:"auto",
   cur:{rows:[],idx:-1,n:null},
   past:{season:null,team:null,n:13}};
@@ -554,6 +564,10 @@ async function init(){
     const lr=CFG.leagues.epl.lens_routing;if(lr){ROUTE={title:lr.title_max_position,top4:lr.top4_max_position}}
     const ep=CFG.leagues.epl.european_places;if(ep&&ep.cl_league_places)EUR=ep.cl_league_places;if(ep&&ep.not_verified_before)EURNV=ep.not_verified_before;
   }catch(e){CFG=null}
+  try{
+    const site=await loadJSON("config/site.json");
+    if(site.kofi_url&&/^https:\/\/ko-fi\.com\/[A-Za-z0-9_-]+\/?$/.test(site.kofi_url)){SUPPORT=site.kofi_url;$("#kofi").href=SUPPORT;$("#support").hidden=false}
+  }catch(e){}
   INFO=seasonInfo();
   const dp=META.leagues.epl.default_past||{};
   state.past.season=TG.seasons[dp.season]?dp.season:INFO.last;
@@ -760,37 +774,57 @@ function renderFinish(S){
   const w=whoParts(S,state.tol,S.rank);
   $("#finishinfo").innerHTML="How <b>"+m.n+"</b> teams "+esc(w.noun)+" "+w.after+" finished their seasons.";
   S.tieOther=tieNote(m.list,["title","top4","rel"].filter(x=>x!==LN.cut));
-  let t='<table class="ft"><thead><tr><th style="text-align:left">Finished</th><th>Teams</th><th>Share</th><th>95% interval</th></tr></thead><tbody>';
-  S.bands.forEach(r=>{t+='<tr'+(r.key===S.lens?' class="cur"':'')+'><td style="text-align:left">'+r.lab+'</td><td class="cnt">'+r.k+" of "+r.n+'</td><td class="pcts">'+r.share+'</td><td class="ci">'+r.ci+"</td></tr>"});
+  let t='<table class="ft fin"><thead><tr><th style="text-align:left">Final outcome</th><th>Teams</th><th>Share</th><th>95% interval</th></tr></thead><tbody>';
+  S.bands.forEach(r=>{t+='<tr'+(r.key===S.lens?' class="cur"':'')+' style="color:'+BAND_TXT[r.key]+'"><td style="text-align:left">'+r.lab+'</td><td class="cnt">'+r.k+" of "+r.n+'</td><td class="pcts">'+r.share+'</td><td class="ci">'+r.ci+"</td></tr>"});
   t+="</tbody></table>";
   let h="";
+  const FN=m.n?finishNotes(m.list):{axis:"",big:""};
   if(m.n){
-    h+='<div class="chart-box">'+finishSVG(m.list,{w:360,h:190})+'</div><div class="legend"><span><i style="border-color:#14b8a6"></i>Champions</span><span><i style="border-color:#8be9de"></i>2nd\u20134th</span><span><i style="border-color:#6b6b6b"></i>Mid-table</span><span><i style="border-color:#ff5d5d"></i>Relegated</span></div>';
+    h+='<div class="chart-box">'+finishSVG(m.list,{w:360,h:190})+'</div><div class="legend">'+finishLegend(S.bands,false)+'</div>'+(FN.axis?'<p class="small">'+esc(FN.axis)+"</p>":"")+'';
     h+='<div style="overflow-x:auto;margin-top:8px">'+t+"</div>";
     if(S.warn)h+='<div class="dash">'+esc(S.warn.text)+"</div>";
     const odd=INFO.oddRel.length?", "+numWord(INFO.oddSpots)+" in "+rangeText(INFO.oddRel):"";
-    h+='<p class="small">This uses the match rule chosen above.</p><p class="tienote" style="margin-top:2px">Bars show the number of teams finishing in each position. Relegation places varied by season (usually '+numWord(CUR.rules.rel_spots)+odd+"); “Relegated” means finishing in those places. Champions are included in the top-four total.</p>";
+    h+='<p class="small">This uses the match rule chosen above.</p><p class="tienote" style="margin-top:2px">Bars show the number of teams finishing in each position. Relegation places varied by season (usually '+numWord(CUR.rules.rel_spots)+odd+"); “Relegated” means finishing in those places. Champions are included in the top-four total."+(FN.big?" "+esc(FN.big):"")+"</p>";
   }else h='<p class="small">No past team matches this rule, so there is nothing to show.</p>';
   $("#finish").innerHTML=h;
+}
+const BAND_COL={title:"#14b8a6",top4:"#8be9de",mid:"#8a8a8a",rel:"#ff5d5d"},BAND_TXT={title:"#14b8a6",top4:"#8be9de",mid:"#b5b5b5",rel:"#ff6b6b"};
+function finishRange(list){
+  const ranks=list.map(x=>x.c.final_rank),top=Math.max(CUR.rules.teams,...ranks);
+  let lo=Math.min(...ranks),hi=Math.max(...ranks);
+  hi=Math.min(top,Math.max(hi,lo+4));lo=Math.max(1,Math.min(lo,hi-4));
+  return {lo,hi,top};
+}
+function finishNotes(list){
+  const R=finishRange(list);
+  const axis=R.lo>1?"The axis starts at "+ordinal(R.lo)+" place; no similar team finished higher.":"";
+  const big=R.hi>CUR.rules.teams?"Positions "+(CUR.rules.teams+1)+(R.hi>CUR.rules.teams+1?(R.hi===CUR.rules.teams+2?" and ":" to ")+R.hi:"")+" exist only in "+INFO.longRange+", when the league had "+INFO.longTeams+" teams.":"";
+  return {axis,big};
+}
+function finishLegend(bands,compact){
+  const lab={title:"Champions",top4:"2nd\u20134th",mid:"Mid-table",rel:"Relegated"};
+  return bands.filter(b=>b.k>0).map(b=>'<span><i class="sq" style="background:'+BAND_COL[b.key]+'"></i>'+(compact?lab[b.key].toLowerCase():lab[b.key])+"</span>").join("");
 }
 function finishSVG(list,o){
   const W=o.w||360,H=o.h||190,compact=!!o.compact;
   const m=compact?{l:28,r:4,t:12,b:26}:{l:38,r:6,t:14,b:34};
   const fs=compact?8:10;
-  const P=Math.max(20,...list.map(x=>x.c.final_rank));
+  const FR=finishRange(list),lo=FR.lo,P=FR.hi,nPos=P-lo+1;
   const cnt=[];for(let p=1;p<=P;p++)cnt.push({title:0,top4:0,mid:0,rel:0,n:0});
   list.forEach(x=>{const c=x.c,k=c.final_rank===1?"title":c.final_rank<=4?"top4":c.relegated?"rel":"mid";cnt[c.final_rank-1][k]++;cnt[c.final_rank-1].n++});
   const mx=Math.max(1,...cnt.map(x=>x.n));
   const step=mx<=5?1:mx<=10?2:mx<=40?5:10;
   const ymax=Math.max(step,Math.ceil(mx/step)*step);
-  const bw=(W-m.l-m.r)/P;
+  const bw=(W-m.l-m.r)/nPos;
   const y=v=>H-m.b-v/ymax*(H-m.t-m.b);
-  const col={title:"#14b8a6",top4:"#8be9de",mid:"#6b6b6b",rel:"#ff5d5d"};
+  const col=BAND_COL;
   let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Number of similar past teams by final league position" font-family="Segoe UI, Helvetica, Arial, sans-serif">';
   for(let v=0;v<=ymax;v+=step){
     s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#2a2a2a" stroke-width="1"/><text x="'+(m.l-3)+'" y="'+(y(v)+3)+'" fill="#9a9a9a" font-size="'+fs+'" text-anchor="end">'+v+"</text>";
   }
-  cnt.forEach((c,i)=>{
+  cnt.forEach((c,i0)=>{
+    if(i0+1<lo)return;
+    const i=i0-(lo-1);
     let base=0;const x0=m.l+i*bw+bw*0.06,w=bw*0.88;
     ["rel","mid","top4","title"].forEach(k=>{
       if(!c[k])return;
@@ -798,8 +832,8 @@ function finishSVG(list,o){
       base+=c[k];
     });
     if(c.n&&bw>=11)s+='<text x="'+(x0+w/2).toFixed(1)+'" y="'+(y(c.n)-2).toFixed(1)+'" fill="#d0d0d0" font-size="'+(fs-1)+'" text-anchor="middle">'+c.n+"</text>";
-    const p=i+1;
-    if(p===1||p%5===0||p===P)s+='<text x="'+(x0+w/2).toFixed(1)+'" y="'+(H-m.b+fs+3)+'" fill="#9a9a9a" font-size="'+fs+'" text-anchor="middle">'+p+"</text>";
+    const p=i+lo;
+    if(nPos<=14||p===lo||p%5===0||p===P)s+='<text x="'+(x0+w/2).toFixed(1)+'" y="'+(H-m.b+fs+3)+'" fill="#9a9a9a" font-size="'+fs+'" text-anchor="middle">'+p+"</text>";
   });
   const lf=compact?8:10.5;
   s+='<text x="'+((m.l+W-m.r)/2).toFixed(1)+'" y="'+(H-3)+'" fill="#b0b0b0" font-size="'+lf+'" text-anchor="middle">Final league position</text>';
@@ -869,7 +903,7 @@ function chartCardHTML(S,size){
 function readoutCardHTML(S,size){
   const LN=LENS[S.lens],m=S.m;
   const head='<div class="chead"><span class="t">Past cases \u00b7 '+LN.label+'</span><span class="d">'+esc(S.label)+"</span></div>";
-  const st='<div class="cst '+S.story.cls+'"><b>'+S.story.head+"</b> "+esc(S.story.means)+"</div>";
+  const st='<div class="cst '+S.story.cls+'">'+esc(S.story.means)+"</div>";
   const big='<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">'+esc(S.outcome)+"</div>";
   const warn=S.warn?'<div class="cdash">'+esc(S.warn.text)+"</div>":"";
   let tab="";
@@ -882,8 +916,9 @@ function finishCardHTML(S,size){
   const head='<div class="chead"><span class="t">Where similar teams finished</span><span class="d">'+esc(S.label)+"</span></div>";
   const dag=S.events.length?" \u2020":"";
   const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">How '+m.n+" teams "+esc(w.noun)+" "+w.after+" finished their seasons.</div></div>";
-  const chart=m.n?"<div>"+finishSVG(m.list,{w:dims[0],h:dims[1],compact:true})+'</div><div class="clegend"><span><i style="border-color:#14b8a6"></i>champions</span><span><i style="border-color:#8be9de"></i>2nd\u20134th</span><span><i style="border-color:#6b6b6b"></i>mid-table</span><span><i style="border-color:#ff5d5d"></i>relegated</span></div>':'<div class="csim">No past team matches this rule.</div>';
-  const tab=m.n?'<table class="ctab"><thead><tr><th>Finished</th><th>Teams</th><th>Share</th><th>95% interval</th></tr></thead><tbody>'+S.bands.map(r=>"<tr"+(r.key===S.lens?' style="color:#14b8a6;font-weight:700"':"")+"><td>"+r.lab+"</td><td>"+r.k+" of "+r.n+"</td><td>"+r.share+"</td><td>"+r.ci+"</td></tr>").join("")+"</tbody></table>":"";
+  const fn=m.n?finishNotes(m.list):{axis:"",big:""};
+  const chart=m.n?"<div>"+finishSVG(m.list,{w:dims[0],h:dims[1],compact:true})+'</div><div class="clegend">'+finishLegend(S.bands,true)+'</div>'+(fn.axis||fn.big?'<div class="csim">'+esc((fn.axis+" "+fn.big).trim())+'</div>':''):'<div class="csim">No past team matches this rule.</div>';
+  const tab=m.n?'<table class="ctab"><thead><tr><th>Final outcome</th><th>Teams</th><th>Share</th><th>95% interval</th></tr></thead><tbody>'+S.bands.map(r=>"<tr style=\"color:"+BAND_TXT[r.key]+(r.key===S.lens?";font-weight:700;background:rgba(255,255,255,.07)":"")+"\"><td>"+r.lab+"</td><td>"+r.k+" of "+r.n+"</td><td>"+r.share+"</td><td>"+r.ci+"</td></tr>").join("")+"</tbody></table>":"";
   const warn=S.warn?'<div class="cdash">'+esc(S.warn.text)+"</div>":"";
   const tn=[S.tieLens,S.tieOther].filter(Boolean).map(x=>x.split(". ")[0]).join(". ");
   return head+'<div class="cmain col">'+team+chart+tab+warn+tieLine(tn)+footHTML(S)+"</div>";
@@ -962,6 +997,7 @@ async function saveAll(){
     const z=await zip.generateAsync({type:"blob"});
     download(z,fileName("all","zip"));
     msg.className="msg ok";msg.textContent="Saved a zip with "+kinds.length+" PNGs ("+kinds.join(", ")+").";
+    if(SUPPORT){const a=document.createElement("a");a.href=SUPPORT;a.target="_blank";a.rel="noopener noreferrer";a.textContent="buy me a coffee";msg.append(" If this helped, you can ",a,".")}
   }catch(e){msg.className="msg err";msg.textContent="Could not save the zip: "+e.message}
 }
 /* ---------------- render all ---------------- */

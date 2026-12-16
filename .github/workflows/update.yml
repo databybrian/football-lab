@@ -44,39 +44,16 @@ jobs:
       - name: Check numbers (stops here and commits nothing if a check fails)
         run: python analysis/check_stage3.py
 
-      - name: Restore digest state from previous run if available
-        continue-on-error: true
-        uses: actions/cache@v4
-        with:
-          path: outputs/digest_state.json
-          key: digest-state-${{ github.run_id }}
-          restore-keys: |
-            digest-state-
-
       - name: Scan matchweek for editorial digest
         run: python analysis/matchweek_digest.py --out-dir outputs
-
-      - name: Email weekly digest
-        uses: dawidd6/action-send-mail@v24
-        with:
-          server_address: smtp.gmail.com
-          server_port: 465
-          secure: true
-          username: ${{ secrets.MAIL_USERNAME }}
-          password: ${{ secrets.MAIL_PASSWORD }}
-          subject: "Football Lab: Weekly Matchweek Digest"
-          to: ${{ secrets.MAIL_USERNAME }}
-          from: 'Football Lab Bot <${{ secrets.MAIL_USERNAME }}>'
-          # html_body sends the page as real HTML; body is the plain-text fallback for clients that do not show HTML.
-          html_body: file://outputs/digest.html
-          body: file://outputs/digest.md
 
       - name: Commit data/*.json if the results changed
         id: commit
         shell: bash
         run: |
           # meta.json carries a build date, so it changes every run. Commit only when a results file changed.
-          if git diff --quiet -- data/epl_lines.json data/epl_teamgames.json data/epl_current.json data/epl_targets.json; then
+          # git status (not git diff) so a brand-new data/digest_state.json counts as a change too.
+          if [ -z "$(git status --porcelain -- data/epl_lines.json data/epl_teamgames.json data/epl_current.json data/epl_targets.json data/digest_state.json)" ]; then
             echo "No new results. Nothing to commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -99,3 +76,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/${{ github.repository }}/pages/builds"
+
+      - name: Email weekly digest
+        if: always() && hashFiles('outputs/digest.html') != ''
+        uses: dawidd6/action-send-mail@v24
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "Football Lab: Weekly Matchweek Digest"
+          to: ${{ secrets.MAIL_USERNAME }}
+          from: 'Football Lab Bot <${{ secrets.MAIL_USERNAME }}>'
+          # html_body sends the page as real HTML; body is the plain-text fallback for clients that do not show HTML.
+          html_body: file://outputs/digest.html
+          body: file://outputs/digest.md

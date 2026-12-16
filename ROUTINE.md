@@ -9,8 +9,9 @@ The workflow `Update data` (`.github/workflows/update.yml`) runs via `workflow_d
 Each run:
 1. Downloads the current season from `football-data.co.uk` (with `openfootball` fallback) and rebuilds `data/*.json`.
 2. Builds target lines (`data/epl_targets.json`) and runs `analysis/check_stage3.py`.
-3. Restores `outputs/digest_state.json` via `actions/cache` (if present), runs `analysis/matchweek_digest.py --out-dir outputs`, and emails the digest as formatted HTML, with a plain-text copy inside the same email and no attachment (it says "No new event this week." on quiet runs).
-4. Commits only `data/*.json` (never `outputs/` or `data/raw/`) and asks GitHub Pages to rebuild if results changed.
+3. Runs `analysis/matchweek_digest.py --out-dir outputs`. It compares the current table with `data/digest_state.json` (the last saved state, committed with the data) and writes the digest; the first run of a season only saves a starting point.
+4. Commits only `data/*.json` (never `outputs/` or `data/raw/`) and asks GitHub Pages to rebuild if results or the digest state changed.
+5. Emails the digest last (HTML with a plain-text copy, no attachment), even if an earlier step failed, so you still hear about problems.
 
 To run it by hand: GitHub, **Actions** tab, **Update data**, **Run workflow**.
 
@@ -28,7 +29,7 @@ What to look at afterwards (Actions tab, open the latest run):
     python analysis/check_stage3.py
     python analysis/matchweek_digest.py --out-dir outputs
     git status
-    git add data/*.json
+    git add data/*.json   # includes data/digest_state.json
     git commit -m "Data update"
     git push origin main
 
