@@ -125,48 +125,11 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 table.ft.fin td.pcts{color:inherit}
 .support{margin:6px 0 24px;padding:14px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:.9rem;color:var(--muted)}
 .support p{margin:0 0 8px}.support a.btn{display:inline-block;text-decoration:none}
-
-.support{margin:6px 0 24px;padding:14px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:.9rem;color:var(--muted)}
-.support p{margin:0 0 8px}.support a.btn{display:inline-block;text-decoration:none}
-
-/* Ko-fi support links */
-.support-top{
-  margin:0 0 14px;
-  font-size:.82rem;
-  color:var(--muted);
-}
-
-.support-top a{
-  color:var(--g);
-  font-weight:600;
-  text-decoration:none;
-}
-
-.support-top a:hover{
-  text-decoration:underline;
-}
-
-.support-free{
-  color:var(--muted);
-}
-
-.support-inline{
-  margin:14px 0 4px;
-  padding:10px 12px;
-  background:var(--panel2);
-  border-left:3px solid var(--g);
-  border-radius:3px;
-  font-size:.82rem;
-  color:var(--muted);
-}
-
-.support-inline a{
-  color:var(--g);
-  font-weight:600;
-  text-decoration:none;
-}
-
-.offscreen{position:fixed;left:-10000px;top:0}
+.support-top{margin:0 0 14px;font-size:.82rem;color:var(--muted)}
+.support-top a,.support-inline a{color:var(--g);font-weight:600;text-decoration:none}
+.support-top a:hover,.support-inline a:hover{text-decoration:underline}
+.support-free{color:var(--muted)}
+.support-inline{margin:14px 0 4px;padding:10px 12px;background:var(--panel2);border-left:3px solid var(--g);border-radius:3px;font-size:.82rem;color:var(--muted)}
 .offscreen{position:fixed;left:-10000px;top:0}
 .cst{border-radius:.3em;padding:.5em .8em;font-size:.95em}
 .cst.nr{background:var(--redt);border-left:.4em solid var(--red)}
@@ -200,6 +163,16 @@ ul.three{margin:4px 0 8px;padding-left:18px} ul.three li{margin:4px 0}
 .yc,.rc{display:inline-block;width:8px;height:11px;border-radius:1px;vertical-align:-1px;margin-right:2px}
 .yc{background:#f2c200} .rc{background:#e03131}
 table.ft td.cnt{font-weight:700;font-size:1.02rem;white-space:nowrap} table.ft td.pcts{color:var(--text)} table.ft td.ci,table.ft th:last-child{color:var(--muted);font-size:.76rem}
+.match-rules-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.match-rules-table th,.match-rules-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+.match-rules-table th:first-child,.match-rules-table td:first-child{text-align:left}
+.match-rules-table th{color:var(--muted);font-weight:500;font-size:.75rem}
+.match-rules-table td.cnt{font-weight:700;white-space:nowrap}
+.match-rules-table td.ci,.match-rules-table th:last-child{color:var(--muted);font-size:.76rem}
+.card .match-rules-table{font-size:.76em;table-layout:auto}
+.card .match-rules-table th,.card .match-rules-table td{padding:.22em .28em}
+.card .match-rules-table td.ci,.card .match-rules-table th:last-child{font-size:.72em}
+.card .match-rules-table td.cnt{font-size:.95em}
 .cardsline{margin:4px 0;font-size:.9rem} .lastm{margin:6px 0;padding:8px 10px;background:var(--panel2);border-radius:3px;font-size:.88rem;line-height:1.5}
 .form{margin:6px 0 8px;font-size:.88rem} .fm{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:3px;font-weight:700;font-size:.8rem;margin-left:4px;color:#0b0b0b}
 .fm.W{background:#14b8a6} .fm.D{background:#a8a8a8} .fm.L{background:#ff5d5d}
@@ -218,15 +191,8 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
 <div class="wrap">
 <h1 class="top">Football Lab</h1>
 <p class="sub" id="subline">Premier League</p>
-<p class="support-top" id="support-top" hidden>
-  <span>☕</span>
-  Enjoying Football Lab?
-  <a id="kofi-top" target="_blank" rel="noopener noreferrer">
-    Buy me a coffee
-  </a>
-  <span class="support-free">· Always free, no ads.</span>
-</p>
-<p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it really in a relegation fight, or chasing the top four, or the title? Here is what happened to teams in the same spot. <span class="small">Plain counting on real results. Not a prediction, no odds.</span></p>
+<p class="support-top" id="support-top" hidden>☕ Enjoying Football Lab? <a id="kofi-top" target="_blank" rel="noopener noreferrer">Buy me a coffee</a> <span class="support-free">· Always free, no ads.</span></p>
+<p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it really in a relegation fight, or chasing the top four, or the title? Here is how teams in the same position have fared historically. <span class="small">Historical results, clearly presented.</span></p>
 
 <section class="panel foot" id="about">
   <h2>How this works</h2>
@@ -235,7 +201,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
   <ul class="three">
     <li><b>Thresholds:</b> The no-return line marks a points total below which no historical team survived. The 60% line marks where at least 60% of comparable teams were relegated.</li>
     <li><b>Target:</b> Depending on league position, the dashboard tracks survival, the top four or the title. Required pace shows what is needed over the remaining games.</li>
-    <li><b>Historical comparisons:</b> Similar past teams are grouped by points and games played. Their final positions provide context, not predictions.</li>
+    <li><b>Historical comparisons:</b> Similar past teams are grouped by points and games played. Their final positions provide historical context, not forecasts.</li>
   </ul>
   <details>
     <summary>More detail</summary>
@@ -245,10 +211,9 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
     <p><b>Floor line (title and top four).</b> After n games: the lowest points total ever reached by a past team that went on to reach the target, minus 1. At or below it, no past team made it. <b>60% line:</b> the lowest total above the floor at which at least 60% of past teams with that total or more reached the target, never allowed to fall as n rises. It is left out where no such total exists.</p>
     <p><b>Needed pace.</b> The lines are read at the last game of the season. The pace is the points still needed to reach that line, spread over the games left. It is arithmetic, not a forecast.</p>
     <p><b>Table places.</b> In the current season, places are exact: points, then goal difference, then goals scored (head-to-head is not modelled). In past seasons the game-by-game data holds points only, so clubs level on points share a range of places, such as 5th to 7th. Final positions use goal difference, then goals scored; a ‡ marks a team that finished level on points with a club on the other side of a cutoff, so its side was decided by that tie-breaker.</p>
-    <p><b>Similar past cases.</b> Past team-seasons with a similar points total after the same number of games. We show how many of them reached the outcome, a 95% Wilson score interval (E. B. Wilson, 1927) and a warning when the group is small. This describes what happened. It does not say what will happen.</p>
+    <p><b>Similar past cases.</b> Past team-seasons with a similar points total after the same number of games. We show how many of them reached the outcome, a 95% Wilson score interval (E. B. Wilson, 1927) and a warning when the group is small. These are historical comparisons, not forecasts.</p>
     <p id="rulesline"></p>
     <p id="srcline"></p>
-    <p class="small">No betting content: no odds, tips or signals.</p>
   </details>
 </section>
 
@@ -263,7 +228,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
   <h2>League table</h2>
   <p class="hint" id="curinfo" style="margin-top:0"></p>
   <div style="overflow-x:auto;margin-top:8px">
-  <table id="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th title="Goal difference">GD</th><th>Pts</th><th style="text-align:left">Context</th></tr></thead><tbody></tbody></table>
+  <table id="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th title="Goal difference">GD</th><th>Pts</th><th style="text-align:left">Threshold position</th></tr></thead><tbody></tbody></table>
   </div>
   <p class="hint" id="tblhint"></p>
 </section>
@@ -304,16 +269,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
     
   </div>
   <p class="msg" id="sharemsg" aria-live="polite"></p>
-  <p class="support-inline" id="support-download" hidden>
-  ☕ <b>Found Football Lab useful?</b>
-  It's free to use and always will be.
-  <a id="kofi-download"
-     target="_blank"
-     rel="noopener noreferrer">
-    Buy me a coffee
-  </a>
-  if you'd like to support its development.
-</p>
+  <p class="support-inline" id="support-download" hidden>☕ <b>Found Football Lab useful?</b> It’s free to use and always will be. <a id="kofi-download" target="_blank" rel="noopener noreferrer">Buy me a coffee</a> if you’d like to support its development.</p>
   </div>
 </section>
 <section class="panel" id="team-panel">
@@ -626,17 +582,7 @@ async function init(){
   }catch(e){CFG=null}
   try{
     const site=await loadJSON("config/site.json");
-    if(site.kofi_url&&/^https:\/\/ko-fi\.com\/[A-Za-z0-9_-]+\/?$/.test(site.kofi_url)){
-  SUPPORT=site.kofi_url;
-
-  $("#kofi").href=SUPPORT;
-  $("#kofi-top").href=SUPPORT;
-  $("#kofi-download").href=SUPPORT;
-
-  $("#support").hidden=false;
-  $("#support-top").hidden=false;
-  $("#support-download").hidden=false;
-}
+    if(site.kofi_url&&/^https:\/\/ko-fi\.com\/[A-Za-z0-9_-]+\/?$/.test(site.kofi_url)){SUPPORT=site.kofi_url;$("#kofi").href=SUPPORT;$("#kofi-top").href=SUPPORT;$("#kofi-download").href=SUPPORT;$("#support").hidden=false;$("#support-top").hidden=false;$("#support-download").hidden=false}
   }catch(e){}
   INFO=seasonInfo();
   const dp=META.leagues.epl.default_past||{};
@@ -692,11 +638,11 @@ function chipFor(lens,pts,L){
   if(lens==="rel"){
     if(L.floor>=0&&pts<=L.floor)return '<span class="chip nr">'+T+' \u00b7 no-return</span>';
     if(L.line60>=0&&pts<=L.line60)return '<span class="chip z60">'+T+' \u00b7 60% zone</span>';
-    return '<span class="chip ok">'+T+' \u00b7 above both</span>';
+    return '<span class="chip ok">'+T+' \u00b7 above both lines</span>';
   }
   if(L.floor>=0&&pts<=L.floor)return '<span class="chip nr">'+T+' \u00b7 below floor</span>';
   if(L.line60>=0&&pts>=L.line60)return '<span class="chip good">'+T+' \u00b7 60% line+</span>';
-  return '<span class="chip z60">'+T+' \u00b7 '+(L.line60>=0?'between':'above floor')+'</span>';
+  return '<span class="chip z60">'+T+' \u00b7 '+(L.line60>=0?'between lines':'above floor')+'</span>';
 }
 function renderTable(){
   const tb=$("#tbl tbody");tb.innerHTML="";
@@ -715,7 +661,7 @@ function renderTable(){
     tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
     tb.appendChild(tr);
   });
-  $("#tblhint").textContent="Tap a club to read its story. Places are exact: clubs level on points are split by goal difference (GD), then goals scored. The blue dashed line marks the top four and the red one the bottom "+numWord(rules.rel_spots)+" places. The last column shows which view fits the club\u2019s place and where it sits against that view\u2019s lines.";
+  $("#tblhint").textContent="Select a club to read its story. Places are exact: clubs level on points are split by goal difference (GD), then goals scored. The blue dashed line marks the top four and the red one the bottom "+numWord(rules.rel_spots)+" places. Threshold position shows the club’s place relative to the relevant target and its historical thresholds.";
 }
 /* ---------------- selection ---------------- */
 function getSel(){
@@ -788,6 +734,15 @@ function renderWhatIf(S){
   if(warn&&m.n)h+='<div class="dash">'+esc(warn.text)+"</div>";
   $("#wi-out").innerHTML=h;
 }
+/* One source of truth for the live and exported match-rule table. */
+function matchRulesTableHTML(rules,activeRule){
+  let html='<table class="ft match-rules-table"><thead><tr><th>Match rule</th><th>Teams</th><th>Share</th><th>95% interval</th></tr></thead><tbody>';
+  rules.forEach(r=>{
+    const active=r.ruleKey===activeRule;
+    html+='<tr'+(active?' class="cur"':'')+'><td>'+esc(r.lab+' ('+r.txt+')')+'</td><td class="cnt">'+r.k+' of '+r.n+'</td><td class="pcts">'+r.share+'</td><td class="ci">'+r.ci+'</td></tr>';
+  });
+  return html+'</tbody></table>';
+}
 /* ---------------- readout ---------------- */
 function renderReadout(S){
   const lens=S.lens,LN=LENS[lens];
@@ -802,15 +757,12 @@ function renderReadout(S){
   if(warn)h+='<div class="dash">'+esc(warn.text)+"</div>";
   h+=safetyLine(S,S.tn);
   const edge=lens==="rel"?["atmost","Or fewer"]:["atleast","Or more"];
-  let rt='<table class="ft"><thead><tr><th style="text-align:left">Match rule</th><th>Teams</th><th>Share</th><th>95% interval</th></tr></thead><tbody>';
   S.rules=[];
   [["0","Exactly"],["1","\u00b11 pt"],["2","\u00b12 pts"],edge,["place","Same place"]].forEach(([r,lab])=>{
     const mm=match(S.n,S.pts,r,S.excl,lens,rr),c=wilson(mm.k,mm.n);
-    S.rules.push({lab,txt:ruleText(S.pts,r,rr),k:mm.k,n:mm.n,share:mm.n?pct(mm.k/mm.n):"\u2013",ci:c?pct(c[0])+" to "+pct(c[1]):"\u2013"});
-    rt+='<tr'+(r===rule?' class="cur"':'')+'><td style="text-align:left">'+lab+" ("+ruleText(S.pts,r,rr)+")</td><td class=\"cnt\">"+mm.k+" of "+mm.n+"</td><td class=\"pcts\">"+(mm.n?pct(mm.k/mm.n):"\u2013")+"</td><td class=\"ci\">"+(c?pct(c[0])+"\u2013"+pct(c[1]):"\u2013")+"</td></tr>";
+    S.rules.push({ruleKey:r,lab,txt:ruleText(S.pts,r,rr),k:mm.k,n:mm.n,share:mm.n?pct(mm.k/mm.n):"\u2013",ci:c?pct(c[0])+"\u2013"+pct(c[1]):"\u2013"});
   });
-  rt+="</tbody></table>";
-  h+='<details><summary>Compare ways of matching</summary><div style="overflow-x:auto">'+rt+"</div></details>";
+  h+='<details><summary>Compare ways of matching</summary><div style="overflow-x:auto">'+matchRulesTableHTML(S.rules,rule)+"</div></details>";
   S.tieLens=tieNote(m.list,[LN.cut]);
   const sorted=m.list.slice().sort((a,b)=>a.p-b.p||a.c.season.localeCompare(b.c.season)),cap=100;
   let ct='<table><thead><tr><th style="text-align:left">Season</th><th>Team</th><th>Pts</th><th>Final</th><th>Pos</th><th>Result</th></tr></thead><tbody>';
@@ -976,8 +928,7 @@ function readoutCardHTML(S,size){
   const st='<div class="cst '+S.story.cls+'">'+esc(S.story.means)+"</div>";
   const big='<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">'+esc(S.outcome)+"</div>";
   const warn=S.warn?'<div class="cdash">'+esc(S.warn.text)+"</div>":"";
-  let tab="";
-  if(size!=="square")tab='<table class="ctab"><thead><tr><th>Match rule</th><th>Teams</th><th>Share</th><th>95% interval</th></tr></thead><tbody>'+S.rules.map(r=>"<tr><td>"+r.lab+" ("+r.txt+")</td><td>"+r.k+" of "+r.n+"</td><td>"+r.share+"</td><td>"+r.ci+"</td></tr>").join("")+"</tbody></table>";
+  const tab=matchRulesTableHTML(S.rules,state.tol);
   return head+'<div class="cmain col">'+teamBlock(S,false)+st+'<div class="chl">'+big+"</div>"+warn+tab+tieLine(S.tieLens)+footHTML(S)+"</div>";
 }
 function finishCardHTML(S,size){
@@ -1023,9 +974,9 @@ function tableCardHTML(S,size){
   const key=(t4?"Blue dashed line: top four. ":"")+(rl?"Red dashed line: bottom "+numWord(CUR.rules.rel_spots)+" places.":"");
   const lastDate=CUR.matches.reduce((a,x)=>x[0]>a?x[0]:a,"");
   const head='<div class="chead"><span class="t">Table and form</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+S.maxN+" games</span></div>";
-  const tab='<table class="ttab"><thead><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th><th>Context</th></tr></thead><tbody>'+tb+"</tbody></table>"+(key?'<div class="csim">'+key+"</div>":"");
+  const tab='<table class="ttab"><thead><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th><th>Threshold position</th></tr></thead><tbody>'+tb+"</tbody></table>"+(key?'<div class="csim">'+key+"</div>":"");
   const info='<div class="cteam" style="font-size:1.6em">'+esc(S.team)+", "+esc(CUR.season)+"</div>"+matchBlock(S,S.maxN);
-  const foot='<div class="cfoot"><b>Real results'+(lastDate?" to "+fmtDate(lastDate):"")+".</b> Places: points, then goal difference, then goals scored. Cards are for interest only.<br>"+FOOT_SRC+"</div>";
+  const foot='<div class="cfoot"><b>Real results'+(lastDate?" to "+fmtDate(lastDate):"")+".</b> Places: points, then goal difference, then goals scored.<br>"+FOOT_SRC+"</div>";
   if(size==="wide")return head+'<div class="cmain"><div class="ccol l">'+tab+foot+'</div><div class="ccol r tinfo">'+info+"</div></div>";
   return head+'<div class="cmain">'+tab+info+foot+"</div>";
 }
