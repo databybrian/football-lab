@@ -181,7 +181,7 @@ table.ft td.cnt{font-weight:700;font-size:1.02rem;white-space:nowrap} table.ft t
 .card .match-rules-table td.ci,.card .match-rules-table th:last-child{font-size:.72em}
 .card .match-rules-table td.cnt{font-size:.95em}
 .cardsline{margin:4px 0;font-size:.9rem} .lastm{margin:6px 0;padding:8px 10px;background:var(--panel2);border-radius:3px;font-size:.88rem;line-height:1.5}
-.form{margin:4px 0 6px;font-size:.82rem} .fm{display:inline-block;width:19px;height:19px;line-height:19px;text-align:center;border-radius:2px;font-weight:700;font-size:.7rem;margin-left:3px;color:#0b0b0b}
+.form{margin:6px 0 8px;font-size:.88rem} .fm{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:3px;font-weight:700;font-size:.8rem;margin-left:4px;color:#0b0b0b}
 .fm.W{background:#14b8a6} .fm.D{background:#a8a8a8} .fm.L{background:#ff5d5d}
 th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
 #tbl th:last-child,#tbl td:last-child{text-align:left;padding-left:14px}
@@ -199,7 +199,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
 <h1 class="top">Football Lab</h1>
 <p class="sub" id="subline">Premier League</p>
 <p class="support-top" id="support-top" hidden>☕ Enjoying Football Lab? <a id="kofi-top" target="_blank" rel="noopener noreferrer">Buy me a coffee</a> <span class="support-free">· Always free, no ads.</span></p>
-<p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it in a relegation fight, chasing the top four or challenging for the title? Here is how teams in the same position have fared historically. <span class="small" style="white-space:nowrap">Historical results&hellip;</span></p>
+<p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it in a relegation fight, chasing the top four or challenging for the title? Here is how teams in the same position have fared historically. <span class="small">Historical results, clearly presented.</span></p>
 
 <section class="panel foot" id="about">
   <h2>How this works</h2>
@@ -264,7 +264,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
     <button class="btn primary" id="btn-zip">Save all (zip)</button>
   </div>
   <p class="msg" id="zipmsg" aria-live="polite"></p>
-  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions and the team card (table slice, cards, last match, form and next fixtures; this season only) in one zip of PNGs. Use the buttons below to preview, save or copy either the team card or the share card on its own.</p>
+  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions and the team card (table slice, cards, last match and form; this season only) in one zip of PNGs. Use the buttons below to preview, save or copy either the team card or the share card on its own.</p>
   <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
     <button data-k="table" aria-pressed="true">Team card</button>
     <button data-k="share" aria-pressed="false">Share card</button>
@@ -377,7 +377,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 function fmtDate(iso){const d=new Date(iso+"T00:00:00Z");return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+d.getUTCFullYear()}
 function sgn(n){return n>0?"+"+n:n<0?MINUS+Math.abs(n):"0"}
 function pct(x){return Math.round(x*100)+"%"}
-function ordinal(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%100]||s[v]||s[0])}
+function ordinal(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
 function wilson(k,n){
   if(!n)return null;
   const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
@@ -558,17 +558,18 @@ function matchBlock(S,n){
   let h="";
   if(CUR.cards)h+='<p class="cardsline">Cards this season: <i class="yc"></i><b>'+S.row.yc+'</b> yellow, <i class="rc"></i><b>'+S.row.rc+'</b> red</p>';
   if(!m)return h;
-  const home=m[2]===S.team,opp=home?m[3]:m[2];
+  const home=m[2]===S.team,opp=home?m[3]:m[2],res=resultFor(m,S.team);
+  const word={W:"won",D:"drew",L:"lost"}[res];
   const ht=m[mcol("hthg")],ha=m[mcol("htag")];
   const hasHt=ht!=null&&ha!=null;
-  h+='<div class="lastm"><b>'+(n===S.maxN?"Last match":"Game "+n)+"</b> \u00b7 "+fmtDate(m[0])+"<br>"+esc(m[2])+" "+m[4]+"\u2013"+m[5]+" "+esc(m[3])+"<br>"+(hasHt?"Half-time "+ht+"\u2013"+ha+" \u00b7 ":"")+"Full-time "+m[4]+"\u2013"+m[5];
+  h+='<div class="lastm"><b>'+(n===S.maxN?"Last match":"Game "+n)+"</b> \u00b7 "+fmtDate(m[0])+"<br>"+esc(m[2])+" "+m[4]+"\u2013"+m[5]+" "+esc(m[3])+" ("+esc(S.team)+" "+word+(home?" at home":" away")+")<br>"+(hasHt?"Half-time "+ht+"\u2013"+ha+" \u00b7 ":"")+"Full-time "+m[4]+"\u2013"+m[5];
   if(CUR.cards){
   const iy=home?mcol("hy"):mcol("ay"),oy=home?mcol("ay"):mcol("hy"),ir=home?mcol("hr"):mcol("ar"),or=home?mcol("ar"):mcol("hr");
   h+="<br>Cards: "+esc(S.team)+" <i class=\"yc\"></i><b>"+m[iy]+"</b> yellow, <i class=\"rc\"></i><b>"+m[ir]+"</b> red; "+esc(opp)+" <i class=\"yc\"></i><b>"+m[oy]+"</b> yellow, <i class=\"rc\"></i><b>"+m[or]+"</b> red";
 }
   h+="</div>";
   const last=ms.slice(Math.max(0,n-6),n).map(x=>resultFor(x,S.team));
-  h+='<p class="form">Form '+last.map(r=>'<span class="fm '+r+'">'+r+"</span>").join("")+"</p>";
+  h+='<p class="form">Form <span class="small"></span> '+last.map(r=>'<span class="fm '+r+'">'+r+"</span>").join("")+"</p>";
   return h;
 }
 
@@ -599,9 +600,7 @@ async function init(){
   INFO=seasonInfo();
   const dp=META.leagues.epl.default_past||{};
   state.past.season=TG.seasons[dp.season]?dp.season:INFO.last;
-  const seasonTeams=Object.entries(TG.seasons[state.past.season]||{});
-  const bottomTeam=seasonTeams.sort((a,b)=>b[1].final_rank-a[1].final_rank)[0]?.[0]||null;
-  state.past.team=bottomTeam||(TG.seasons[state.past.season][dp.team]?dp.team:null);
+  state.past.team=TG.seasons[state.past.season][dp.team]?dp.team:null;
   buildPool();
   applyMeta();
   bind();
@@ -892,14 +891,6 @@ function teamBlock(S,big){
   const dag=S.events.length?" \u2020":"";
   return '<div><div class="cteam"'+(big?"":' style="font-size:1.6em"')+">"+esc(S.team)+dag+'</div><div class="cpts">'+esc(S.story.short)+"</div></div>";
 }
-function pastHeadlineHTML(S){
-  if(S.mode!=="past"||!S.rec)return "";
-  const r=S.rec;
-  const outcome=r.relegated?"was relegated":"stayed up";
-  return '<div class="csim" style="color:var(--text);font-weight:600">'+
-    esc(S.team)+" finished "+ordinal(r.final_rank)+" on "+ptsW(r.final_pts)+" and "+outcome+"."+
-    "</div>";
-}
 function tieLine(t){return t?'<div class="csim">\u2021 '+esc(t.split(". ")[0])+".</div>":""}
 function cardHTML(S,size){
   const LN=LENS[S.lens],L=lensLine(S.lens,S.n),m=S.m;
@@ -912,7 +903,7 @@ function cardHTML(S,size){
   let chart="";
   if(dims)chart="<div>"+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],compact:true,lens:S.lens,pace:S.pace,wi:S.wiDef})+'</div><div class="clegend">'+legendHTML(Object.assign({},S,{wi:S.wiDef,wiIsDefault:true}),true,true).join("")+"</div>";
   const head='<div class="chead"><span class="t">'+LN.head+'</span><span class="d">'+esc(S.label)+"</span></div>";
-  const team=teamBlock(S,true)+pastHeadlineHTML(S);
+  const team=teamBlock(S,true);
   if(size==="wide")return head+'<div class="cmain"><div class="ccol l">'+team+'<div class="chl">'+big+"</div>"+chips+warn+pace+tieLine(S.tieLens)+footHTML(S)+'</div><div class="ccol r">'+chart+"</div></div>";
   return head+'<div class="cmain">'+team+'<div class="chl">'+big+"</div>"+chips+(size==="square"?"":chart)+warn+pace+tieLine(S.tieLens)+footHTML(S)+"</div>";
 }
@@ -986,7 +977,7 @@ function whatIfCardHTML(S,size){
   const chart="<div>"+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],compact:true,nohit:true,lens:S.lens,wi})+'</div><div class="clegend">'+legendHTML(Object.assign({},S,{wi}),true,true).join("")+"</div>";
   return head+'<div class="cmain col">'+teamBlock(S,false)+'<div class="chl">'+big+"</div>"+'<div class="cst '+st.cls+'">'+st.html+"</div>"+(size==="square"?"":chart)+'<div class="cfoot"><b>Arithmetic on a chosen pace, not a forecast.</b>'+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>"+FOOT_SRC+"</div></div>";
 }
-/* team card: a small slice of the table around the club, plus cards, last match, form and next fixtures (current season only) */
+/* team card: a small slice of the table around the club, plus cards, last match and form (current season only) */
 function tableCardHTML(S,size){
   const rows=CUR.table,idx=rows.findIndex(r=>r.team===S.team);
   const W={wide:6,square:5,portrait:7,story:10}[size];
@@ -1005,7 +996,7 @@ function tableCardHTML(S,size){
   const lastDate=CUR.matches.reduce((a,x)=>x[0]>a?x[0]:a,"");
   const head='<div class="chead"><span class="t">Table and form</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+S.maxN+" games</span></div>";
   const tab='<table class="ttab"><thead><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th><th>Threshold position</th></tr></thead><tbody>'+tb+"</tbody></table>"+(key?'<div class="csim">'+key+"</div>":"");
-  const info='<div class="cteam" style="font-size:1.6em">'+esc(S.team)+", "+esc(CUR.season)+"</div>"+matchBlock(S,S.maxN)+nextFixturesHTML(S,3);
+  const info='<div class="cteam" style="font-size:1.6em">'+esc(S.team)+", "+esc(CUR.season)+"</div>"+matchBlock(S,S.maxN);
   const foot='<div class="cfoot"><b>Real results'+(lastDate?" to "+fmtDate(lastDate):"")+".</b> Places: points, then goal difference, then goals scored.<br>"+FOOT_SRC+"</div>";
   if(size==="wide")return head+'<div class="cmain"><div class="ccol l">'+tab+foot+'</div><div class="ccol r tinfo">'+info+"</div></div>";
   return head+'<div class="cmain">'+tab+info+foot+"</div>";
@@ -1136,20 +1127,6 @@ function fxRows(S){
   const rows=FX.teams[S.team];
   return rows&&rows.length&&rows[0][0]===S.maxN+1&&rows.length===S.N-S.maxN?rows:null;
 }
-function nextFixturesHTML(S,limit=3){
-  const rows=fxRows(S);
-  if(!rows||!rows.length)return "";
-  const items=rows.slice(0,limit).map((r,i)=>{
-    const when=dateWindow(FX.matchdays[String(r[1])]);
-    const ha=r[3]==="H"?"at home to ":"away to ";
-    const prefix=i===0?"Next game. Matchday ":"Matchday ";
-    return "<li>"+prefix+r[1]+": "+esc(when)+", "+ha+esc(r[2])+"</li>";
-  });
-  const ms=milestones(S).map(m=>
-    '<div class="csim">'+esc(m.dir.charAt(0).toUpperCase()+m.dir.slice(1))+" from game "+m.g+" to "+S.N+" at season pace ("+m.T+" pts).</div>"
-  ).join("");
-  return '<div class="lastm"><b>Upcoming fixtures</b><ul class="three" style="margin:4px 0 0">'+items.join("")+"</ul></div>"+ms;
-}
 /* season-long pace carried forward from the latest game, rounded to whole points (as the finish total is) */
 function paceTotal(S,n){const n0=S.maxN,p=S.path[n0-1];return Math.round(p+p/n0*(n-n0))}
 /* the game from which the pace total stays on the milestone side of a line until the last game; nothing if it is already there or never gets there */
@@ -1170,7 +1147,7 @@ function milestones(S){
   return out.sort((a,b)=>a.g-b.g);
 }
 function milestoneText(m,S){
-  const fx=m.fx?": matchday "+m.fx.gw+", "+m.fx.when+", "+(m.fx.ha==="H"?"at home to ":"away to ")+m.fx.opp:"";
+  const fx=m.fx?": matchday "+m.fx.gw+", around "+m.fx.when+", "+(m.fx.ha==="H"?"at home to ":"away to ")+m.fx.opp:"";
   return "On season-long pace ("+m.T+" pts at game "+m.g+" vs. a "+m.line+"-point "+m.label+" line), "+S.team+" stays "+m.dir+" from game "+m.g+" through game "+S.N+fx+".";
 }
 function renderMilestone(S){
@@ -1389,7 +1366,7 @@ function showChartTip(e){
   let h="";
   if(fut){
     const rows=fxRows(S),r=rows?rows.find(x=>x[0]===n):null;
-    if(r)h+="<b>"+(r[1]===n?"Matchday "+n:"Game "+n+" \u00b7 Matchday "+r[1])+"</b><div>"+dateWindow(FX.matchdays[String(r[1])])+"</div><div>"+(r[3]==="H"?"Home to ":"Away to ")+esc(r[2])+"</div>";
+    if(r)h+="<b>"+(r[1]===n?"Matchday "+n:"Game "+n+" \u00b7 Matchday "+r[1])+"</b><div>Around "+dateWindow(FX.matchdays[String(r[1])])+"</div><div>"+(r[3]==="H"?"Home to ":"Away to ")+esc(r[2])+"</div>";
     else h+="<b>Game "+n+"</b>";
     h+='<div class="t">Season pace: '+v+" pts ("+(S.path[S.maxN-1]/S.maxN).toFixed(2)+" per game)</div>";
   }else{
