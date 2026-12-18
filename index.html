@@ -181,7 +181,7 @@ table.ft td.cnt{font-weight:700;font-size:1.02rem;white-space:nowrap} table.ft t
 .card .match-rules-table td.ci,.card .match-rules-table th:last-child{font-size:.72em}
 .card .match-rules-table td.cnt{font-size:.95em}
 .cardsline{margin:4px 0;font-size:.9rem} .lastm{margin:6px 0;padding:8px 10px;background:var(--panel2);border-radius:3px;font-size:.88rem;line-height:1.5}
-.form{margin:6px 0 8px;font-size:.88rem} .fm{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:3px;font-weight:700;font-size:.8rem;margin-left:4px;color:#0b0b0b}
+.form{margin:4px 0 6px;font-size:.82rem} .fm{display:inline-block;width:19px;height:19px;line-height:19px;text-align:center;border-radius:2px;font-weight:700;font-size:.7rem;margin-left:3px;color:#0b0b0b}
 .fm.W{background:#14b8a6} .fm.D{background:#a8a8a8} .fm.L{background:#ff5d5d}
 th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
 #tbl th:last-child,#tbl td:last-child{text-align:left;padding-left:14px}
@@ -199,7 +199,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
 <h1 class="top">Football Lab</h1>
 <p class="sub" id="subline">Premier League</p>
 <p class="support-top" id="support-top" hidden>☕ Enjoying Football Lab? <a id="kofi-top" target="_blank" rel="noopener noreferrer">Buy me a coffee</a> <span class="support-free">· Always free, no ads.</span></p>
-<p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it in a relegation fight, chasing the top four or challenging for the title? Here is how teams in the same position have fared historically. <span class="small">Historical results, clearly presented.</span></p>
+<p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it in a relegation fight, chasing the top four or challenging for the title? Here is how teams in the same position have fared historically. <span class="small" style="white-space:nowrap">Historical results&hellip;</span></p>
 
 <section class="panel foot" id="about">
   <h2>How this works</h2>
@@ -558,11 +558,10 @@ function matchBlock(S,n){
   let h="";
   if(CUR.cards)h+='<p class="cardsline">Cards this season: <i class="yc"></i><b>'+S.row.yc+'</b> yellow, <i class="rc"></i><b>'+S.row.rc+'</b> red</p>';
   if(!m)return h;
-  const home=m[2]===S.team,opp=home?m[3]:m[2],res=resultFor(m,S.team);
-  const word={W:"won",D:"drew",L:"lost"}[res];
+  const home=m[2]===S.team,opp=home?m[3]:m[2];
   const ht=m[mcol("hthg")],ha=m[mcol("htag")];
   const hasHt=ht!=null&&ha!=null;
-  h+='<div class="lastm"><b>'+(n===S.maxN?"Last match":"Game "+n)+"</b> \u00b7 "+fmtDate(m[0])+"<br>"+esc(m[2])+" "+m[4]+"\u2013"+m[5]+" "+esc(m[3])+" ("+esc(S.team)+" "+word+(home?" at home":" away")+")<br>"+(hasHt?"Half-time "+ht+"\u2013"+ha+" \u00b7 ":"")+"Full-time "+m[4]+"\u2013"+m[5];
+  h+='<div class="lastm"><b>'+(n===S.maxN?"Last match":"Game "+n)+"</b> \u00b7 "+fmtDate(m[0])+"<br>"+esc(m[2])+" "+m[4]+"\u2013"+m[5]+" "+esc(m[3])+"<br>"+(hasHt?"Half-time "+ht+"\u2013"+ha+" \u00b7 ":"")+"Full-time "+m[4]+"\u2013"+m[5];
   if(CUR.cards){
   const iy=home?mcol("hy"):mcol("ay"),oy=home?mcol("ay"):mcol("hy"),ir=home?mcol("hr"):mcol("ar"),or=home?mcol("ar"):mcol("hr");
   h+="<br>Cards: "+esc(S.team)+" <i class=\"yc\"></i><b>"+m[iy]+"</b> yellow, <i class=\"rc\"></i><b>"+m[ir]+"</b> red; "+esc(opp)+" <i class=\"yc\"></i><b>"+m[oy]+"</b> yellow, <i class=\"rc\"></i><b>"+m[or]+"</b> red";
@@ -600,7 +599,9 @@ async function init(){
   INFO=seasonInfo();
   const dp=META.leagues.epl.default_past||{};
   state.past.season=TG.seasons[dp.season]?dp.season:INFO.last;
-  state.past.team=TG.seasons[state.past.season][dp.team]?dp.team:null;
+  const seasonTeams=Object.entries(TG.seasons[state.past.season]||{});
+  const bottomTeam=seasonTeams.sort((a,b)=>b[1].final_rank-a[1].final_rank)[0]?.[0]||null;
+  state.past.team=bottomTeam||(TG.seasons[state.past.season][dp.team]?dp.team:null);
   buildPool();
   applyMeta();
   bind();
