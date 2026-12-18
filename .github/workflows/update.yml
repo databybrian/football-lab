@@ -44,6 +44,10 @@ jobs:
       - name: Check numbers (stops here and commits nothing if a check fails)
         run: python analysis/check_stage3.py
 
+      - name: Fixtures (optional, never blocks the build)
+        continue-on-error: true
+        run: python analysis/build_fixtures.py
+
       - name: Scan matchweek for editorial digest
         run: python analysis/matchweek_digest.py --out-dir outputs
 
@@ -51,9 +55,9 @@ jobs:
         id: commit
         shell: bash
         run: |
-          # meta.json carries a build date, so it changes every run. Commit only when a results file changed.
+          # meta.json carries a build date, so it changes every run. Commit only when a results or fixtures file changed.
           # git status (not git diff) so a brand-new data/digest_state.json counts as a change too.
-          if [ -z "$(git status --porcelain -- data/epl_lines.json data/epl_teamgames.json data/epl_current.json data/epl_targets.json data/digest_state.json)" ]; then
+          if [ -z "$(git status --porcelain -- data/epl_lines.json data/epl_teamgames.json data/epl_current.json data/epl_targets.json data/epl_fixtures.json data/digest_state.json)" ]; then
             echo "No new results. Nothing to commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0

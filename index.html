@@ -70,7 +70,7 @@ tbody tr.sel{background:var(--gt);outline:1px solid var(--g)}
 .chart-wrap .hit{cursor:crosshair}
 .cguide{position:absolute;top:0;width:1px;background:rgba(255,255,255,.35);pointer-events:none}
 .ctip{position:absolute;top:8px;z-index:2;pointer-events:none;background:rgba(0,0,0,.88);border:1px solid var(--line);border-radius:4px;padding:6px 9px;font-size:.78rem;line-height:1.4;max-width:62%}
-.ctip .t{color:#14b8a6} .ctip .f{color:#ff8a8a} .ctip .z{color:#e8b83a} .ctip .g{color:var(--muted);margin-top:2px}
+.ctip div{margin-top:1px} .ctip .t{color:#14b8a6} .ctip .f{color:#ff8a8a} .ctip .z{color:#e8b83a} .ctip .g{color:var(--muted);margin-top:2px}
 .chart-box svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .stepper{display:flex;gap:8px;align-items:center;margin:6px 0}
 .stepper .btn{width:48px;padding:0;font-size:1.2rem}
@@ -158,6 +158,8 @@ tr.cur td{background:var(--gt)}
 .tienote{font-size:.78rem;color:var(--muted);margin:6px 0 0}
 .seg.lensbar{flex-wrap:nowrap}
 .seg.lensbar button{min-width:0;flex:1;padding:0 4px;font-size:.88rem;white-space:nowrap}
+.milestone{margin:0 0 8px;font-size:.9rem;line-height:1.45;color:var(--muted)}
+.milestone p{margin:4px 0} .milestone .src{font-size:.78rem}
 .story{margin:6px 0 8px;font-size:1rem;line-height:1.5;padding:8px 10px;border-left:4px solid var(--muted);background:var(--panel2);border-radius:3px}
 .story.nr{border-color:var(--red);background:var(--redt)} .story.z60{border-color:var(--amber);background:var(--ambert)} .story.good,.story.ok{border-color:var(--g);background:var(--gt)}
 ul.three{margin:4px 0 8px;padding-left:18px} ul.three li{margin:4px 0}
@@ -262,7 +264,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
     <button class="btn primary" id="btn-zip">Save all (zip)</button>
   </div>
   <p class="msg" id="zipmsg" aria-live="polite"></p>
-  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions and the team card (table slice, cards, last match and form; this season only) in one zip of PNGs. Use the buttons below to preview, save or copy either the team card or the share card on its own.</p>
+  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions and the team card (table slice, cards, last match, form and next fixtures; this season only) in one zip of PNGs. Use the buttons below to preview, save or copy either the team card or the share card on its own.</p>
   <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
     <button data-k="table" aria-pressed="true">Team card</button>
     <button data-k="share" aria-pressed="false">Share card</button>
@@ -280,6 +282,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
 <section class="panel" id="team-panel">
   <h2 id="chart-title">Points after each game</h2>
   <p class="story" id="story"></p>
+  <div class="milestone" id="milestone" hidden></div>
   <p class="pace" id="pacebox"></p>
   <div class="seg lensbar" id="lens" role="group" aria-label="Which question to ask">
     <button data-l="auto" aria-pressed="true">Auto</button>
@@ -363,7 +366,7 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MINUS="\u2212";
-let SUPPORT="",INFO=null,EURNV="",LINES=null,TG=null,CUR=null,META=null,CFG=null,TGT=null,POOL=[],ROUTE={title:3,top4:8},EUR=[];
+let SUPPORT="",INFO=null,EURNV="",LINES=null,TG=null,CUR=null,META=null,FX=null,CFG=null,TGT=null,POOL=[],ROUTE={title:3,top4:8},EUR=[];
 const state={wi:null,mode:"current",tol:"1",size:"wide",lens:"auto",
   cur:{rows:[],idx:-1,n:null},
   past:{season:null,team:null,n:13}};
@@ -374,7 +377,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 function fmtDate(iso){const d=new Date(iso+"T00:00:00Z");return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+d.getUTCFullYear()}
 function sgn(n){return n>0?"+"+n:n<0?MINUS+Math.abs(n):"0"}
 function pct(x){return Math.round(x*100)+"%"}
-function ordinal(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+function ordinal(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%100]||s[v]||s[0])}
 function wilson(k,n){
   if(!n)return null;
   const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
@@ -566,7 +569,7 @@ function matchBlock(S,n){
 }
   h+="</div>";
   const last=ms.slice(Math.max(0,n-6),n).map(x=>resultFor(x,S.team));
-  h+='<p class="form">Form <span class="small"></span> '+last.map(r=>'<span class="fm '+r+'">'+r+"</span>").join("")+"</p>";
+  h+='<p class="form">Form '+last.map(r=>'<span class="fm '+r+'">'+r+"</span>").join("")+"</p>";
   return h;
 }
 
@@ -575,6 +578,7 @@ async function init(){
   try{
     const [l,t,c,m,g]=await Promise.all([loadJSON("data/epl_lines.json"),loadJSON("data/epl_teamgames.json"),loadJSON("data/epl_current.json"),loadJSON("data/meta.json"),loadJSON("data/epl_targets.json")]);
     LINES=l.lines;TG=t;CUR=c;META=m;TGT=g;LINES.defs=l.definitions;
+    await loadFixtures();
   }catch(e){
     $("#loadmsg").className="msg err";
     $("#loadmsg").textContent="Could not load the data files ("+e.message+"). Open this page from GitHub Pages or a local web server (python -m http.server), not by double-clicking the file.";
@@ -707,6 +711,7 @@ function renderChart(S){
   $("#chart-title").textContent=S.team+", "+S.season;
   $("#story").className="story "+S.story.cls;
   $("#story").textContent=S.story.stand+" "+S.story.means;
+  renderMilestone(S);
   $("#pacebox").innerHTML=paceText(S.pace,S,true,S.tn);
   $$("#lens button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===state.lens));
   const auto=LENS[S.lensAuto].label;
@@ -886,6 +891,14 @@ function teamBlock(S,big){
   const dag=S.events.length?" \u2020":"";
   return '<div><div class="cteam"'+(big?"":' style="font-size:1.6em"')+">"+esc(S.team)+dag+'</div><div class="cpts">'+esc(S.story.short)+"</div></div>";
 }
+function pastHeadlineHTML(S){
+  if(S.mode!=="past"||!S.rec)return "";
+  const r=S.rec;
+  const outcome=r.relegated?"was relegated":"stayed up";
+  return '<div class="csim" style="color:var(--text);font-weight:600">'+
+    esc(S.team)+" finished "+ordinal(r.final_rank)+" on "+ptsW(r.final_pts)+" and "+outcome+"."+
+    "</div>";
+}
 function tieLine(t){return t?'<div class="csim">\u2021 '+esc(t.split(". ")[0])+".</div>":""}
 function cardHTML(S,size){
   const LN=LENS[S.lens],L=lensLine(S.lens,S.n),m=S.m;
@@ -898,7 +911,7 @@ function cardHTML(S,size){
   let chart="";
   if(dims)chart="<div>"+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],compact:true,lens:S.lens,pace:S.pace,wi:S.wiDef})+'</div><div class="clegend">'+legendHTML(Object.assign({},S,{wi:S.wiDef,wiIsDefault:true}),true,true).join("")+"</div>";
   const head='<div class="chead"><span class="t">'+LN.head+'</span><span class="d">'+esc(S.label)+"</span></div>";
-  const team=teamBlock(S,true);
+  const team=teamBlock(S,true)+pastHeadlineHTML(S);
   if(size==="wide")return head+'<div class="cmain"><div class="ccol l">'+team+'<div class="chl">'+big+"</div>"+chips+warn+pace+tieLine(S.tieLens)+footHTML(S)+'</div><div class="ccol r">'+chart+"</div></div>";
   return head+'<div class="cmain">'+team+'<div class="chl">'+big+"</div>"+chips+(size==="square"?"":chart)+warn+pace+tieLine(S.tieLens)+footHTML(S)+"</div>";
 }
@@ -972,7 +985,7 @@ function whatIfCardHTML(S,size){
   const chart="<div>"+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],compact:true,nohit:true,lens:S.lens,wi})+'</div><div class="clegend">'+legendHTML(Object.assign({},S,{wi}),true,true).join("")+"</div>";
   return head+'<div class="cmain col">'+teamBlock(S,false)+'<div class="chl">'+big+"</div>"+'<div class="cst '+st.cls+'">'+st.html+"</div>"+(size==="square"?"":chart)+'<div class="cfoot"><b>Arithmetic on a chosen pace, not a forecast.</b>'+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>"+FOOT_SRC+"</div></div>";
 }
-/* team card: a small slice of the table around the club, plus cards, last match and form (current season only) */
+/* team card: a small slice of the table around the club, plus cards, last match, form and next fixtures (current season only) */
 function tableCardHTML(S,size){
   const rows=CUR.table,idx=rows.findIndex(r=>r.team===S.team);
   const W={wide:6,square:5,portrait:7,story:10}[size];
@@ -991,7 +1004,7 @@ function tableCardHTML(S,size){
   const lastDate=CUR.matches.reduce((a,x)=>x[0]>a?x[0]:a,"");
   const head='<div class="chead"><span class="t">Table and form</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+S.maxN+" games</span></div>";
   const tab='<table class="ttab"><thead><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th><th>Threshold position</th></tr></thead><tbody>'+tb+"</tbody></table>"+(key?'<div class="csim">'+key+"</div>":"");
-  const info='<div class="cteam" style="font-size:1.6em">'+esc(S.team)+", "+esc(CUR.season)+"</div>"+matchBlock(S,S.maxN);
+  const info='<div class="cteam" style="font-size:1.6em">'+esc(S.team)+", "+esc(CUR.season)+"</div>"+matchBlock(S,S.maxN)+nextFixturesHTML(S,3);
   const foot='<div class="cfoot"><b>Real results'+(lastDate?" to "+fmtDate(lastDate):"")+".</b> Places: points, then goal difference, then goals scored.<br>"+FOOT_SRC+"</div>";
   if(size==="wide")return head+'<div class="cmain"><div class="ccol l">'+tab+foot+'</div><div class="ccol r tinfo">'+info+"</div></div>";
   return head+'<div class="cmain">'+tab+info+foot+"</div>";
@@ -1099,6 +1112,74 @@ function bind(){
   window.addEventListener("resize",()=>{if(lastS)scaleCard()});
 }
 
+/* Fixtures are optional: any problem (missing file, bad JSON, other season, incomplete, older than 14 days at the data build) switches the feature off and nothing else changes. */
+async function loadFixtures(){
+  FX=null;
+  try{
+    const f=await Promise.race([loadJSON("data/epl_fixtures.json"),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),4000))]);
+    const shape=f&&f.season===CUR.season&&f.complete===true&&f.teams&&f.matchdays&&Array.isArray(f.columns)&&f.columns.join()==="n,gw,opp,ha";
+    const age=shape?(Date.parse(META.generated)-Date.parse(f.built))/864e5:NaN;
+    if(shape&&age<=14)FX=f;
+  }catch(e){FX=null}
+}
+const FMON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function dateWindow(w){
+  const a=w[0].split("-").map(Number),b=w[1].split("-").map(Number);
+  if(w[0]===w[1])return a[2]+" "+FMON[a[1]-1]+" "+a[0];
+  if(a[0]===b[0]&&a[1]===b[1])return a[2]+" to "+b[2]+" "+FMON[a[1]-1]+" "+a[0];
+  return a[2]+" "+FMON[a[1]-1]+(a[0]===b[0]?"":" "+a[0])+" to "+b[2]+" "+FMON[b[1]-1]+" "+b[0];
+}
+/* a club's remaining fixtures, only if they line up with the results (game numbers start at games played + 1, count = games left) */
+function fxRows(S){
+  if(!FX||S.mode!=="current")return null;
+  const rows=FX.teams[S.team];
+  return rows&&rows.length&&rows[0][0]===S.maxN+1&&rows.length===S.N-S.maxN?rows:null;
+}
+function nextFixturesHTML(S,limit=3){
+  const rows=fxRows(S);
+  if(!rows||!rows.length)return "";
+  const items=rows.slice(0,limit).map((r,i)=>{
+    const when=dateWindow(FX.matchdays[String(r[1])]);
+    const ha=r[3]==="H"?"at home to ":"away to ";
+    const prefix=i===0?"Next game. Matchday ":"Matchday ";
+    return "<li>"+prefix+r[1]+": "+esc(when)+", "+ha+esc(r[2])+"</li>";
+  });
+  const ms=milestones(S).map(m=>
+    '<div class="csim">'+esc(m.dir.charAt(0).toUpperCase()+m.dir.slice(1))+" from game "+m.g+" to "+S.N+" at season pace ("+m.T+" pts).</div>"
+  ).join("");
+  return '<div class="lastm"><b>Upcoming fixtures</b><ul class="three" style="margin:4px 0 0">'+items.join("")+"</ul></div>"+ms;
+}
+/* season-long pace carried forward from the latest game, rounded to whole points (as the finish total is) */
+function paceTotal(S,n){const n0=S.maxN,p=S.path[n0-1];return Math.round(p+p/n0*(n-n0))}
+/* the game from which the pace total stays on the milestone side of a line until the last game; nothing if it is already there or never gets there */
+function milestones(S){
+  if(S.mode!=="current"||S.n!==S.maxN||S.maxN>=S.N||S.tn==="past")return [];
+  const n0=S.maxN,rows=fxRows(S),LN=LENS[S.lens],out=[];
+  const defs=[
+    {ok:(T,L)=>L.floor>=0&&T<=L.floor,line:L=>L.floor,label:LN.floorS,dir:"at or below the "+LN.floorS+" line"},
+    {ok:(T,L)=>L.line60>=0&&(S.lens==="rel"?T<=L.line60:T>=L.line60),line:L=>L.line60,label:"60%",dir:(S.lens==="rel"?"at or below":"at or above")+" the 60% line"}];
+  for(const d of defs){
+    const seq=[];
+    for(let n=n0+1;n<=S.N;n++){const T=paceTotal(S,n),L=lensLine(S.lens,n);seq.push({n,T,L,ok:d.ok(T,L)})}
+    if(!seq.length||!seq[seq.length-1].ok||seq.every(x=>x.ok))continue;
+    let g=seq.length-1;while(g>0&&seq[g-1].ok)g--;
+    const q=seq[g],r=rows?rows.find(x=>x[0]===q.n):null;
+    out.push({g:q.n,T:q.T,line:d.line(q.L),label:d.label,dir:d.dir,fx:r?{gw:r[1],when:dateWindow(FX.matchdays[String(r[1])]),opp:r[2],ha:r[3]}:null});
+  }
+  return out.sort((a,b)=>a.g-b.g);
+}
+function milestoneText(m,S){
+  const fx=m.fx?": matchday "+m.fx.gw+", "+m.fx.when+", "+(m.fx.ha==="H"?"at home to ":"away to ")+m.fx.opp:"";
+  return "On season-long pace ("+m.T+" pts at game "+m.g+" vs. a "+m.line+"-point "+m.label+" line), "+S.team+" stays "+m.dir+" from game "+m.g+" through game "+S.N+fx+".";
+}
+function renderMilestone(S){
+  const el=$("#milestone");if(!el)return;
+  let ms=[];try{ms=milestones(S)}catch(e){ms=[]}
+  if(!ms.length){el.hidden=true;el.innerHTML="";return}
+  let h=ms.map(m=>"<p>"+esc(milestoneText(m,S))+"</p>").join("");
+  if(ms.some(m=>m.fx))h+='<p class="src">Fixture dates as scheduled on '+fmtDate(FX.built)+".</p>";
+  el.innerHTML=h;el.hidden=false;
+}
 async function loadJSON(p){const r=await fetch(p,{cache:"no-cache"});if(!r.ok)throw new Error(p+" returned "+r.status);return r.json()}
 /* ---------------- lenses, table places, pace ---------------- */
 const LENS={
@@ -1301,11 +1382,21 @@ function showChartTip(e){
   const r=svg.getBoundingClientRect(),W=Number(hit.dataset.w),ml=Number(hit.dataset.ml),mr=Number(hit.dataset.mr),N=Number(hit.dataset.n);
   const px=(e.clientX-r.left)/r.width*W;
   const n=Math.max(1,Math.min(N,Math.round((px-ml)/(W-ml-mr)*(N-1))+1));
-  const L=lensLine(S.lens,n),LN=LENS[S.lens],v=S.path?S.path[n-1]:undefined,lab=x=>x<0?"none yet":x;
-  let h="<b>Game "+n+"</b>";
-  if(v!==undefined)h+='<div class="t">'+esc(S.team)+": "+ptsW(v)+"</div>";
-  h+='<div class="f">'+LN.floor+": "+lab(L.floor)+'</div><div class="z">60% line: '+lab(L.line60)+"</div>";
-  if(v!==undefined){const g=gapInfo(S.lens,v,L);if(g.fl||g.z6)h+='<div class="g">'+esc(g.head)+"</div>"}
+  const L=lensLine(S.lens,n),LN=LENS[S.lens],lab=x=>x<0?"none yet":x+" pts";
+  const fut=S.mode==="current"&&n>S.maxN&&S.path;
+  const v=fut?paceTotal(S,n):(S.path?S.path[n-1]:undefined);
+  let h="";
+  if(fut){
+    const rows=fxRows(S),r=rows?rows.find(x=>x[0]===n):null;
+    if(r)h+="<b>"+(r[1]===n?"Matchday "+n:"Game "+n+" \u00b7 Matchday "+r[1])+"</b><div>"+dateWindow(FX.matchdays[String(r[1])])+"</div><div>"+(r[3]==="H"?"Home to ":"Away to ")+esc(r[2])+"</div>";
+    else h+="<b>Game "+n+"</b>";
+    h+='<div class="t">Season pace: '+v+" pts ("+(S.path[S.maxN-1]/S.maxN).toFixed(2)+" per game)</div>";
+  }else{
+    h+="<b>Game "+n+"</b>";
+    if(v!==undefined)h+='<div class="t">'+esc(S.team)+": "+ptsW(v)+"</div>";
+  }
+  h+='<div><span class="f">'+LN.floor+": "+lab(L.floor)+'</span> \u00b7 <span class="z">60% line: '+lab(L.line60)+"</span></div>";
+  if(v!==undefined){const g=gapInfo(S.lens,v,L);if(g.fl||g.z6)h+='<div class="g">Status: '+esc(g.head.replace(/\.$/,""))+"</div>"}
   tip.innerHTML=h;tip.hidden=false;gd.hidden=false;
   const cx=(ml+(n-1)/(N-1)*(W-ml-mr))/W*r.width;
   gd.style.left=cx.toFixed(1)+"px";gd.style.height=r.height+"px";
