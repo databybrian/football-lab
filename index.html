@@ -1086,7 +1086,7 @@ async function buildCanvas(kind){
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
     fitCard(card);
     const w=card.offsetWidth;
-    const scale=w>=600?1920/w:1080/w;
+    const scale=Math.min(2,w>=600?1920/w:1080/w);
     return await html2canvas(card,{scale:scale,backgroundColor:"#0f0520",logging:false,useCORS:false});
   }finally{document.body.removeChild(box)}
 }
@@ -1481,18 +1481,51 @@ function fileName(kind,ext){
   return "football-lab-"+S.team.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-g"+S.n+"-"+kind+"-"+state.size+"."+(ext||"png");
 }
 function toBlob(c){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("Could not make the image")),"image/png"))}
-function download(blob,name){
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    if (a.parentNode) a.parentNode.removeChild(a);
+  }, 1500);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
-async function saveKind(kind,msg){
-  msg.className="msg";msg.textContent="Making the image…";
-  try{
-    const c=await buildCanvas(kind);const b=await toBlob(c);
-    download(b,fileName(kind));
-    msg.className="msg ok";msg.textContent="Saved "+c.width+"×"+c.height+" PNG.";
-  }catch(e){msg.className="msg err";msg.textContent="Could not save: "+e.message}
+async function saveKind(kind, msg) {
+  msg.className = "msg";
+  msg.textContent = "Making the image…";
+  try {
+    const c = await buildCanvas(kind);
+    const b = await toBlob(c);
+    const name = fileName(kind);
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const file = new File([b], name, { type: "image/png" });
+
+    if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: name });
+        msg.className = "msg ok";
+        msg.textContent = "Shared " + c.width + "×" + c.height + " PNG (" + name + ").";
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") {
+          msg.className = "msg warn";
+          msg.textContent = "Save cancelled.";
+          return;
+        }
+      }
+    }
+
+    download(b, name);
+    msg.className = "msg ok";
+    msg.textContent = "Triggered " + c.width + "×" + c.height + " PNG (" + name + ").";
+  } catch (e) {
+    msg.className = "msg err";
+    msg.textContent = "Could not save: " + e.message;
+  }
 }
 async function copyCard(){
   const msg=$("#sharemsg");msg.className="msg";msg.textContent="Making the image…";
