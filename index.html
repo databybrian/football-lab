@@ -25,6 +25,7 @@
   --text:#f1f5f9; --muted:#94a3b8; color-scheme:dark;
   --g:#0d9488; --gt:rgba(13,148,136,.16); --chip:#04201c;
   --red:#ff5d5d; --redt:rgba(255,93,93,.14);
+  --pl:#7c5cbf; --pl-d:#1a1330; --pl-line:#3b2f5e; --pl-t:#c9bdf0; --grid:#243238;
   --amber:#d8a31a; --amberlt:#e8b83a; --ambert:rgba(216,163,26,.14);
 }
 *{box-sizing:border-box}
@@ -98,12 +99,12 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 /* ---------- share card ---------- */
 .cardwrap{width:100%;overflow:hidden}
 .scaler{transform-origin:top left}
-.card{--s:1;font-size:calc(11px * var(--s));background:var(--panel);color:var(--text);overflow:hidden;display:flex;flex-direction:column;font-family:"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.3;border:1px solid #3a2363}
+.card{--s:1;font-size:calc(11px * var(--s));background:var(--panel);color:var(--text);overflow:hidden;display:flex;flex-direction:column;font-family:"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.3;border:1px solid var(--pl-line)}
 .card.wide{width:640px;height:360px}
 .card.square{width:360px;height:360px}
 .card.story{width:360px;height:640px}
 .card.portrait{width:360px;height:450px}
-.chead{background:linear-gradient(90deg,#3d0a5e,#1d0836);display:flex;align-items:center;justify-content:space-between;padding:.7em 1em .7em 1.3em;border-left:.55em solid var(--g);flex:none}
+.chead{background:linear-gradient(90deg,#2b1b4d,#140d26);display:flex;align-items:center;justify-content:space-between;padding:.7em 1em .7em 1.3em;border-left:.55em solid var(--g);flex:none}
 .chead .t{font-weight:700;letter-spacing:.02em;font-size:1em;display:flex;align-items:center;gap:.55em}
 .chead .lgm{width:1.55em;height:1.55em;flex:none}
 .chead .d{background:var(--gt);color:var(--g);border-radius:99em;padding:.2em .8em;font-size:.9em;font-weight:600}
@@ -130,13 +131,14 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 .legend i.sq{width:10px;height:10px;border:0;border-radius:2px;margin-right:5px}.clegend i.sq{width:.8em;height:.8em;border:0;border-radius:.1em;margin-right:.35em}
 table.ft.fin td.pcts{color:inherit}
 /* header bar and Ko-fi sections */
-.hbar{background:linear-gradient(90deg,#3d0a5e,#1d0836 75%);border-bottom:1px solid var(--line);padding:10px 0}
+.hbar{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,#2b1b4d,#140d26 75%);border-bottom:1px solid var(--line);padding:10px 0}
 .hin{max-width:760px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
 .brand .logo{width:34px;height:34px;flex:none}
 .hbar h1.top{margin:0;font-size:22px}
 .bsep{width:1px;height:22px;background:var(--line)}
 .hbar .sub{margin:0;font-size:13px}
+.bt{display:flex;align-items:center;gap:10px;min-width:0}
 .kofi{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:12px 0;padding:10px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:.88rem;color:var(--muted)}
 .kofi[hidden]{display:none}
 .kofi b{color:var(--text)}
@@ -148,17 +150,19 @@ table.ft.fin td.pcts{color:inherit}
 .kofi-top{margin:0;padding:0;background:none;border:0;color:var(--text)}
 .kofi.big{margin:24px 0 8px;padding:16px}
 .kofi .ktip{flex-basis:100%;margin:0;font-size:.78rem}
-@media (max-width:560px){.bsep{display:none}.kofi-top{width:100%}.kofi:not(.kofi-top) .kbtn{width:100%;justify-content:center}}
+@media (min-width:721px){.hbar{padding:8px 0}}
+.hin{flex-wrap:nowrap}.brand{flex-wrap:nowrap}.hbar .sub{white-space:nowrap}.kofi-top{flex:none}.kofi-top .kmsg{display:none}
+@media (max-width:720px){.bsep{display:none}.hbar{padding:6px 0}.hin{flex-wrap:nowrap}.brand{flex-wrap:nowrap}.brand .logo{width:30px;height:30px}.bt{flex-direction:column;align-items:flex-start;gap:0}.hbar h1.top{font-size:18px;line-height:1.15}.hbar .sub{font-size:11px;white-space:nowrap}.kofi-top .kext{display:none}.kofi-top .kmsg{display:none}.kofi-top{width:auto;flex:none}.kofi-top .kbtn{padding:6px 12px;font-size:.85rem}.kofi:not(.kofi-top) .kbtn{width:100%;justify-content:center}}
 .offscreen{position:fixed;left:-10000px;top:0}
 .cst{border-radius:.3em;padding:.5em .8em;font-size:.95em}
 .cst.nr{background:var(--redt);border-left:.4em solid var(--red)}
 .cst.z60{background:var(--ambert);border-left:.4em solid var(--amber)}
-.cst.ok{background:#251346;border-left:.4em solid #b9aed3}
+.cst.ok{background:var(--pl-d);border-left:.4em solid var(--pl)}
 .ctab{width:100%;border-collapse:collapse;font-size:.95em}
-.ctab th,.ctab td{padding:.28em .4em;border-bottom:1px solid #3a2363;text-align:right}
+.ctab th,.ctab td{padding:.28em .4em;border-bottom:1px solid var(--pl-line);text-align:right}
 .ctab th:nth-child(2),.ctab td:nth-child(2){text-align:right}
 .ctab th:first-child,.ctab td:first-child{text-align:left}
-.ctab th{color:#b9aed3;font-weight:500;font-size:.85em}
+.ctab th{color:var(--pl-t);font-weight:500;font-size:.85em}
 details>summary+label{margin-top:8px}
 .h3{margin:14px 0 4px;font-size:.95rem}
 tr.cur td{background:var(--gt)}
@@ -180,12 +184,12 @@ tr.cur td{background:var(--gt)}
 .fx{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:.3em;padding:.1em .5em .1em .1em;border-right:1px solid var(--line)}
 .fx:last-child{border-right:0;padding-right:.1em}
 .fxl{min-width:0;display:flex;flex-direction:column;gap:.12em}
-.gw{align-self:flex-start;background:#4b1f7e;color:#eadfff;border-radius:.35em;padding:.04em .5em;font-size:.85em;font-weight:700}
+.gw{align-self:flex-start;background:#3d3070;color:#ece6ff;border-radius:.35em;padding:.04em .5em;font-size:.85em;font-weight:700}
 .fxo{font-weight:700;font-size:1.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fxd{display:flex;align-items:center;gap:.3em;font-size:.85em;color:var(--muted);min-width:0}
 .fxd svg{width:1em;height:1em;flex:none} .fxd span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fxi{flex:none;color:#eadfff} .fxi svg{width:1.45em;height:1.45em;display:block}
-.fx.none{flex:1.2;border:1px dashed #7a58b8;border-radius:.5em;justify-content:center;text-align:center;color:var(--muted);font-size:.9em;padding:.35em .5em}
+.fx.none{flex:1.2;border:1px dashed var(--pl);border-radius:.5em;justify-content:center;text-align:center;color:var(--muted);font-size:.9em;padding:.35em .5em}
 .cfoot .note{display:inline-flex;align-items:center;gap:.35em} .cfoot .note svg{width:1em;height:1em;flex:none}
 .card .cteam.sm{font-size:1.6em}
 .card .cfin{font-size:1.02em;font-weight:600;line-height:1.35;padding:.4em .6em;border-left:3px solid var(--g);background:var(--gt);border-radius:3px}
@@ -210,25 +214,26 @@ table.ft td.cnt{font-weight:700;font-size:1.02rem;white-space:nowrap} table.ft t
 .match-rules-table td.ci,.match-rules-table th:last-child{color:var(--muted);font-size:.76rem}
 .card .match-rules-table{font-size:.76em;table-layout:auto}
 .card .match-rules-table th,.card .match-rules-table td{padding:.22em .28em}
+.card .match-rules-table th{font-size:.85em}
 .card .match-rules-table td.ci,.card .match-rules-table th:last-child{font-size:.72em}
 .card .match-rules-table td.cnt{font-size:.95em}
 .cardsline{margin:4px 0;font-size:.9rem} .lastm{margin:6px 0;padding:8px 10px;background:var(--panel2);border-radius:3px;font-size:.88rem;line-height:1.5}
-.form{margin:6px 0 8px;font-size:.88rem} .fm{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:3px;font-weight:700;font-size:.8rem;margin-left:4px;color:#0f0520}
-.fm.W{background:#14b8a6} .fm.D{background:#b9aed3} .fm.L{background:#ff5d5d}
+.form{margin:6px 0 8px;font-size:.88rem} .fm{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:3px;font-weight:700;font-size:.8rem;margin-left:4px;color:#0b1113}
+.fm.W{background:#14b8a6} .fm.D{background:#94a3b8} .fm.L{background:#ff5d5d}
 th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
-#tbl th:last-child,#tbl td:last-child{text-align:left;padding-left:14px}
+#tbl th:last-child,#tbl td:last-child{text-align:right;padding-left:14px}
 #tbl tr.sepr,#tbl tr.sepr:hover{cursor:default;background:none} #tbl tr.sepr td{padding:0;border:0}
 .dline{border-top:2px dashed var(--red);margin:1px 0} .dline.t4{border-top-color:#4da3ff}
-.ttab{width:100%;border-collapse:collapse;font-size:.95em} .ttab th,.ttab td{padding:.3em .35em;border-bottom:1px solid #3a2363;text-align:right}
-.ttab th:nth-child(2),.ttab td:nth-child(2),.ttab th:last-child,.ttab td:last-child{text-align:left} .ttab th{color:#b9aed3;font-weight:500;font-size:.85em}
+.ttab{width:100%;border-collapse:collapse;font-size:.95em} .ttab th,.ttab td{padding:.3em .35em;border-bottom:1px solid var(--pl-line);text-align:right}
+.ttab th:nth-child(2),.ttab td:nth-child(2){text-align:left} .ttab th{color:var(--pl-t);font-weight:500;font-size:.85em}
 .ttab .chip{font-size:.8em;padding:.1em .6em} .ttab tr.sepc td{padding:0;border:0}
-.card .lastm{font-size:1em;background:#251346} .card .cardsline,.card .form{font-size:1em;margin:.2em 0}
+.card .lastm{font-size:1em;background:var(--pl-d)} .card .cardsline,.card .form{font-size:1em;margin:.2em 0}
 .card.wide .ccol.r.tinfo{align-items:stretch;justify-content:flex-start}
 </style>
 </head>
 <body>
 <header class="hbar"><div class="hin">
-  <div class="brand"><svg class="logo" viewBox="0 0 40 40" role="img" aria-label="Football Lab"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg><h1 class="top">Football Lab</h1><span class="bsep"></span><span class="sub" id="subline">Premier League</span></div>
+  <div class="brand"><svg class="logo" viewBox="0 0 40 40" role="img" aria-label="Football Lab"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg><div class="bt"><h1 class="top">Football Lab</h1><span class="bsep"></span><span class="sub" id="subline">Premier League</span></div></div>
   <div class="kofi kofi-top" id="support-top" hidden><span class="kmsg"><svg class="kicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#f5c518"/><path d="M16 9h2a2.5 2.5 0 0 1 0 5h-2" fill="none" stroke="#f5c518" stroke-width="1.8"/><path d="M8 3c0 1.2 1 1.4 1 2.6M12 3c0 1.2 1 1.4 1 2.6" stroke="#cfc3ee" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>Enjoying Football Lab?</span><a class="kbtn" id="kofi-top" target="_blank" rel="noopener noreferrer">Buy me a coffee <svg class="kext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 </div></header>
 <div class="wrap">
@@ -268,7 +273,7 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
   <h2>League table</h2>
   <p class="hint" id="curinfo" style="margin-top:0"></p>
   <div style="overflow-x:auto;margin-top:8px">
-  <table id="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th title="Goal difference">GD</th><th>Pts</th><th style="text-align:left">Threshold position</th></tr></thead><tbody></tbody></table>
+  <table id="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th title="Goal difference">GD</th><th>Pts</th><th>Threshold position</th></tr></thead><tbody></tbody></table>
   </div>
   <p class="hint" id="tblhint"></p>
 </section>
@@ -309,7 +314,6 @@ th,td{padding:8px 4px} #tbl .chip{font-size:.68rem}
     
   </div>
   <p class="msg" id="sharemsg" aria-live="polite"></p>
-  <div class="kofi" id="support-download" hidden><span class="kmsg"><svg class="kicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#f5c518"/><path d="M16 9h2a2.5 2.5 0 0 1 0 5h-2" fill="none" stroke="#f5c518" stroke-width="1.8"/><path d="M8 3c0 1.2 1 1.4 1 2.6M12 3c0 1.2 1 1.4 1 2.6" stroke="#cfc3ee" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg><span><b>Found Football Lab useful?</b> It’s free to use and always will be.</span></span><a class="kbtn" id="kofi-download" target="_blank" rel="noopener noreferrer">Buy me a coffee <svg class="kext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </div>
 </section>
 <section class="panel" id="team-panel">
@@ -627,7 +631,7 @@ async function init(){
   }catch(e){CFG=null}
   try{
     const site=await loadJSON("config/site.json");
-    if(site.kofi_url&&/^https:\/\/ko-fi\.com\/[A-Za-z0-9_-]+\/?$/.test(site.kofi_url)){SUPPORT=site.kofi_url;$("#kofi").href=SUPPORT;$("#kofi-top").href=SUPPORT;$("#kofi-download").href=SUPPORT;$("#support").hidden=false;$("#support-top").hidden=false;$("#support-download").hidden=false}
+    if(site.kofi_url&&/^https:\/\/ko-fi\.com\/[A-Za-z0-9_-]+\/?$/.test(site.kofi_url)){SUPPORT=site.kofi_url;$("#kofi").href=SUPPORT;$("#kofi-top").href=SUPPORT;$("#support").hidden=false;$("#support-top").hidden=false;}
   }catch(e){}
   INFO=seasonInfo();
   const dp=META.leagues.epl.default_past||{};
@@ -895,7 +899,7 @@ function finishSVG(list,o){
   const col=BAND_COL;
   let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Number of similar past teams by final league position" font-family="Segoe UI, Helvetica, Arial, sans-serif">';
   for(let v=0;v<=ymax;v+=step){
-    s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#3a2363" stroke-width="1"/><text x="'+(m.l-3)+'" y="'+(y(v)+3)+'" fill="#9a9a9a" font-size="'+fs+'" text-anchor="end">'+v+"</text>";
+    s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#243238" stroke-width="1"/><text x="'+(m.l-3)+'" y="'+(y(v)+3)+'" fill="#9a9a9a" font-size="'+fs+'" text-anchor="end">'+v+"</text>";
   }
   cnt.forEach((c,i0)=>{
     if(i0+1<lo)return;
@@ -1006,14 +1010,14 @@ function finishCardHTML(S,size){
 /* the what-if card always shows the season-long pace, whatever the slider says */
 function whatIfCardHTML(S,size){
   const past=S.tn==="past",d=S.wiDef,LN=LENS[S.lens];
-  const dims={wide:[600,100],square:[330,85],portrait:[330,140],story:[330,230]}[size];
+  const dims={wide:[600,125],square:[330,85],portrait:[330,175],story:[330,260]}[size];
   const head='<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>What if</span><span class="d">'+esc(S.label)+"</span></div>";
   const st=whatIfStatus(S,d.tot,past);
   const lead=whatIfLead(S,d.x,d.R,past),rec=recentPhrase(d.rr,S,past);
   const big='<div class="k">'+d.tot+" <small>points at game "+S.N+'</small></div><div class="x">'+lead+" "+esc(rec)+"</div>";
   const wi={x:d.x,R:d.R,tot:d.tot};
   const chart="<div>"+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],compact:true,nohit:true,lens:S.lens,wi})+'</div><div class="clegend">'+legendHTML(Object.assign({},S,{wi}),true,true).join("")+"</div>";
-  return head+'<div class="cmain col">'+teamBlock(S,false)+'<div class="chl">'+big+"</div>"+'<div class="cst '+st.cls+'">'+st.html+"</div>"+(size==="square"?"":chart)+'<div class="cfoot"><b>Arithmetic on a chosen pace, not a forecast.</b>'+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>"+FOOT_SRC+"</div></div>";
+  return head+'<div class="cmain col">'+'<div class="cteam" style="font-size:1.6em">'+esc(S.team)+(S.events.length?" \u2020":"")+'</div>'+'<div class="chl">'+big+"</div>"+'<div class="cst '+st.cls+'">'+st.html+"</div>"+(size==="square"?"":chart)+'<div class="cfoot"><b>Arithmetic on a chosen pace, not a forecast.</b>'+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>"+FOOT_SRC+"</div></div>";
 }
 /* team card: a small slice of the table around the club, plus cards, last match and form (current season only) */
 const ICON_CAL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',ICON_HOME='<svg viewBox="0 0 24 24" aria-label="Home"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z" fill="currentColor"/></svg>',ICON_PLANE='<svg viewBox="0 0 24 24" aria-label="Away"><path d="M21 15.5v-2L13.5 9V4.5a1.5 1.5 0 0 0-3 0V9L3 13.5v2l7.5-2.2V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-4.7z" fill="currentColor"/></svg>',ICON_INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -1087,25 +1091,32 @@ async function buildCanvas(kind){
     fitCard(card);
     const w=card.offsetWidth;
     const scale=Math.min(2,w>=600?1920/w:1080/w);
-    return await html2canvas(card,{scale:scale,backgroundColor:"#0f0520",logging:false,useCORS:false});
+    return await html2canvas(card,{scale:scale,backgroundColor:"#0b1113",logging:false,useCORS:false});
   }finally{document.body.removeChild(box)}
 }
 async function saveAll(){
+  if(SAVING)return;
   const msg=$("#zipmsg"),S=lastS;
-  const kinds=["chart"].concat(S&&S.wiDef?["whatif"]:[],["readout","finish"],S&&S.mode==="current"?["table"]:[]);
-  msg.className="msg";msg.textContent="Making "+kinds.length+" images\u2026";
+  if(!S)return;
+  lockSave(true);
+  const kinds=["chart"].concat(S.wiDef?["whatif"]:[],["readout","finish"],S.mode==="current"?["table"]:[]);
   try{
     if(typeof JSZip==="undefined")throw new Error("the zip library did not load");
     const zip=new JSZip();
+    let i=0;
     for(const kind of kinds){
+      i++;msg.className="msg";msg.textContent="Making image "+i+" of "+kinds.length+"\u2026";
       const c=await buildCanvas(kind);
-      zip.file(fileName(kind),await toBlob(c));
+      zip.file(fileName(kind),await toBlob(c),{binary:true});
     }
-    const z=await zip.generateAsync({type:"blob"});
-    download(z,fileName("all","zip"));
-    msg.className="msg ok";msg.textContent="Saved a zip with "+kinds.length+" PNGs ("+kinds.join(", ")+").";
+    msg.textContent="Packing the zip\u2026";
+    const z=await zip.generateAsync({type:"blob",compression:"STORE"});
+    const zn=fileName("all","zip");
+    download(z,zn);
+    msg.className="msg ok";msg.textContent="Sent to your browser\u2019s downloads: "+zn+" ("+kinds.length+" PNGs: "+kinds.join(", ")+").";
     if(SUPPORT){const a=document.createElement("a");a.href=SUPPORT;a.target="_blank";a.rel="noopener noreferrer";a.textContent="buy me a coffee";msg.append(" If this helped, you can ",a,".")}
   }catch(e){msg.className="msg err";msg.textContent="Could not save the zip: "+e.message}
+  finally{lockSave(false)}
 }
 /* ---------------- render all ---------------- */
 function render(){
@@ -1344,7 +1355,7 @@ function chartSVG(o){
   let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Points after each game compared with the '+LENS[lens].floorS+' and 60% lines" font-family="Segoe UI, Helvetica, Arial, sans-serif">';
   const step=ymax>60?20:10;
   for(let v=0;v<=ymax;v+=step){
-    s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#3a2363" stroke-width="1"/>';
+    s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#243238" stroke-width="1"/>';
     s+='<text x="'+(m.l-4)+'" y="'+(y(v)+3)+'" fill="#9a9a9a" font-size="'+fs+'" text-anchor="end">'+v+"</text>";
   }
   const xt=[];for(let n=5;n<=N;n+=5)xt.push(n);xt.unshift(1);if(N%5!==0&&N-xt[xt.length-1]>2)xt.push(N);
@@ -1487,47 +1498,39 @@ function download(blob, name) {
   a.href = url;
   a.download = name;
   a.rel = "noopener";
+  a.style.display = "none";
   document.body.appendChild(a);
   a.click();
-  setTimeout(() => {
-    if (a.parentNode) a.parentNode.removeChild(a);
-  }, 1500);
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+}
+/* One save at a time: a second click while an image is being made is ignored, so downloads can never collide. */
+let SAVING = false;
+function lockSave(on){
+  SAVING = on;
+  $$("#btn-save,#btn-zip,#btn-copy,#btn-save-chart,#btn-save-readout,#btn-save-finish,#btn-save-whatif").forEach(b => { b.disabled = on; });
 }
 async function saveKind(kind, msg) {
+  if (SAVING) return;
+  lockSave(true);
   msg.className = "msg";
-  msg.textContent = "Making the image…";
+  msg.textContent = "Making the image\u2026";
   try {
     const c = await buildCanvas(kind);
     const b = await toBlob(c);
     const name = fileName(kind);
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const file = new File([b], name, { type: "image/png" });
-
-    if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: name });
-        msg.className = "msg ok";
-        msg.textContent = "Shared " + c.width + "×" + c.height + " PNG (" + name + ").";
-        return;
-      } catch (e) {
-        if (e && e.name === "AbortError") {
-          msg.className = "msg warn";
-          msg.textContent = "Save cancelled.";
-          return;
-        }
-      }
-    }
-
     download(b, name);
     msg.className = "msg ok";
-    msg.textContent = "Triggered " + c.width + "×" + c.height + " PNG (" + name + ").";
+    msg.textContent = "Sent to your browser\u2019s downloads: " + name + " (" + c.width + "\u00d7" + c.height + ").";
   } catch (e) {
     msg.className = "msg err";
     msg.textContent = "Could not save: " + e.message;
+  } finally {
+    lockSave(false);
   }
 }
 async function copyCard(){
+  if(SAVING)return;lockSave(true);
   const msg=$("#sharemsg");msg.className="msg";msg.textContent="Making the image…";
   try{
     const k=curKind(),c=await buildCanvas(k);const b=await toBlob(c);
@@ -1541,6 +1544,7 @@ async function copyCard(){
     download(b,fileName(k));
     msg.className="msg warn";msg.textContent="Copy is not available here, so the PNG was downloaded instead.";
   }catch(e){msg.className="msg err";msg.textContent="Could not copy: "+e.message}
+  finally{lockSave(false)}
 }
 
 /* ---------------- render all ---------------- */

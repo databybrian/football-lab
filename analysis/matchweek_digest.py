@@ -26,6 +26,11 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
+
+def half_up(x: float) -> int:
+    """Round halves up, the same rule as Math.round on the site (Python's round() sends halves to even)."""
+    return int(math.floor(x + 0.5))
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 LENSES = ("rel", "top4", "title")
@@ -60,7 +65,7 @@ def wilson(k, n):
 
 
 def pct(x):
-    return f"{round(x * 100)}%"
+    return f"{half_up(x * 100)}%"
 
 
 def ordinal(n):
@@ -188,7 +193,7 @@ def main():
         st = {k: status_for(k, pts, *L.get(k, n)) for k in LENSES}
         ppg, kk = recent_pace(row["cum"], n)
         R = N - n
-        tot = pts + (min(3 * R, round(ppg * R)) if R > 0 else 0)
+        tot = pts + (min(3 * R, half_up(ppg * R)) if R > 0 else 0)
         fN, zN = L.get(lens, N)
         proj_ok = None if zN is None or R <= 0 else (tot > zN if lens == "rel" else tot >= zN)
         rows = cohort(seasons, n, pts, lens)
