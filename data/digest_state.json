@@ -4,6 +4,7 @@
  "teams": {
   "Arsenal": {
    "lens": "title",
+   "mid": false,
    "played": 15,
    "proj_ok": false,
    "pts": 34,
@@ -23,7 +24,8 @@
    }
   },
   "Aston Villa": {
-   "lens": "rel",
+   "lens": "top4",
+   "mid": false,
    "played": 15,
    "proj_ok": true,
    "pts": 22,
@@ -34,7 +36,7 @@
     "win_run": 1,
     "winless": 0
    },
-   "share": 0.0114,
+   "share": 0.1023,
    "share_n": 88,
    "status": {
     "rel": "ok",
@@ -43,9 +45,10 @@
    }
   },
   "Bournemouth": {
-   "lens": "rel",
+   "lens": "top4",
+   "mid": false,
    "played": 15,
-   "proj_ok": true,
+   "proj_ok": false,
    "pts": 22,
    "rank": 11,
    "runs": {
@@ -54,7 +57,7 @@
     "win_run": 0,
     "winless": 3
    },
-   "share": 0.0114,
+   "share": 0.1023,
    "share_n": 88,
    "status": {
     "rel": "ok",
@@ -64,6 +67,7 @@
   },
   "Brentford": {
    "lens": "top4",
+   "mid": false,
    "played": 15,
    "proj_ok": true,
    "pts": 25,
@@ -83,7 +87,8 @@
    }
   },
   "Brighton & Hove Albion": {
-   "lens": "title",
+   "lens": "top4",
+   "mid": false,
    "played": 15,
    "proj_ok": false,
    "pts": 27,
@@ -94,7 +99,7 @@
     "win_run": 1,
     "winless": 0
    },
-   "share": 0.0441,
+   "share": 0.3824,
    "share_n": 68,
    "status": {
     "rel": "ok",
@@ -104,6 +109,7 @@
   },
   "Chelsea": {
    "lens": "top4",
+   "mid": false,
    "played": 15,
    "proj_ok": false,
    "pts": 23,
@@ -124,6 +130,7 @@
   },
   "Coventry City": {
    "lens": "rel",
+   "mid": false,
    "played": 15,
    "proj_ok": true,
    "pts": 15,
@@ -144,6 +151,7 @@
   },
   "Crystal Palace": {
    "lens": "rel",
+   "mid": false,
    "played": 15,
    "proj_ok": false,
    "pts": 11,
@@ -164,6 +172,7 @@
   },
   "Everton": {
    "lens": "rel",
+   "mid": false,
    "played": 15,
    "proj_ok": false,
    "pts": 18,
@@ -184,6 +193,7 @@
   },
   "Fulham": {
    "lens": "rel",
+   "mid": false,
    "played": 15,
    "proj_ok": false,
    "pts": 13,
@@ -204,6 +214,7 @@
   },
   "Hull City": {
    "lens": "top4",
+   "mid": false,
    "played": 15,
    "proj_ok": true,
    "pts": 24,
@@ -224,6 +235,7 @@
   },
   "Ipswich Town": {
    "lens": "rel",
+   "mid": false,
    "played": 15,
    "proj_ok": false,
    "pts": 12,
@@ -244,6 +256,7 @@
   },
   "Leeds United": {
    "lens": "top4",
+   "mid": false,
    "played": 15,
    "proj_ok": true,
    "pts": 24,
@@ -264,6 +277,7 @@
   },
   "Liverpool": {
    "lens": "top4",
+   "mid": false,
    "played": 15,
    "proj_ok": true,
    "pts": 26,
@@ -284,6 +298,7 @@
   },
   "Manchester City": {
    "lens": "title",
+   "mid": false,
    "played": 15,
    "proj_ok": false,
    "pts": 28,
@@ -304,6 +319,7 @@
   },
   "Manchester United": {
    "lens": "rel",
+   "mid": false,
    "played": 15,
    "proj_ok": false,
    "pts": 11,
@@ -323,7 +339,8 @@
    }
   },
   "Newcastle United": {
-   "lens": "rel",
+   "lens": "top4",
+   "mid": false,
    "played": 15,
    "proj_ok": true,
    "pts": 22,
@@ -334,7 +351,7 @@
     "win_run": 1,
     "winless": 0
    },
-   "share": 0.0114,
+   "share": 0.1023,
    "share_n": 88,
    "status": {
     "rel": "ok",
@@ -344,6 +361,7 @@
   },
   "Nottingham Forest": {
    "lens": "rel",
+   "mid": false,
    "played": 15,
    "proj_ok": true,
    "pts": 15,
@@ -364,6 +382,7 @@
   },
   "Sunderland": {
    "lens": "rel",
+   "mid": false,
    "played": 15,
    "proj_ok": false,
    "pts": 13,
@@ -384,6 +403,7 @@
   },
   "Tottenham Hotspur": {
    "lens": "rel",
+   "mid": true,
    "played": 15,
    "proj_ok": true,
    "pts": 20,
