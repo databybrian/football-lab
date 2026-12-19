@@ -9,7 +9,7 @@ Writes <out-dir>/digest.md, digest.html, digest.json   (never committed: outputs
        data/digest_state.json                          (small; committed with the weekly data update)
 
 What it reports (each compared with the last saved state, so only CHANGES make a story):
-  * a club crossing a line for its own lens (relegation, top four or title lens, chosen by exact table place)
+  * a club crossing a line for its own lens (relegation, top four or title lens, chosen by where similar past teams ended up; see lens_for)
   * a club entering or leaving the bottom places or the top four, or a new leader
   * a club's recent-pace total at the last game moving across the 60% line
   * the "k of n" share of similar past teams moving by 10 points or more
@@ -81,8 +81,26 @@ def margin(x):
     return "level with" if x == 0 else f"{pts_w(abs(x))} {'above' if x > 0 else 'below'}"
 
 
-def lens_for(rank, route):
-    return "title" if rank <= route["title_max_position"] else "top4" if rank <= route["top4_max_position"] else "rel"
+def lens_for(rank, route, seasons=None, n=None, pts=None):
+    """Same rule as the site: a race counts when at least min_share of past teams within a point of this total ended up
+    there (title only for places 1 to title_max_position; then top four; then relegation). If none counts the club is
+    mid-table and the relegation lines are used. With fewer than 10 comparable teams the old place rule applies.
+    Returns (lens, mid)."""
+    old = "title" if rank <= route["title_max_position"] else "top4" if rank <= route["top4_max_position"] else "rel"
+    if seasons is None:
+        return old, False
+    rows = [v for teams in seasons.values() for v in teams.values() if len(v["cum"]) >= n and abs(v["cum"][n - 1] - pts) <= 1]
+    if len(rows) < 10:
+        return old, False
+    f = lambda hit: sum(1 for v in rows if hit(v)) / len(rows)
+    lo = route.get("min_share", 0.05)
+    if rank <= route["title_max_position"] and f(lambda v: v["final_rank"] == 1) >= lo:
+        return "title", False
+    if f(lambda v: v["final_rank"] <= 4) >= lo:
+        return "top4", False
+    if f(lambda v: v["relegated"]) >= lo:
+        return "rel", False
+    return "rel", True
 
 
 def status_for(lens, pts, floor, z):
@@ -176,7 +194,7 @@ def main():
     if not cur["table"] or "rank" not in cur["table"][0]:
         raise SystemExit("epl_current.json is in the old format: run analysis/build_data.py first")
     L = Lines()
-    route = {"title_max_position": cfg["lens_routing"]["title_max_position"], "top4_max_position": cfg["lens_routing"]["top4_max_position"]}
+    route = {"title_max_position": cfg["lens_routing"]["title_max_position"], "top4_max_position": cfg["lens_routing"]["top4_max_position"], "min_share": cfg["lens_routing"].get("min_share", 0.05)}
     season, N, spots = cur["season"], cur["rules"]["games"], cur["rules"]["rel_spots"]
     table = cur["table"]
     T = len(table)
@@ -189,7 +207,7 @@ def main():
     new_state, stories = {}, []
     for row in table:
         team, n, pts, rank = row["team"], row["played"], row["pts"], row["rank"]
-        lens = lens_for(rank, route)
+        lens, mid = lens_for(rank, route, seasons, n, pts)
         st = {k: status_for(k, pts, *L.get(k, n)) for k in LENSES}
         ppg, kk = recent_pace(row["cum"], n)
         R = N - n
@@ -200,7 +218,7 @@ def main():
         k = sum(r["hit"] for r in rows)
         share = k / len(rows) if rows else None
         r_now = runs.get(team, {})
-        new_state[team] = {"rank": rank, "pts": pts, "played": n, "lens": lens, "status": st, "proj_ok": proj_ok,
+        new_state[team] = {"rank": rank, "pts": pts, "played": n, "lens": lens, "mid": mid, "status": st, "proj_ok": proj_ok,
                            "share": None if share is None else round(share, 4), "share_n": len(rows), "runs": r_now}
         old = pt.get(team)
         if baseline or not old:

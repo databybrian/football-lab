@@ -129,9 +129,10 @@
         ]
       },
       "lens_routing": {
-        "_note": "Which lens the site shows first, by the club's table position at the game being viewed (best place if level on points). Positions 1 to title_max: title lens; up to top4_max: top-four lens; below that: relegation lens. Users can switch lens by hand.",
+        "_note": "Which lens the site shows first. A race counts when at least min_share (0.05 = 1 in 20) of past teams within a point of the club's total at that game went on to end up there. Order: title (only for places 1 to title_max_position), then top four, then relegation. If none counts, the club is mid-table and the relegation lines are shown with neutral wording. With fewer than 10 comparable teams the old place rule applies (places 1 to title_max: title; up to top4_max_position: top four; below: relegation). Users can switch lens by hand.",
         "title_max_position": 3,
-        "top4_max_position": 8
+        "top4_max_position": 8,
+        "min_share": 0.05
       },
       "european_places": {
         "_note": "League places that qualified for the Champions League. The Top four lens always means league positions 1 to 4, so seasons stay comparable; this block is only used for the footnote. Only verified seasons are listed: earlier seasons are left out until a source is checked.",

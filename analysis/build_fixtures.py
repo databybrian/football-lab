@@ -9,7 +9,7 @@ Reads   data/epl_current.json, config/leagues.json   (nothing else is read, and 
 Fetches the season schedule from openfootball/england (CC0), the same source the build already lists as a fallback.
 Writes  data/epl_fixtures.json
 
-For every club: its remaining league games in date order, each with the club's own game number (n), the matchday
+For every club: its played games' matchday numbers (played_gw) and its remaining league games in date order, each with the club's own game number (n), the matchday
 (gw), the opponent and H or A. Each matchday carries the first and last date the schedule gives it. No kick-off times
 are written: until the league confirms them, the schedule holds placeholder days and times, so only the matchday and the
 date window are used, and the site should say "around". A game counts as remaining when it is not in epl_current.json
@@ -171,13 +171,30 @@ def main() -> int:
         if len(rows) != N - row["played"]:
             problems.append(f"{t}: {len(rows)} remaining, expected {N - row['played']}")
 
+    # Matchday of every game already played, from the same schedule. A club is included only when its played games in
+    # the schedule match epl_current.json one for one (same opponents, same home or away, same order); otherwise it is
+    # left out and the site shows "Game n" for it.
+    it = cols.index("time") if "time" in cols else None
+    played_gw, skipped = {}, []
+    for t, row in sorted(table.items()):
+        mine = sorted((g for g in games if t in (g["home"], g["away"]) and (g["score"] or (g["home"], g["away"]) in played_pairs)),
+                      key=lambda g: (g["date"], g["round"], g["home"]))
+        actual = sorted((m for m in cur["matches"] if t in (m[ih], m[ia])),
+                        key=lambda m: (m[0], m[it] if it is not None and m[it] else ""))
+        same = len(mine) >= len(actual) == row["played"] and all(
+            (g["home"], g["away"]) == (m[ih], m[ia]) for g, m in zip(mine, actual))
+        if same:
+            played_gw[t] = [g["round"] for g in mine[:len(actual)]]
+        else:
+            skipped.append(t)
+
     payload = {
         "league": "epl", "season": season, "built": today, "games": N,
         "source": "openfootball/england (CC0), schedule as published on the build date",
         "dates_note": "Provisional: the league confirms the exact day and kick-off later. Use the matchday and say 'around'.",
         "columns": ["n", "gw", "opp", "ha"],
         "matchdays": {str(k): v for k, v in sorted(windows.items())},
-        "complete": not problems, "teams": teams,
+        "complete": not problems, "teams": teams, "played_gw": played_gw,
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = out_path.with_suffix(".json.tmp")  # write, then rename: a failed run can never leave a half-written file
@@ -193,6 +210,10 @@ def main() -> int:
         print(f"note: {overdue} club-fixture(s) have a date before today and no result (postponed or waiting for the result)")
     for p in problems:
         print("warning:", p)
+    if skipped:
+        print(f"warning: matchdays of played games left out for {len(skipped)} club(s) (schedule and results do not line up): {', '.join(skipped)}")
+    else:
+        print(f"played matchdays: {len(played_gw)} clubs, all lined up with epl_current.json")
     mu = teams.get("Manchester United", [])
     if mu:
         def show(r):
