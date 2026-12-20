@@ -1157,9 +1157,9 @@ async function saveAll(){
     msg.textContent="Packing the zip\u2026";
     const z=await zip.generateAsync({type:"blob",compression:"STORE"});
     const zn=fileName("all","zip");
-    msg.className="msg ok";msg.textContent="";
-    const auto=download(z,zn,msg);
-    msg.insertBefore(document.createTextNode((auto?"Sent to your browser\u2019s downloads: ":"Zip ready: ")+zn+" ("+kinds.length+" PNGs: "+kinds.join(", ")+")."+(auto?"":" Your browser needs one more tap to save it.")),msg.firstChild);
+    const zinfo=" ("+kinds.length+" PNGs: "+kinds.join(", ")+").";
+    const r=download(z,zn,msg,"Zip ready: "+zn+zinfo+" Tap Download to save it.");
+    if(r==="auto"){msg.className="msg ok";msg.textContent="Sent to your browser\u2019s downloads: "+zn+zinfo}
     if(SUPPORT){const a=document.createElement("a");a.href=SUPPORT;a.target="_blank";a.rel="noopener noreferrer";a.textContent="buy me a coffee";msg.append(" If this helped, you can ",a,".")}
   }catch(e){msg.className="msg err";msg.textContent="Could not save the zip: "+e.message}
   finally{lockSave(false)}
@@ -1554,30 +1554,60 @@ function fileName(kind,ext){
   return "football-lab-"+S.team.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-g"+S.n+"-"+kind+"-"+state.size+"."+(ext||"png");
 }
 function toBlob(c){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("Could not make the image")),"image/png"))}
-/* Chrome on Android lets only one download start without a fresh tap; later ones are dropped silently.
-   Building an image takes seconds, so the tap has often expired. If it has, the download is not started
-   from code: a "Tap to save" link is shown instead (a tap on the link is a fresh tap and always works).
-   Returns true when the download was started automatically. */
-function download(blob, name, msg) {
-  const url = URL.createObjectURL(blob);
-  const fresh = !(navigator.userActivation && navigator.userActivation.isActive === false);
-  setTimeout(() => URL.revokeObjectURL(url), 600000);
-  if (fresh) {
-    const a = document.createElement("a");
-    a.href = url; a.download = name; a.rel = "noopener"; a.style.display = "none";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
-    return true;
-  }
-  if (msg) {
-    const l = document.createElement("a");
-    l.href = url; l.download = name; l.rel = "noopener"; l.className = "savelink";
-    l.textContent = "Tap to save";
-    l.style.cssText = "display:block;margin-top:.5rem;padding:.8rem .9rem;border:1px solid #0d9488;border-radius:10px;background:#0c3b37;color:#5eead4;font-weight:700;text-align:center";
-    msg.appendChild(l);
-  }
-  return false;
+/* ---------- mobile-safe download ----------
+   Chrome on Android drops downloads that code starts after the image has been built (the tap has expired),
+   except the first one. On phones and tablets the image is therefore shown in a small window with a real
+   Download link: the user's own tap on that link always works, once per file. Computers download directly. */
+function isMobileDevice(){
+  return /Android|iPhone|iPad|iPod|Mobile|Silk/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints>1 && /MacIntel/.test(navigator.platform)) ||
+    (window.matchMedia && matchMedia("(pointer:coarse)").matches && navigator.maxTouchPoints>0);
+}
+function blobToFile(blob,name){
+  try{return new File([blob],name,{type:blob.type||"image/png"})}catch(e){return null}
+}
+function canShareFile(blob,name){
+  const f=blobToFile(blob,name);
+  try{return !!(f&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}
+}
+let DL_OVERLAY=null;
+function showDownloadOverlay(blob,name,msgEl,note){
+  if(DL_OVERLAY){DL_OVERLAY.remove();DL_OVERLAY=null}
+  const url=URL.createObjectURL(blob);
+  const isImg=/^image\//.test(blob.type||"");
+  const ov=document.createElement("div");
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Save image");
+  ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto";
+  ov.innerHTML=
+    '<div style="width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#0b1113;border:1px solid #1f2d32;border-radius:8px;padding:14px;color:#f1f5f9;font-family:\'Segoe UI\',Helvetica,Arial,sans-serif">'+
+      (isImg?'<img alt="Preview of the image" src="'+url+'" style="display:block;max-width:100%;max-height:55vh;margin:0 auto;border-radius:4px">':'')+
+      '<p style="margin:10px 0;font-size:.9rem;color:#94a3b8">Tap <b style="color:#f1f5f9">Download</b> to save <span style="color:#f1f5f9;word-break:break-all">'+esc(name)+'</span>.'+(isImg?' You can also press and hold the image and choose \u201cSave image\u201d.':'')+'</p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+        '<a class="btn primary" href="'+url+'" download="'+esc(name)+'" style="flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Download</a>'+
+        '<button type="button" class="btn" data-act="share" style="flex:1">Share</button>'+
+        '<button type="button" class="btn" data-act="close" style="flex:1">Close</button>'+
+      '</div>'+
+    '</div>';
+  const close=()=>{URL.revokeObjectURL(url);ov.remove();DL_OVERLAY=null};
+  ov.addEventListener("click",e=>{if(e.target===ov)close()});
+  ov.querySelector('[data-act=close]').onclick=close;
+  const sh=ov.querySelector('[data-act=share]');
+  if(!canShareFile(blob,name))sh.hidden=true;
+  else sh.onclick=async()=>{try{await navigator.share({files:[blobToFile(blob,name)],title:name});close()}catch(e){}};
+  document.body.appendChild(ov);DL_OVERLAY=ov;
+  if(msgEl){msgEl.className="msg ok";msgEl.textContent=note||("Image ready: "+name+". Tap Download to save it.")}
+}
+function anchorDownload(blob,name){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=name;a.rel="noopener";a.style.display="none";
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},15000);
+}
+/* Returns "auto" (computer: sent straight to the browser) or "manual" (phone: save window shown). */
+function download(blob,name,msgEl,note){
+  if(isMobileDevice()){showDownloadOverlay(blob,name,msgEl,note);return "manual"}
+  anchorDownload(blob,name);return "auto";
 }
 /* One save at a time: a second click while an image is being made is ignored, so downloads can never collide. */
 let SAVING = false;
@@ -1594,11 +1624,9 @@ async function saveKind(kind, msg) {
     const c = await buildCanvas(kind);
     const b = await toBlob(c);
     const name = fileName(kind);
-    msg.className = "msg ok";
     const dims = " (" + c.width + "\u00d7" + c.height + ").";
-    msg.textContent = "";
-    const auto = download(b, name, msg);
-    msg.insertBefore(document.createTextNode(auto ? "Sent to your browser\u2019s downloads: " + name + dims : "Image ready: " + name + dims + " Your browser needs one more tap to save it."), msg.firstChild);
+    const r = download(b, name, msg, "Image ready: " + name + dims + " Tap Download to save it.");
+    if (r === "auto") { msg.className = "msg ok"; msg.textContent = "Sent to your browser\u2019s downloads: " + name + dims; }
   } catch (e) {
     msg.className = "msg err";
     msg.textContent = "Could not save: " + e.message;
@@ -1618,9 +1646,8 @@ async function copyCard(){
     if(navigator.canShare&&navigator.canShare({files:[f]})){
       try{await navigator.share({files:[f]});msg.className="msg ok";msg.textContent="Shared.";return}catch(e){if(e&&e.name==="AbortError"){msg.textContent="";return}}
     }
-    msg.className="msg warn";msg.textContent="";
-    const auto=download(b,fileName(k),msg);
-    msg.insertBefore(document.createTextNode(auto?"Copy is not available here, so the PNG was downloaded instead.":"Copy is not available here. Tap to save the PNG instead."),msg.firstChild);
+    const r=download(b,fileName(k),msg,"Copy is not available here. Tap Download to save the PNG.");
+    if(r==="auto"){msg.className="msg warn";msg.textContent="Copy is not available here, so the PNG was downloaded instead."}
   }catch(e){msg.className="msg err";msg.textContent="Could not copy: "+e.message}
   finally{lockSave(false)}
 }

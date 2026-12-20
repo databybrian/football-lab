@@ -2,6 +2,11 @@ name: Update data
 
 # Weekly refresh of the data/*.json files the site reads + weekly digest email.
 # Supports both schedule and workflow_dispatch (e.g., from cron-job.org or manual runs).
+#
+# Node.js 24: every action here is pinned to a major that ships with Node 24.
+# If GitHub prints a "Node.js 20 is deprecated" annotation, the offending action
+# is NOT in this file - it is typically in the Pages deploy workflow, where
+# actions/upload-pages-artifact wraps actions/upload-artifact@v4 internally.
 on:
   schedule:
     - cron: "0 3 * * 1,4"  # Mondays and Thursdays, 03:00 UTC = 06:00 EAT
@@ -22,6 +27,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main   # ensures `git push origin HEAD:main` is a fast-forward even on workflow_dispatch
 
       - uses: actions/setup-python@v6
         with:
