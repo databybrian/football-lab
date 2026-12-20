@@ -1,12 +1,13 @@
 {
  "matches_played": 150,
+ "pace_basis": "season",
  "season": "2026-27",
  "teams": {
   "Arsenal": {
    "lens": "title",
    "mid": false,
    "played": 15,
-   "proj_ok": false,
+   "proj_ok": true,
    "pts": 34,
    "rank": 1,
    "runs": {
@@ -27,7 +28,7 @@
    "lens": "top4",
    "mid": false,
    "played": 15,
-   "proj_ok": true,
+   "proj_ok": false,
    "pts": 22,
    "rank": 9,
    "runs": {
@@ -90,7 +91,7 @@
    "lens": "top4",
    "mid": false,
    "played": 15,
-   "proj_ok": false,
+   "proj_ok": true,
    "pts": 27,
    "rank": 3,
    "runs": {
@@ -132,7 +133,7 @@
    "lens": "rel",
    "mid": false,
    "played": 15,
-   "proj_ok": true,
+   "proj_ok": false,
    "pts": 15,
    "rank": 15,
    "runs": {
@@ -174,7 +175,7 @@
    "lens": "rel",
    "mid": false,
    "played": 15,
-   "proj_ok": false,
+   "proj_ok": true,
    "pts": 18,
    "rank": 13,
    "runs": {
@@ -342,7 +343,7 @@
    "lens": "top4",
    "mid": false,
    "played": 15,
-   "proj_ok": true,
+   "proj_ok": false,
    "pts": 22,
    "rank": 10,
    "runs": {
@@ -363,7 +364,7 @@
    "lens": "rel",
    "mid": false,
    "played": 15,
-   "proj_ok": true,
+   "proj_ok": false,
    "pts": 15,
    "rank": 14,
    "runs": {
