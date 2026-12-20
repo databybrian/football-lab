@@ -25,8 +25,9 @@ Live demo: https://databybrian.github.io/football-lab/
 - **Exports**:
   - PNG of the chart, the what-if, the readout, the finishing positions or the team card (this season only)
   - A zip of all of them: 5 images in This season, 4 in Past seasons
-  - Four sizes: Wide 16:9, Square 1:1, Instagram 4:5, Story 9:16. Images are saved at up to twice the card size (Wide 1280×720, Story 720×1280)
-- **Downloads**: plain downloads, one at a time. A browser setting such as "Ask where to save each file" is the browser's to control
+  - Four sizes: Wide 16:9, Square 1:1, Instagram 4:5, Story 9:16
+  - Three qualities: *Standard* (2×), *Sharp* (3×, the default) and *Extra sharp* (4×). Sharp saves Wide at 1920×1080, Square at 1080×1080, 4:5 at 1080×1350 and Story at 1080×1920. Extra sharp saves 2560×1440, 1440×1440, 1440×1800 and 1440×2560. The page shows the exact size before you save and again in the message after. If a device cannot make the chosen size, the page tries the next size down and says so
+- **Downloads**: one at a time. On a phone a save window appears with Download and Share buttons. A browser setting such as "Ask where to save each file" is the browser's to control
 - **Offline**: all libraries are bundled in `lib/`, no CDN
 
 ![Chart example](examples/sample-chart.png)
@@ -130,6 +131,11 @@ python analysis/build_targets.py
 python analysis/check_stage3.py
 python analysis/build_fixtures.py
 ```
+
+## Known issues
+
+- **Chrome on Android saves only the first image.** Tested on a phone: Chrome downloads the first image and silently drops later ones from the same page, while Opera Mini saves every image. This looks like Chrome's protection against pages that start several downloads. A web page cannot switch it off. What works: use **Share** in the save window (it does not use the download path), use **Save all (zip)** to get everything in one download, reload the page between saves, or in Chrome open the site's settings (the icon next to the address bar) and set *Automatic downloads* to *Allow*.
+- Not tested on real phones: the share sheet, very old devices at *Extra sharp* (the page falls back to a smaller size if it runs out of memory), and real PowerPoint-style apps that open the PNGs.
 
 ## Notes
 

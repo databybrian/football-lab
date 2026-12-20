@@ -306,6 +306,14 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
     </div></div>
     <button class="btn primary" id="btn-zip">Save all (zip)</button>
   </div>
+  <div style="margin-top:10px"><label>Image quality</label>
+    <div class="seg" id="quals" role="group" aria-label="Image quality">
+      <button data-q="std" aria-pressed="false">Standard</button>
+      <button data-q="sharp" aria-pressed="true">Sharp</button>
+      <button data-q="extra" aria-pressed="false">Extra sharp</button>
+    </div>
+    <p class="hint" id="qhint" style="margin:6px 0 0"></p>
+  </div>
   <p class="msg" id="zipmsg" aria-live="polite"></p>
   <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions and the team card (table slice, cards, last match and form; this season only) in one zip of PNGs. Use the buttons below to preview, save or copy either the team card or the share card on its own.</p>
   <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
@@ -404,7 +412,7 @@ const $$=s=>Array.from(document.querySelectorAll(s));
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MINUS="\u2212";
 let SUPPORT="",INFO=null,EURNV="",LINES=null,TG=null,CUR=null,META=null,FX=null,CFG=null,TGT=null,POOL=[],ROUTE={title:3,top4:8,min:0.05},SHARE_CACHE={},EUR=[];
-const state={wi:null,mode:"current",tol:"1",size:"wide",lens:"auto",
+const state={wi:null,mode:"current",tol:"1",size:"wide",q:"sharp",lens:"auto",
   cur:{rows:[],idx:-1,n:null},
   past:{season:null,team:null,n:13}};
 let lastS=null;
@@ -1123,7 +1131,19 @@ function htmlFor(kind,S,size){
   if(kind==="table")return tableCardHTML(S,size);
   return cardHTML(S,size);
 }
-async function buildCanvas(kind){
+/* Export quality. The card is laid out at 640x360 (wide) or 360 wide (square, 4:5, story); the scale turns that into pixels.
+   Sharp = 3x: Wide 1920x1080, Square 1080x1080, 4:5 1080x1350, Story 1080x1920 (the sizes the social apps use).
+   Standard = 2x. Extra sharp = 4x (native, not resampled). If a device cannot make the chosen size the page retries one step lower. */
+const QUAL={std:2,sharp:3,extra:4};
+const BASE_DIMS={wide:[640,360],square:[360,360],portrait:[360,450],story:[360,640]};
+const MAX_PIXELS=16000000; /* iOS Safari allows 16,777,216 pixels per canvas; stay under it */
+function outDims(size,sc){const d=BASE_DIMS[size];return [Math.round(d[0]*sc),Math.round(d[1]*sc)]}
+function qualHint(){
+  const el=$("#qhint");if(!el)return;
+  const d=outDims(state.size,QUAL[state.q]);
+  el.textContent="Saves at "+d[0]+"\u00d7"+d[1]+" px."+(state.q==="std"?" Smaller files.":state.q==="extra"?" Biggest files; use if Sharp is not crisp enough for you.":" Matches the size social apps show.")+" If your device cannot make it, the page tries a smaller size and says so.";
+}
+async function buildCanvas(kind,scale){
   const S=lastS,size=state.size;
   const box=document.createElement("div");
   box.className="offscreen";
@@ -1134,10 +1154,30 @@ async function buildCanvas(kind){
   try{
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
     fitCard(card);
-    const w=card.offsetWidth;
-    const scale=Math.min(2,w>=600?1920/w:1080/w);
-    return await html2canvas(card,{scale:scale,backgroundColor:"#0b1113",logging:false,useCORS:false});
+    const w=card.offsetWidth,h=card.offsetHeight;
+    let sc=scale||QUAL[state.q];
+    while(sc>1&&w*sc*h*sc>MAX_PIXELS)sc-=0.5;
+    const c=await html2canvas(card,{scale:sc,backgroundColor:"#0b1113",logging:false,useCORS:false});
+    if(!c||!c.width||!c.height)throw new Error("empty canvas");
+    c.__scale=sc;
+    return c;
   }finally{document.body.removeChild(box)}
+}
+/* Makes the PNG. If the chosen quality fails (out of memory on an older phone, a blank canvas), tries the next step down.
+   Returns {c,b,scale,lowered}; pass the returned scale back in as startScale so later images of the same save do not fail again. */
+async function buildPNG(kind,startScale){
+  const want=startScale||QUAL[state.q];
+  const steps=[4,3,2,1.5,1].filter(x=>x<=want);
+  if(steps[0]!==want)steps.unshift(want);
+  let lastErr=null;
+  for(const sc of steps){
+    try{
+      const c=await buildCanvas(kind,sc);
+      const b=await toBlob(c);
+      return {c,b,scale:c.__scale||sc,lowered:(c.__scale||sc)<QUAL[state.q]};
+    }catch(e){lastErr=e}
+  }
+  throw lastErr||new Error("Could not make the image");
 }
 async function saveAll(){
   if(SAVING)return;
@@ -1148,16 +1188,17 @@ async function saveAll(){
   try{
     if(typeof JSZip==="undefined")throw new Error("the zip library did not load");
     const zip=new JSZip();
-    let i=0;
+    let i=0,cur=QUAL[state.q],lowered=false,wh="";
     for(const kind of kinds){
       i++;msg.className="msg";msg.textContent="Making image "+i+" of "+kinds.length+"\u2026";
-      const c=await buildCanvas(kind);
-      zip.file(fileName(kind),await toBlob(c),{binary:true});
+      const r0=await buildPNG(kind,cur);
+      cur=r0.scale;lowered=lowered||r0.lowered;wh=r0.c.width+"\u00d7"+r0.c.height;
+      zip.file(fileName(kind),r0.b,{binary:true});
     }
     msg.textContent="Packing the zip\u2026";
     const z=await zip.generateAsync({type:"blob",compression:"STORE"});
     const zn=fileName("all","zip");
-    const zinfo=" ("+kinds.length+" PNGs: "+kinds.join(", ")+").";
+    const zinfo=" ("+kinds.length+" PNGs: "+kinds.join(", ")+"; about "+wh+" each)."+(lowered?" A smaller size than you chose was used because this device could not make the larger one.":"");
     const r=download(z,zn,msg,"Zip ready: "+zn+zinfo+" Tap Download to save it.");
     if(r==="auto"){msg.className="msg ok";msg.textContent="Sent to your browser\u2019s downloads: "+zn+zinfo}
     if(SUPPORT){const a=document.createElement("a");a.href=SUPPORT;a.target="_blank";a.rel="noopener noreferrer";a.textContent="buy me a coffee";msg.append(" If this helped, you can ",a,".")}
@@ -1216,7 +1257,9 @@ function bind(){
   $$("#lens button").forEach(b=>b.onclick=()=>{state.lens=b.dataset.l;render()});
   $("#btn-save-finish").onclick=()=>saveKind("finish",$("#msg-finish"));
   $("#btn-save-whatif").onclick=()=>saveKind("whatif",$("#msg-whatif"));
-  $$("#sizes button").forEach(b=>b.onclick=()=>{state.size=b.dataset.s;$$("#sizes button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(lastS)renderCard(lastS)});
+  $$("#sizes button").forEach(b=>b.onclick=()=>{state.size=b.dataset.s;$$("#sizes button").forEach(x=>x.setAttribute("aria-pressed",x===b));qualHint();if(lastS)renderCard(lastS)});
+  $$("#quals button").forEach(b=>b.onclick=()=>{state.q=b.dataset.q;$$("#quals button").forEach(x=>x.setAttribute("aria-pressed",x===b));qualHint()});
+  qualHint();
   $("#btn-save").onclick=()=>saveKind(curKind(),$("#sharemsg"));
   $$("#prevkind button").forEach(b=>b.onclick=()=>{PK=b.dataset.k;if(lastS)render()});
   $("#btn-save-chart").onclick=()=>saveKind("chart",$("#msg-chart"));
@@ -1621,10 +1664,10 @@ async function saveKind(kind, msg) {
   msg.className = "msg";
   msg.textContent = "Making the image\u2026";
   try {
-    const c = await buildCanvas(kind);
-    const b = await toBlob(c);
+    const pr = await buildPNG(kind);
+    const c = pr.c, b = pr.b;
     const name = fileName(kind);
-    const dims = " (" + c.width + "\u00d7" + c.height + ").";
+    const dims = " (" + c.width + "\u00d7" + c.height + (pr.lowered ? ", smaller than chosen because this device could not make the larger size" : "") + ").";
     const r = download(b, name, msg, "Image ready: " + name + dims + " Tap Download to save it.");
     if (r === "auto") { msg.className = "msg ok"; msg.textContent = "Sent to your browser\u2019s downloads: " + name + dims; }
   } catch (e) {
@@ -1638,7 +1681,7 @@ async function copyCard(){
   if(SAVING)return;lockSave(true);
   const msg=$("#sharemsg");msg.className="msg";msg.textContent="Making the image…";
   try{
-    const k=curKind(),c=await buildCanvas(k);const b=await toBlob(c);
+    const k=curKind(),pr=await buildPNG(k),b=pr.b;
     if(navigator.clipboard&&window.ClipboardItem){
       try{await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);msg.className="msg ok";msg.textContent="Image copied.";return}catch(e){}
     }
