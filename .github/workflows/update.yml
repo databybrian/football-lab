@@ -1,15 +1,19 @@
 name: Update data
 
-# Weekly refresh of the data/*.json files the site reads + weekly digest email.
-# Supports both schedule and workflow_dispatch (e.g., from cron-job.org or manual runs).
+# Refresh of the data/*.json files the site reads + the matchweek digest email.
+#
+# Trigger: workflow_dispatch only. cron-job.org calls it on Mondays and Thursdays at 03:00 UTC (06:00 EAT)
+# through the GitHub API (see ROUTINE.md). There is deliberately NO `schedule:` here: GitHub disables
+# scheduled workflows in a public repository after 60 days without repository activity, and in the summer
+# break this workflow commits nothing for months. A workflow that is only started by dispatch is not a
+# scheduled workflow. If a schedule is ever added back, do not also keep the cron-job.org job, or the
+# digest email is sent twice.
 #
 # Node.js 24: every action here is pinned to a major that ships with Node 24.
 # If GitHub prints a "Node.js 20 is deprecated" annotation, the offending action
 # is NOT in this file - it is typically in the Pages deploy workflow, where
 # actions/upload-pages-artifact wraps actions/upload-artifact@v4 internally.
 on:
-  schedule:
-    - cron: "0 3 * * 1,4"  # Mondays and Thursdays, 03:00 UTC = 06:00 EAT
   workflow_dispatch:
 
 permissions:
@@ -26,6 +30,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Say how this run started
+        run: echo "Triggered by ${{ github.event_name }} at $(date -u +%FT%TZ)"
+
       - uses: actions/checkout@v6
         with:
           ref: main   # ensures `git push origin HEAD:main` is a fast-forward even on workflow_dispatch
