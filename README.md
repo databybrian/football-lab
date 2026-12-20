@@ -1,6 +1,6 @@
 # Football Lab
 
-A static web app that answers football-history questions with plain arithmetic on real results. The first module, the Reality Check, asks: a team is on P points after N games, is it really in a relegation fight? No model, no betting, no predictions. No server, no accounts, no tracking. Nothing you type leaves your browser.
+A static web app that answers football-history questions with plain arithmetic on real results. The first module, the Reality Check, asks: a team is on P points after N games, is it really in a relegation fight, chasing the top four or challenging for the title? No model, no betting, no predictions. No server, no accounts, no tracking. Nothing you type leaves your browser.
 
 Live demo: https://databybrian.github.io/football-lab/
 
@@ -10,20 +10,23 @@ Live demo: https://databybrian.github.io/football-lab/
 
 ## Features
 
-- **Exact current table**: places use points, then goal difference, then goals scored, with yellow and red card totals for interest. Every club is marked against the lines at its own game number
+- **Exact current table**: places use points, then goal difference, then goals scored. Every club gets a threshold-position chip against the lines at its own game number
+- **The right lens for each club**: title, top four or relegation lines, chosen from how past teams in the same spot finished. A club with no real race on either side is marked mid-table. Switch lens by hand at any time
 - **A story per club**: two plain sentences, in the present tense for this season and the past tense for past seasons, saying where the club stands and what it means
-- **Two-line chart**: the point of no return and the 60% line, game by game, with the team's own points on top. Drag the chart or use the slider to move through the season
-- **In similar past cases**: how many past teams on a similar total after the same number of games were relegated, always shown as *k of n* with a 95% interval and a warning when the sample is small
+- **Two-line chart**: the lowest total that has worked and the 60% line, game by game, with the team's own points, a dashed line at its season-long pace and a dashed line for the pace it needs. Drag the chart or use the slider to move through the season. Hover or press for a tooltip with the matchday, opponent and score for played games and the fixture for future games
+- **In similar past cases**: how many past teams on a similar total after the same number of games were relegated, reached the top four or won the title, always shown as *k of n* with a 95% interval and a warning when the sample is small
+- **Recent form and milestones**: a separate note on the last five games, and (this season only) the game from which a club's season-long pace stays on one side of a line, with the scheduled matchday
+- **Upcoming fixtures**: the next three games on the team card, with provisional dates
 - **What if**: pick how many points a club takes from its remaining games, or use its recent or needed pace, and see the total against the lines. Arithmetic on a number you choose, not a forecast
-- **Four ways to match**: *Exactly*, *±1*, *±2* or *or fewer*, all shown side by side so you can see how much the answer depends on the choice
+- **Five ways to match**: *Exactly*, *±1*, *±2*, *or fewer* (or *or more* for the title and top four) and *table position*, side by side under a one-line explanation, so you can see how much the answer depends on the choice
 - **Every case on show**: open the list of past teams behind any number
 - **Deductions handled properly**: deductions are dated events, so appeals and restorations work. Affected clubs get a † and a footnote
 - **Past seasons**: pick any season from 1992-93 and any club
 - **Exports**:
-  - PNG of the share card, the chart or the readout
-  - A zip of all three
-  - Four sizes: Wide 16:9, Square 1:1, Instagram 4:5, Story 9:16 (Wide exports exactly 1920×1080)
-- **Copy / Share**: clipboard or your device's share sheet, with a fallback to download
+  - PNG of the chart, the what-if, the readout, the finishing positions or the team card (this season only)
+  - A zip of all of them: 5 images in This season, 4 in Past seasons
+  - Four sizes: Wide 16:9, Square 1:1, Instagram 4:5, Story 9:16. Images are saved at up to twice the card size (Wide 1280×720, Story 720×1280)
+- **Downloads**: plain downloads, one at a time. A browser setting such as "Ask where to save each file" is the browser's to control
 - **Offline**: all libraries are bundled in `lib/`, no CDN
 
 ![Chart example](examples/sample-chart.png)
@@ -48,6 +51,16 @@ Live demo: https://databybrian.github.io/football-lab/
 **Point of no return.** After n games: the lowest points total ever reached at that point by a team that stayed up, minus 1. At or below this line, no past team has survived.
 
 **60% line.** After n games: the highest total at or below which at least 60% of past teams were relegated. The line never falls as n rises.
+
+**Title and top four lines.** The floor line is the lowest total ever reached after n games by a past team that went on to reach the target (top four means places 1 to 4), minus 1. The 60% line is the lowest total above it such that at least 60% of past teams on that total or more reached the target. It never falls as n rises and is empty where no such total exists.
+
+**Which lens a club gets.** A race counts when at least 1 in 20 of the past teams within a point of the club's total at that game went on to end up there (the same match rule as the readout). The order is title (places 1 to 3 only), top four, relegation. If none counts the club is mid-table and the relegation lines are shown with neutral wording. With fewer than 10 comparable teams a place rule applies: 1 to 3 title, 4 to 8 top four, the rest relegation. Settings live in `config/leagues.json`.
+
+**Season pace.** Points so far divided by games so far, deductions included. The projected finish is points plus the pace times the games left (rounded, at most 3 per game). Arithmetic on the season so far, not a forecast.
+
+**Recent form.** The last five games' points per game minus the season's points per game. Within 0.10 either way it is "in line with" the season average, otherwise "above" or "below". It is shown only with more than five games played and games left, and not for a club-season with a points deduction or restoration. It is a separate observation and does not change the projection.
+
+**Milestones.** From the fixtures: the game from which the whole-point season-pace total stays on one side of a line through the last game (at or below the no-return line and the 60% line for relegation; at or below the floor and at or above the 60% line for the title and top four). Skipped if already true from the next game on or never true at the last game. This season only, on the page only.
 
 **In similar past cases.** Past team-seasons with a similar total after the same number of games. It describes what happened. It does not say what will happen.
 
@@ -80,10 +93,12 @@ Deductions count from the first game after their date, which is why the game-13 
 | `index.html` | The whole app |
 | `lib/` | html2canvas and JSZip, bundled |
 | `data/` | The small JSON files the app reads |
-| `analysis/` | `build_data.py` and `build_targets.py` build `data/`, `check_stage3.py` checks the numbers |
-| `.github/workflows/update.yml` | The weekly data update |
+| `analysis/` | `build_data.py`, `build_targets.py` and `build_fixtures.py` build `data/`, `check_stage3.py` checks the numbers, `matchweek_digest.py` writes the digest email |
+| `.github/workflows/update.yml` | The data update, Monday and Thursday |
 | `ROUTINE.md` | Weekly and new-season steps in plain words |
-| `config/leagues.json` | Rules per season, aliases and dated point events |
+| `config/leagues.json` | Rules per season, aliases, dated point events and lens routing |
+| `config/site.json` | Site settings (the coffee link) |
+| `assets/images/` | The favicon |
 | `examples/` | The sample images used in this README |
 | `og-image.png` | The link-preview image |
 | `DATA_SOURCES.md` | Where the data comes from and how it was checked |
@@ -92,7 +107,8 @@ Deductions count from the first game after their date, which is why the game-13 
 ## Data and credit
 
 - Results to 2025-26: [footballcsv/england](https://github.com/footballcsv/england) and [openfootball/england](https://github.com/openfootball/england), both CC0.
-- Current season: date, time, teams, full-time score, result and yellow and red cards from [football-data.co.uk](https://www.football-data.co.uk), with openfootball as the fallback (no cards then). The odds columns are never read and the raw files are not committed.
+- Current season: date, time, teams, full-time and half-time scores, result and yellow and red cards from [football-data.co.uk](https://www.football-data.co.uk), with openfootball as the fallback (no cards then). The odds columns are never read and the raw files are not committed.
+- Fixtures: [openfootball/england](https://github.com/openfootball/england) schedule (public domain). Used only for matchday, opponent, home or away and a date window; dates are provisional until the league confirms them.
 - Interval method: E. B. Wilson (1927), *Probable inference, the law of succession, and statistical inference*.
 - Libraries: html2canvas (MIT) and JSZip (MIT or GPLv3).
 
@@ -112,6 +128,7 @@ Then visit http://localhost:8000. To rebuild the data and re-check the numbers:
 python analysis/build_data.py
 python analysis/build_targets.py
 python analysis/check_stage3.py
+python analysis/build_fixtures.py
 ```
 
 ## Notes

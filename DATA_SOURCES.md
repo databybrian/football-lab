@@ -4,7 +4,8 @@
 | --- | --- | --- |
 | 1992-93 to 2020-21 | github.com/footballcsv/england (`eng.1.csv` per season) | CC0 1.0 |
 | 2021-22 to the last finished season | github.com/openfootball/england (`1-premierleague.txt`) | CC0 1.0 |
-| Current season, weekly | football-data.co.uk `E0.csv` (match fields and cards, never odds). openfootball is the fallback | See below |
+| Current season, twice weekly | football-data.co.uk `E0.csv` (match fields and cards, never odds). openfootball is the fallback | See below |
+| Current season fixtures (matchday, opponent, home or away, date window) | github.com/openfootball/england, schedule file for the current season | CC0 / public domain |
 
 Everything is fetched by `analysis/build_data.py` into `data/raw/`, which is never committed. The site reads only derived files: `data/*.json`.
 
@@ -21,13 +22,23 @@ Pages read: https://football-data.co.uk/englandm.php, https://football-data.co.u
 
 **What the project does to stay inside that position:**
 
-- Only these columns are read: Date, Time, HomeTeam, AwayTeam, FTHG, FTAG, FTR, HY, AY, HR, AR (since Stage 3c; cards are shown in the table only and feed no line or statistic). No odds column is ever read, and `check_stage3.py` fails if one is ever stored.
+- Only these columns are read: Date, Time, HomeTeam, AwayTeam, FTHG, FTAG, FTR, HTHG, HTAG, HY, AY, HR, AR (since Stage 3c; half-time scores and cards are shown on the page and in the team card only and feed no line or statistic). No odds column is ever read, and `check_stage3.py` fails if one is ever stored.
 - If the football-data.co.uk download fails, the build uses openfootball: the same results and goals, without the card columns, and the site simply leaves the cards out.
 - Raw CSV files are never committed or uploaded: `data/raw/` is in `.gitignore`, and the Action stages only `data/*.json` and refuses to commit anything else.
 - The published JSON holds cumulative points and goal difference per club per game, a compact list of the match fields above and the card totals, not their files.
 - football-data.co.uk is credited in the page, the share cards and the README.
 
 **Cleanup done on 14 December 2026:** an earlier commit had tracked `data/raw/current/E0.csv`, an original file that includes odds columns. It was removed from tracking; see GIT-STEPS.md for the optional history purge.
+
+## Fixtures (Stage 3d, with played matchdays in Stage 3e)
+
+Fixtures: openfootball/england schedule (public domain, read 19 Dec 2026). Its README says: "The football.db schema, data and scripts are dedicated to the public domain. Use as you please with no restrictions whatsoever."
+
+- Built by `analysis/build_fixtures.py` into `data/epl_fixtures.json` from `data/epl_current.json` and `config/leagues.json`.
+- Used only for matchday, opponent, home or away, and a date window. Dates are provisional until the league confirms them: the schedule holds placeholder days and times (on 19 Dec 2026, 19 of the 23 remaining matchdays had all 10 games on one date). No kick-off times are written and the site says "around".
+- `played_gw` holds, per club, the schedule round of each game already played, so a played game can show its matchday and date. A club is included only when its played games in the schedule match `epl_current.json` one for one; otherwise the site shows "Game N".
+- The site shows fixtures only when the file is valid: it loads within 4 seconds, the season is the current season, `complete` is true, the columns are n, gw, opp, ha, the build date is within 14 days of `meta.generated`, and each club's next game number and games left match the results. A club that fails the check loses its fixtures and other clubs keep theirs. Anything else hides fixtures silently.
+- If the download fails the previous file is kept. The build stops only when there is no previous file or the schedule is bad (unknown club, weekday mismatch).
 
 ## Checks run when the data was first built
 

@@ -197,8 +197,8 @@ tr.cur td{background:var(--gt)}
 .card .cfin.rel{border-color:var(--red);background:var(--redt)}
 .milestone{margin:0 0 8px;font-size:.9rem;line-height:1.45;color:var(--muted)}
 .milestone p{margin:4px 0} .milestone .src{font-size:.78rem}
-.story{margin:6px 0 8px;font-size:1rem;line-height:1.5;padding:8px 10px;border-left:4px solid var(--muted);background:var(--panel2);border-radius:3px}
-.story.nr{border-color:var(--red);background:var(--redt)} .story.z60{border-color:var(--amber);background:var(--ambert)} .story.good,.story.ok{border-color:var(--g);background:var(--gt)}
+.narr{margin:6px 0 8px;font-size:1rem;line-height:1.5;padding:8px 10px;border-left:4px solid var(--muted);background:var(--panel2);border-radius:3px}
+.narr.nr{border-color:var(--red);background:var(--redt)} .narr.z60{border-color:var(--amber);background:var(--ambert)} .narr.good,.narr.ok{border-color:var(--g);background:var(--gt)}
 ul.three{margin:4px 0 8px;padding-left:18px} ul.three li{margin:4px 0}
 .xp{padding:0} .xp>summary{padding:12px 14px;font-weight:600;color:var(--text);font-size:1rem;min-height:44px;display:flex;align-items:center}
 .xp>summary::marker{color:var(--g)} .xp[open]>summary{border-bottom:1px solid var(--line)} .xpb{padding:12px 14px}
@@ -323,7 +323,7 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
 </section>
 <section class="panel" id="team-panel">
   <h2 id="chart-title">Points after each game</h2>
-  <p class="story" id="story"></p>
+  <p class="narr" id="story"></p>
   <div class="milestone" id="milestone" hidden></div>
   <p class="pace" id="pacebox"></p>
   <div class="seg lensbar" id="lens" role="group" aria-label="Which question to ask">
@@ -772,7 +772,7 @@ function getSel0(){
 function renderChart(S){
   const LN=LENS[S.lens],past=S.tn==="past";
   $("#chart-title").textContent=S.team+", "+S.season;
-  $("#story").className="story "+S.story.cls;
+  $("#story").className="narr "+S.story.cls;
   $("#story").textContent=S.story.stand+" "+S.story.means;
   renderMilestone(S);
   $("#pacebox").innerHTML=paceText(S.pace,S,true,S.tn);
@@ -820,6 +820,13 @@ function matchRuleLabel(r){
   if(r.ruleKey==="place")return "Overlapping table position ("+r.txt.replace(/^overlapping table position\s+/i,"")+")";
   return r.txt;
 }
+/* topline for the match-rule table: says what is being compared and what Share means, for the active lens */
+function matchIntro(S){
+  const LN=LENS[S.lens],tm=S.team,np=S.n===1?" game":" games";
+  const spot="Each row counts past teams that were in a spot like "+tm+"\u2019s ("+ptsW(S.pts)+" after "+S.n+np+"), matched a different way. Share is how many of them "+LN.verb+".";
+  const mid=S.midRel?" Mid-table clubs are shown against relegation for reference.":"";
+  return spot+mid+" The highlighted row is the rule chosen above.";
+}
 function matchRulesTableHTML(rules,activeRule){
   let html='<table class="ft match-rules-table"><thead><tr><th>Match rule</th><th>Teams</th><th>Share</th><th>95% interval</th></tr></thead><tbody>';
   rules.forEach(r=>{
@@ -847,7 +854,7 @@ function renderReadout(S){
     const mm=match(S.n,S.pts,r,S.excl,lens,rr),c=wilson(mm.k,mm.n);
     S.rules.push({ruleKey:r,lab,txt:ruleText(S.pts,r,rr),k:mm.k,n:mm.n,share:mm.n?pct(mm.k/mm.n):"\u2013",ci:c?pct(c[0])+"\u2013"+pct(c[1]):"\u2013"});
   });
-  h+='<details><summary>Compare ways of matching</summary><div style="overflow-x:auto">'+matchRulesTableHTML(S.rules,rule)+"</div></details>";
+  h+='<details><summary>Compare ways of matching</summary><p class="small" style="margin:8px 0">'+esc(matchIntro(S))+'</p><div style="overflow-x:auto">'+matchRulesTableHTML(S.rules,rule)+"</div></details>";
   S.tieLens=tieNote(m.list,[LN.cut]);
   const sorted=m.list.slice().sort((a,b)=>a.p-b.p||a.c.season.localeCompare(b.c.season)),cap=100;
   let ct='<table><thead><tr><th style="text-align:left">Season</th><th>Team</th><th>Pts</th><th>Final</th><th>Pos</th><th>Result</th></tr></thead><tbody>';
@@ -1028,7 +1035,7 @@ function readoutCardHTML(S,size){
   const st='<div class="cst '+S.story.cls+'">'+esc(S.story.means)+"</div>";
   const big='<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">'+esc(S.outcome)+"</div>";
   const warn=S.warn?'<div class="cdash">'+esc(S.warn.text)+"</div>":"";
-  const tab=matchRulesTableHTML(S.rules,state.tol);
+  const tab='<div class="csim">'+esc(matchIntro(S))+'</div>'+matchRulesTableHTML(S.rules,state.tol);
   const fin=finishedHTML(S);
   return head+'<div class="cmain col">'+teamBlock(S,false)+(fin?'<div class="cfin '+(S.rec.relegated?"rel":"ok")+'">'+fin+"</div>":"")+st+'<div class="chl">'+big+"</div>"+warn+tab+tieLine(S.tieLens)+footHTML(S)+"</div>";
 }
@@ -1271,6 +1278,11 @@ function milestones(S){
 }
 function milestoneText(m,S){
   const fx=m.fx?": matchday "+m.fx.gw+", around "+m.fx.when+", "+(m.fx.ha==="H"?"at home to ":"away to ")+m.fx.opp:"";
+  if(m.g===S.N){/* only the last game qualifies: say where the total lands instead of a one-game span */
+    const nm=(m.label==="60%"?"60%":m.label)+" line",rel=m.T===m.line?"level with the "+nm:m.dir;
+    const tail=m.fx?" The last game is matchday "+m.fx.gw+", around "+m.fx.when+", "+(m.fx.ha==="H"?"at home to ":"away to ")+m.fx.opp+".":"";
+    return "On season-long pace, "+S.team+" reach "+m.T+" pts at game "+S.N+", "+rel+" ("+m.line+")."+tail;
+  }
   return "On season-long pace ("+m.T+" pts at game "+m.g+" vs. a "+m.line+"-point "+m.label+" line), "+S.team+" stays "+m.dir+" from game "+m.g+" through game "+S.N+fx+".";
 }
 function renderMilestone(S){
