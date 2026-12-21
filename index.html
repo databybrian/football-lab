@@ -249,6 +249,8 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
 .ts-c{font-size:.75em;color:var(--muted);text-align:right}
 .ts-l{font-size:.92em;min-width:0}
 .ts-v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ts-pos{color:#5eead4}
+.ts-neg{color:#ffb4b4}
 .ts-g{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.92em}
 /* discipline card (this season) */
 .dc-id{display:flex;align-items:center;gap:.6em;min-width:0}
@@ -311,7 +313,7 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
     <p><b>Needed pace.</b> The lines are read at the last game of the season. The pace is the points still needed to reach that line, spread over the games left. It is arithmetic, not a forecast.</p>
     <p><b>Table places.</b> In the current season, places are exact: points, then goal difference, then goals scored (head-to-head is not modelled). In past seasons the game-by-game data holds points only, so clubs level on points share a range of places, such as 5th to 7th. Final positions use goal difference, then goals scored; a ‡ marks a team that finished level on points with a club on the other side of a cutoff, so its side was decided by that tie-breaker.</p>
     <p><b>Similar past cases.</b> Past team-seasons matched by points total or overlapping table position after the same number of games. We show how many reached the outcome, a 95% Wilson score interval (E. B. Wilson, 1927) and a warning when the group is small.</p>
-    <p><b>Team stats card (this season).</b> Goals, shots on target, xG and the half-time record are counted from this season’s results. Goals per shot on target is a ratio. xG is the expected-goals figure supplied by football-data.co.uk, whose notes do not name the model. Goals minus xG below 0 means fewer goals than the chances suggest. It describes the season so far and says nothing about what will happen.</p>
+    <p><b>Team stats card (this season).</b> Goals, shots on target, xG and the half-time record are counted from this season’s results. SOT conversion is goals divided by shots on target, a percentage that differs from the usual conversion rate, which uses all shots; shot accuracy is shots on target divided by all shots. xG is the expected-goals figure supplied by football-data.co.uk, whose notes do not name the model. Goals minus xG below 0 means fewer goals than the chances suggest; the teal or red colour marks a gap of more than 0.10 a game, better or worse than xG suggests (for conceded minus xGA, fewer conceded is better). It describes the season so far and says nothing about what will happen.</p>
     <p><b>Discipline card (this season).</b> Card points: yellow = 1, red = 3, as recorded by football-data.co.uk. A second-yellow dismissal is recorded as one red, and the player’s first yellow is not counted. Cards are as shown in the match; later appeals are not applied. The chart shows each club’s cumulative card points divided by its games played, at each game number, against the league average and the fewest and most of any club at that game number; the axis stops at 4.0, so early spikes above it are cut off. It describes what happened and says nothing about what will happen.</p>
     <p id="rulesline"></p>
     <p id="srcline"></p>
@@ -366,12 +368,12 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
     <p class="hint" id="qhint" style="margin:6px 0 0"></p>
   </div>
   <p class="msg" id="zipmsg" aria-live="polite"></p>
-  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions, the team card (table slice, last match, form and fixtures) the discipline card (cards, chart, last five games) and the team stats card (goals, shots, xG, half-time record) in one zip of PNGs. The team and discipline cards are for this season only, and the discipline card needs card data. Use the buttons below to preview, save or copy the team card, the discipline card or the reality check card on its own.</p>
+  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions, the team card (table slice, last match, form and fixtures) the discipline card (cards, chart, last five games) and the team stats card (goals, shots, xG, half-time record) in one zip of PNGs. The team and discipline cards are for this season only, and the discipline card needs card data. Use the buttons below to preview, save or copy the team summary, discipline, team stats or reality check card on its own.</p>
   <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
-    <button data-k="table" aria-pressed="true">Team card</button>
-    <button data-k="discipline" aria-pressed="false">Discipline card</button>
-    <button data-k="teamstats" aria-pressed="false">Team stats card</button>
-    <button data-k="share" aria-pressed="false">Reality check card</button>
+    <button data-k="table" aria-pressed="true">Team summary</button>
+    <button data-k="discipline" aria-pressed="false">Discipline</button>
+    <button data-k="teamstats" aria-pressed="false">Team stats</button>
+    <button data-k="share" aria-pressed="false">Reality check</button>
   </div>
   <div class="cardwrap" id="cardwrap" style="margin-top:8px"><div class="scaler" id="scaler"><div class="card wide" id="card"></div></div></div>
   <div class="row" style="margin-top:10px">
@@ -1249,50 +1251,52 @@ function tsSigned(x,d){const t=Math.abs(x).toFixed(d);return parseFloat(t)===0?t
 function tsLeague(){
   if(CUR.tsLg)return CUR.tsLg;
   const L=CUR.matches,n2=2*L.length,sh=!!CUR.shots&&mcol("hst")>=0,xg=!!CUR.xg&&mcol("hxg")>=0;
-  let g=0,sot=0,x=0;
-  L.forEach(m=>{g+=m[4]+m[5];if(sh)sot+=m[mcol("hst")]+m[mcol("ast")];if(xg)x+=m[mcol("hxg")]+m[mcol("axg")]});
-  return CUR.tsLg={g:g/n2,sot:sot/n2,xg:x/n2,conv:sot?g/sot:0};
+  let g=0,sot=0,shots=0,x=0;
+  L.forEach(m=>{g+=m[4]+m[5];if(sh){sot+=m[mcol("hst")]+m[mcol("ast")];shots+=m[mcol("hs")]+m[mcol("as")]}if(xg)x+=m[mcol("hxg")]+m[mcol("axg")]});
+  return CUR.tsLg={g:g/n2,sot:sot/n2,xg:x/n2,conv:sot?g/sot*100:0,acc:shots?sot/shots*100:0};
 }
 function tsData(team){
   if(!tsOK())return null;
   const ms=teamMatches(team);if(!ms.length)return null;
   const iH=mcol("hthg"),iA=mcol("htag"),sh=!!CUR.shots&&mcol("hst")>=0,xg=!!CUR.xg&&mcol("hxg")>=0;
   const g=ms.map(m=>{const h=m[2]===team;return {gf:h?m[4]:m[5],ga:h?m[5]:m[4],hf:h?m[iH]:m[iA],ha:h?m[iA]:m[iH],
-    sot:sh?m[mcol(h?"hst":"ast")]:0,sota:sh?m[mcol(h?"ast":"hst")]:0,xg:xg?m[mcol(h?"hxg":"axg")]:0,xga:xg?m[mcol(h?"axg":"hxg")]:0}});
-  const P=g.length,sum=k=>g.reduce((a,z)=>a+z[k],0),T={P,gf:sum("gf"),ga:sum("ga"),sot:sum("sot"),sota:sum("sota"),xg:sum("xg"),xga:sum("xga")};
+    shots:sh?m[mcol(h?"hs":"as")]:0,sot:sh?m[mcol(h?"hst":"ast")]:0,sota:sh?m[mcol(h?"ast":"hst")]:0,xg:xg?m[mcol(h?"hxg":"axg")]:0,xga:xg?m[mcol(h?"axg":"hxg")]:0}});
+  const P=g.length,sum=k=>g.reduce((a,z)=>a+z[k],0),T={P,gf:sum("gf"),ga:sum("ga"),shots:sum("shots"),sot:sum("sot"),sota:sum("sota"),xg:sum("xg"),xga:sum("xga")};
   T.fts=g.filter(z=>z.gf===0).length;T.cs=g.filter(z=>z.ga===0).length;
   const beh=g.filter(z=>z.hf<z.ha),ahd=g.filter(z=>z.hf>z.ha);
   T.behN=beh.length;T.behPts=beh.reduce((a,z)=>a+tsPts(z.gf,z.ga),0);
   T.ahdN=ahd.length;T.ahdLost=ahd.reduce((a,z)=>a+3-tsPts(z.gf,z.ga),0);T.held=ahd.filter(z=>z.gf>z.ga).length;
   T.s1=g.reduce((a,z)=>a+z.hf,0);T.c1=g.reduce((a,z)=>a+z.ha,0);T.s2=T.gf-T.s1;T.c2=T.ga-T.c1;
   const L=tsLeague(),pg=v=>dc2(v/P),gm=T.gf-T.xg,am=T.ga-T.xga,lgm=tsSigned(L.g-L.xg,2),gms=n=>n+(n===1?" game":" games");
-  const small=(n,t)=>n<5?t+"\u2020":t;
+  const small=(n,t)=>n<5?t+"\u2020":t,pct=x=>x.toFixed(1)+"%",pts=n=>n+(n===1?" pt":" pts");
+  const cls=(x,badWhenPositive)=>{const v=x/P;return Math.abs(v)<0.10?"":((v>0)!==badWhenPositive?"pos":"neg")};
   const rows={
     gf:["Goals (per game)",T.gf+" ("+pg(T.gf)+")",dc2(L.g)],
     sot:["Shots on target per game",pg(T.sot),dc2(L.sot)],
-    conv:["Goals per shot on target",T.sot?dc2(T.gf/T.sot):"n/a",dc2(L.conv)],
+    acc:["Shot accuracy",T.shots?pct(T.sot/T.shots*100):"n/a",pct(L.acc)],
+    conv:["SOT conversion",T.sot?pct(T.gf/T.sot*100):"n/a",pct(L.conv)],
     fts:["Failed to score",T.fts+" of "+P,""],
     ga:["Goals conceded (per game)",T.ga+" ("+pg(T.ga)+")",dc2(L.g)],
     cs:["Clean sheets",T.cs+" of "+P,""],
     sota:["Shots on target against per game",pg(T.sota),dc2(L.sot)],
     xg:["xG for per game",pg(T.xg),dc2(L.xg)],
     xga:["xG against per game",pg(T.xga),dc2(L.xg)],
-    gmx:["Goals minus xG (per game)",tsSigned(gm,1)+" ("+tsSigned(gm/P,2)+")",lgm],
-    amx:["Conceded minus xGA (per game)",tsSigned(am,1)+" ("+tsSigned(am/P,2)+")",lgm],
-    beh:["Points won when behind at half-time",small(T.behN,T.behPts+" from "+gms(T.behN)),""],
-    ahd:["Points dropped when ahead at half-time",small(T.ahdN,T.ahdLost+" from "+gms(T.ahdN)),""],
+    gmx:["Goals minus xG (per game)",tsSigned(gm,1)+" ("+tsSigned(gm/P,2)+")",lgm,cls(gm,false)],
+    amx:["Conceded minus xGA (per game)",tsSigned(am,1)+" ("+tsSigned(am/P,2)+")",lgm,cls(am,true)],
+    beh:["Points earned when trailing at half-time",small(T.behN,pts(T.behPts)+" from "+gms(T.behN)),""],
+    ahd:["Points dropped when leading at half-time",small(T.ahdN,pts(T.ahdLost)+" from "+gms(T.ahdN)),""],
     held:["Half-time leads held",small(T.ahdN,T.held+" of "+T.ahdN),""],
     sc:["Scored, 1st / 2nd half",T.s1+" / "+T.s2,""],
     co:["Conceded, 1st / 2nd half",T.c1+" / "+T.c2,""]};
-  const pick=ks=>ks.filter(k=>!(sh===false&&["sot","conv","sota"].includes(k))).map(k=>({k,l:rows[k][0],v:rows[k][1],g:rows[k][2]}));
+  const pick=ks=>ks.filter(k=>!(sh===false&&["sot","acc","conv","sota"].includes(k))).map(k=>({k,l:rows[k][0],v:rows[k][1],g:rows[k][2],c:rows[k][3]||""}));
   return {team,games:P,T,rows,small:T.behN<5||T.ahdN<5,sec:{
-    attack:pick(["gf","sot","conv","fts"]),defence:pick(["ga","cs","sota"]),chances:xg?pick(["xg","xga","gmx","amx"]):[],
+    attack:pick(["gf","sot","acc","conv","fts"]),defence:pick(["ga","cs","sota"]),chances:xg?pick(["xg","xga","gmx","amx"]):[],
     state:pick(["beh","ahd","held"]),halves:pick(["sc","co"])}};
 }
 function tsSec(title,rows,lg){
   if(!rows.length)return "";
   let h='<div class="ts-sec'+(lg?"":" nol")+'"><div class="ts-h">'+esc(title)+"</div>"+(lg?'<div class="ts-c">Club</div><div class="ts-c">League avg</div>':'<div class="ts-c"></div>');
-  rows.forEach(r=>{h+='<div class="ts-l">'+esc(r.l)+'</div><div class="ts-v" data-k="'+r.k+'">'+esc(r.v)+"</div>"+(lg?'<div class="ts-g"'+(r.g?' data-k="'+r.k+'-lg"':"")+">"+esc(r.g)+"</div>":"")});
+  rows.forEach(r=>{h+='<div class="ts-l">'+esc(r.l).replace("half-time",'<span style="white-space:nowrap">half-time</span>')+'</div><div class="ts-v'+(r.c?" ts-"+r.c:"")+'" data-k="'+r.k+'" data-c="'+r.c+'">'+esc(r.v)+"</div>"+(lg?'<div class="ts-g"'+(r.g?' data-k="'+r.k+'-lg"':"")+">"+esc(r.g)+"</div>":"")});
   return h+"</div>";
 }
 function tsCardHTML(S,size){
@@ -1304,10 +1308,11 @@ function tsCardHTML(S,size){
   const A=tsSec("Attack",sec.attack,true),Df=tsSec("Defence",sq?sec.defence.filter(r=>r.k!=="sota"):sec.defence,true),C=tsSec("Chances (xG)",sec.chances,true),
     St=tsSec("Game state",sec.state,false),Hv=sq?"":tsSec("Goals by half",sec.halves,false);
   const notes=[];
-  if(sec.chances.length)notes.push("xG is expected goals as supplied by football-data.co.uk; the file does not name the model. Goals minus xG below 0 means fewer goals than the chances suggest.");
-  if(D.small)notes.push("\u2020 Small sample: under 5 games.");
-  if(G<10)notes.push("Early season: "+G+(G===1?" game":" games")+" played, so per-game figures swing with single matches.");
-  const note='<div class="cbot"><div class="dc-note">'+notes.map(esc).join("<br>")+(notes.length?"<br>":"")+FOOT_SRC+"</div></div>";
+  if(sec.chances.length)notes.push("xG: football-data.co.uk, model not named. Teal or red: better or worse than xG suggests, beyond 0.10 a game.");
+  if(sec.attack.some(r=>r.k==="conv"))notes.push("SOT conversion = goals \u00f7 shots on target.");
+  if(D.small)notes.push("\u2020 Under 5 games.");
+  if(G<10)notes.push("Early season: per-game figures swing with single matches.");
+  const note='<div class="cbot"><div class="dc-note">'+(notes.length?esc(notes.join(" "))+"<br>":"")+FOOT_SRC+"</div></div>";
   if(size==="wide")return head+'<div class="cmain"><div class="ts-col">'+idb+A+Df+Hv+'</div><div class="ts-col">'+C+St+"</div></div>"+note;
   return head+'<div class="cmain">'+idb+A+Df+C+St+Hv+"</div>"+note;
 }

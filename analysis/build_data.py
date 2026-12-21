@@ -97,7 +97,7 @@ def _int(v):
 
 
 def parse_fduk(path, aliases):
-    """football-data.co.uk E0.csv. Reads ONLY: Date, Time, HomeTeam, AwayTeam, FTHG, FTAG, FTR, HTHG, HTAG, HY, AY, HR, AR, HST, AST, HxG, AxG.
+    """football-data.co.uk E0.csv. Reads ONLY: Date, Time, HomeTeam, AwayTeam, FTHG, FTAG, FTR, HTHG, HTAG, HY, AY, HR, AR, HS, AS, HST, AST, HxG, AxG.
     No odds column is ever read. Returns [(date, i, home, away, hg, ag, extra)] where extra holds time, result and cards."""
     out = []
     for i, r in enumerate(csv.DictReader(open(path, encoding="utf-8-sig"))):
@@ -109,7 +109,7 @@ def parse_fduk(path, aliases):
         extra = {"time": (r.get("Time") or "").strip() or None, "ftr": (r.get("FTR") or "").strip() or None,
                  "hthg": _int(r.get("HTHG")), "htag": _int(r.get("HTAG")),
                  "hy": _int(r.get("HY")), "ay": _int(r.get("AY")), "hr": _int(r.get("HR")), "ar": _int(r.get("AR")),
-                 "hst": _int(r.get("HST")), "ast": _int(r.get("AST")), "hxg": _flt(r.get("HxG")), "axg": _flt(r.get("AxG"))}
+                 "hs": _int(r.get("HS")), "as": _int(r.get("AS")), "hst": _int(r.get("HST")), "ast": _int(r.get("AST")), "hxg": _flt(r.get("HxG")), "axg": _flt(r.get("AxG"))}
         out.append((d, i, canon(r["HomeTeam"], aliases), canon(r["AwayTeam"], aliases),
                     int(r["FTHG"]), int(r["FTAG"]), extra))
     return out
@@ -159,7 +159,7 @@ def current_extras(matches, teams):
     yc = {t: 0 for t in teams}; rc = {t: 0 for t in teams}
     cards = bool(matches) and all(m[6].get("hy") is not None and m[6].get("ay") is not None
                                   and m[6].get("hr") is not None and m[6].get("ar") is not None for m in matches)
-    shots = _has(matches, "hst", "ast"); xg = _has(matches, "hxg", "axg")
+    shots = _has(matches, "hs", "as", "hst", "ast"); xg = _has(matches, "hxg", "axg")
     ml = []
     for d, _, h, a, hg, ag, x in matches:
         for t, f, g, y, r in ((h, hg, ag, x.get("hy"), x.get("hr")), (a, ag, hg, x.get("ay"), x.get("ar"))):
@@ -170,7 +170,7 @@ def current_extras(matches, teams):
         ftr = x.get("ftr") or ("H" if hg > ag else "D" if hg == ag else "A")
         ml.append([d.isoformat(), x.get("time"), h, a, hg, ag, ftr, x.get("hthg"), x.get("htag")]
                   + ([x["hy"], x["ay"], x["hr"], x["ar"]] if cards else [])
-                  + ([x["hst"], x["ast"]] if shots else []) + ([x["hxg"], x["axg"]] if xg else []))
+                  + ([x["hst"], x["ast"], x["hs"], x["as"]] if shots else []) + ([x["hxg"], x["axg"]] if xg else []))
     return gdc, gfc, yc, rc, cards, ml
 
 
@@ -181,9 +181,9 @@ def current_payload(lgid, cur_season, matches, current, current_source):
     cur_tab = sorted(cur_rows, key=lambda t: (-cur_pts[t], -(cur_gf[t] - cur_ga[t]), -cur_gf[t], t))
     if not cards:
         print("NOTE: card columns are not available from this source; the current table is built without them")
-    shots = _has(matches, "hst", "ast"); xg = _has(matches, "hxg", "axg")
+    shots = _has(matches, "hs", "as", "hst", "ast"); xg = _has(matches, "hxg", "axg")
     mcols = (["date", "time", "home", "away", "fthg", "ftag", "ftr", "hthg", "htag"] + (["hy", "ay", "hr", "ar"] if cards else [])
-             + (["hst", "ast"] if shots else []) + (["hxg", "axg"] if xg else []))
+             + (["hst", "ast", "hs", "as"] if shots else []) + (["hxg", "axg"] if xg else []))
     return {"league": lgid, "season": cur_season, "complete": False,
             "matches_played": cur_matches, "source": current_source, "rules": cur_rules, "cards": cards, "shots": shots, "xg": xg,
             "match_columns": mcols, "matches": ml,
