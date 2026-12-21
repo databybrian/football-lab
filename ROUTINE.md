@@ -4,7 +4,7 @@ Plain steps for running and maintaining Football Lab. Run every command from the
 
 ## Weekly / Scheduled (automatic)
 
-The workflow `Update data` (`.github/workflows/update.yml`) runs via `workflow_dispatch` (triggered by `cron-job.org`—every Friday at **12:00 PM EAT / 09:00 UTC** in-season, switching to the **last Friday of the month at 12:00 PM EAT** during the off-season) and also keeps a Friday `09:00 UTC` schedule trigger as a backup.
+The workflow `Update data` (`.github/workflows/update.yml`) runs via `workflow_dispatch` only: `cron-job.org` calls it through the GitHub API every **Monday and Thursday at 03:00 UTC (06:00 EAT)** in-season, and monthly in the off-season. There is deliberately no `schedule:` in the file (see the comment at the top of `update.yml`); do not add one while the cron-job.org job exists, or the digest is sent twice.
 
 Each run:
 1. Downloads the current season from `football-data.co.uk` (with `openfootball` fallback) and rebuilds `data/*.json`.
@@ -27,6 +27,8 @@ What to look at afterwards (Actions tab, open the latest run):
     python analysis/build_data.py
     python analysis/build_targets.py
     python analysis/check_stage3.py
+    python analysis/check_discipline.py
+    python analysis/check_teamstats.py
     python analysis/matchweek_digest.py --out-dir outputs
     git status
     git add data/*.json   # includes data/digest_state.json
@@ -55,13 +57,13 @@ Add a dated event to `point_events` for that season in `config/leagues.json`:
 
 ## Off-season & new season rollover (after the last match of the finished season)
 
-1. In `cron-job.org`, switch the schedule to **monthly on the last Friday at 12:00 PM EAT** until the new season is configured.
+1. In `cron-job.org`, switch the schedule to **monthly (for example the last Monday at 03:00 UTC)** until the new season is configured.
 2. When the new season is ready in `config/leagues.json`: set `current_season` to the new season, and move the `openfootball` `seasons` range end to the new season.
 3. Delete the cached `openfootball` file for the finished season on your computer if still present: `data/raw/of/<finished season>.txt`.
 4. Add `season_overrides` or `point_events` if the rules changed, and `aliases` for newly promoted clubs.
 5. Run `build_data.py`, `build_targets.py`, and `check_stage3.py`.
 6. The pinned numbers must still pass. The snapshot group will print `INFO` lines because the season count changed: read them, then in `analysis/check_stage3.py` set `SNAP_SEASON` to the new last finished season and update the snapshot values.
-7. Commit `config/leagues.json`, `analysis/check_stage3.py`, and `data/*.json`, then switch `cron-job.org` back to **every Friday at 12:00 PM EAT**.
+7. Commit `config/leagues.json`, `analysis/check_stage3.py`, and `data/*.json`, then switch `cron-job.org` back to **Monday and Thursday at 03:00 UTC**.
 
 The page text (season range, season count, default past season, built date) comes from `data/meta.json`, so `index.html` needs no edit.
 

@@ -22,11 +22,11 @@ Pages read: https://football-data.co.uk/englandm.php, https://football-data.co.u
 
 **What the project does to stay inside that position:**
 
-- Only these columns are read: Date, Time, HomeTeam, AwayTeam, FTHG, FTAG, FTR, HTHG, HTAG, HY, AY, HR, AR (since Stage 3c; half-time scores are shown on the page and in the team card only; cards are shown in the Discipline card as plain counts and card points and feed no line of the title, top-four or relegation analysis). No odds column is ever read, and `check_stage3.py` fails if one is ever stored.
+- Only these columns are read: Date, Time, HomeTeam, AwayTeam, FTHG, FTAG, FTR, HTHG, HTAG, HY, AY, HR, AR, and since Stage 3i HST, AST, HxG, AxG (shots on target and expected goals, used only by the Team stats card; the notes file names BBC, Flashscore, ESPN Soccer, Bundesliga.de, Gazzetta.it and Football.fr as match-statistics sources but does not say which supplies which statistic, including xG) (since Stage 3c; half-time scores are shown on the page and in the team card only; cards are shown in the Discipline card as plain counts and card points and feed no line of the title, top-four or relegation analysis). No odds column is ever read, and `check_stage3.py` fails if one is ever stored.
 - If the football-data.co.uk download fails, the build uses openfootball: the same results and goals, without the card columns, and the site simply leaves the cards out.
 - Raw CSV files are never committed or uploaded: `data/raw/` is in `.gitignore`, and the Action stages only `data/*.json` and refuses to commit anything else.
 - The published JSON holds cumulative points and goal difference per club per game, a compact list of the match fields above and the card totals, not their files.
-- football-data.co.uk is credited in the page, the share cards, the Discipline card and the README.
+- football-data.co.uk is credited in the page, the share cards, the Discipline card, the Team stats card and the README.
 - Cards (Stage 3h): HY, AY, HR and AR are counts per club per match. A second-yellow dismissal is recorded as one red card and the player's first yellow is not counted; this was checked against the match report of Everton 1-0 Ipswich (19 September 2026): Ipswich show 1 yellow and 1 red, and the report has Fatawu's two yellows plus Flemming's yellow. Cards are as shown in the match: a later appeal (for example the overturned red in Liverpool 4-0 Manchester United, 22 November 2026) does not change the counts. The data hold no player, minute or reason, so none is shown.
 
 **Cleanup done on 14 December 2026:** an earlier commit had tracked `data/raw/current/E0.csv`, an original file that includes odds columns. It was removed from tracking; see GIT-STEPS.md for the optional history purge.

@@ -43,8 +43,12 @@ h1.top{margin:0 0 4px;font-size:26px}
 .tabs button,.seg button,.btn{min-height:44px;border-radius:3px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;padding:0 14px;cursor:pointer}
 .tabs button{flex:1}
 .tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--g);color:var(--chip);border-color:var(--g);font-weight:600}
+#prevkind button[data-k=teamstats]{border-color:#9f3a4a;color:#fb7185}
+#prevkind button[data-k=teamstats][aria-pressed=true]{background:#fb7185;color:#2a0a10;border-color:#fb7185;font-weight:700}
 #prevkind button[data-k=discipline]{border-color:#8a6d0a;color:#f2c200}
 #prevkind button[data-k=discipline][aria-pressed=true]{background:#f2c200;color:#1a1400;border-color:#f2c200;font-weight:700}
+#prevkind button[data-k=share]{border-color:#7c5cbf;color:#c9bdf0}
+#prevkind button[data-k=share][aria-pressed=true]{background:#a78bfa;color:#1a1330;border-color:#a78bfa;font-weight:700}
 .btn.primary{background:var(--g);color:var(--chip);border-color:var(--g);font-weight:600}
 .btn:disabled{opacity:.4;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -237,6 +241,15 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
 .card .lastm{font-size:1em;background:var(--pl-d)} .card .cardsline,.card .form{font-size:1em;margin:.2em 0}
 .card.wide .ccol.r.tinfo{align-items:stretch;justify-content:flex-start}
 
+/* team stats card (this season) */
+.ts-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5em}
+.ts-sec{display:grid;grid-template-columns:1fr auto auto;column-gap:.7em;row-gap:.15em;align-items:baseline;border-top:1px solid var(--pl-line);padding-top:.3em}
+.ts-sec.nol{grid-template-columns:1fr auto}
+.ts-h{font-weight:700;color:#fb7185}
+.ts-c{font-size:.75em;color:var(--muted);text-align:right}
+.ts-l{font-size:.92em;min-width:0}
+.ts-v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ts-g{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.92em}
 /* discipline card (this season) */
 .dc-id{display:flex;align-items:center;gap:.6em;min-width:0}
 .dc-disc{flex:none;width:2em;height:2em;border-radius:50%;background:var(--pl-d);border:.1em solid var(--pl);color:var(--pl-t);font-weight:800;font-size:1.5em;display:flex;align-items:center;justify-content:center;line-height:1}
@@ -298,6 +311,7 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
     <p><b>Needed pace.</b> The lines are read at the last game of the season. The pace is the points still needed to reach that line, spread over the games left. It is arithmetic, not a forecast.</p>
     <p><b>Table places.</b> In the current season, places are exact: points, then goal difference, then goals scored (head-to-head is not modelled). In past seasons the game-by-game data holds points only, so clubs level on points share a range of places, such as 5th to 7th. Final positions use goal difference, then goals scored; a ‡ marks a team that finished level on points with a club on the other side of a cutoff, so its side was decided by that tie-breaker.</p>
     <p><b>Similar past cases.</b> Past team-seasons matched by points total or overlapping table position after the same number of games. We show how many reached the outcome, a 95% Wilson score interval (E. B. Wilson, 1927) and a warning when the group is small.</p>
+    <p><b>Team stats card (this season).</b> Goals, shots on target, xG and the half-time record are counted from this season’s results. Goals per shot on target is a ratio. xG is the expected-goals figure supplied by football-data.co.uk, whose notes do not name the model. Goals minus xG below 0 means fewer goals than the chances suggest. It describes the season so far and says nothing about what will happen.</p>
     <p><b>Discipline card (this season).</b> Card points: yellow = 1, red = 3, as recorded by football-data.co.uk. A second-yellow dismissal is recorded as one red, and the player’s first yellow is not counted. Cards are as shown in the match; later appeals are not applied. The chart shows each club’s cumulative card points divided by its games played, at each game number, against the league average and the fewest and most of any club at that game number; the axis stops at 4.0, so early spikes above it are cut off. It describes what happened and says nothing about what will happen.</p>
     <p id="rulesline"></p>
     <p id="srcline"></p>
@@ -352,11 +366,12 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
     <p class="hint" id="qhint" style="margin:6px 0 0"></p>
   </div>
   <p class="msg" id="zipmsg" aria-live="polite"></p>
-  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions, the team card (table slice, last match, form and fixtures) and the discipline card (cards, chart, last five games) in one zip of PNGs. The team and discipline cards are for this season only, and the discipline card needs card data. Use the buttons below to preview, save or copy the team card, the discipline card or the share card on its own.</p>
+  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions, the team card (table slice, last match, form and fixtures) the discipline card (cards, chart, last five games) and the team stats card (goals, shots, xG, half-time record) in one zip of PNGs. The team and discipline cards are for this season only, and the discipline card needs card data. Use the buttons below to preview, save or copy the team card, the discipline card or the reality check card on its own.</p>
   <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
     <button data-k="table" aria-pressed="true">Team card</button>
     <button data-k="discipline" aria-pressed="false">Discipline card</button>
-    <button data-k="share" aria-pressed="false">Share card</button>
+    <button data-k="teamstats" aria-pressed="false">Team stats card</button>
+    <button data-k="share" aria-pressed="false">Reality check card</button>
   </div>
   <div class="cardwrap" id="cardwrap" style="margin-top:8px"><div class="scaler" id="scaler"><div class="card wide" id="card"></div></div></div>
   <div class="row" style="margin-top:10px">
@@ -1051,7 +1066,7 @@ function scaleCard(){
   wrap.style.height=Math.ceil(h*k)+"px";
 }
 let PK="table";
-function curKind(){return state.mode==="current"&&PK==="table"?"table":state.mode==="current"&&PK==="discipline"&&discOK()?"discipline":"share"}
+function curKind(){return state.mode==="current"&&PK==="table"?"table":state.mode==="current"&&PK==="discipline"&&discOK()?"discipline":state.mode==="current"&&PK==="teamstats"&&tsOK()?"teamstats":"share"}
 function renderCard(S){
   const card=$("#card");
   card.className="card "+state.size;
@@ -1225,6 +1240,77 @@ function discCardHTML(S,size){
   if(size==="wide")return head+'<div class="cmain"><div class="dc-l">'+idb+cardsb+rankb+fig+'</div><div class="dc-r2">'+chart+tiles+"</div></div>"+note;
   return head+'<div class="cmain">'+idb+cardsb+rankb+chart+fig+tiles+"</div>"+note;
 }
+/* ---------------- team stats card (this season only) ----------------
+   Per club, from the match list: goals, shots on target and xG (xG and xGA as supplied by football-data.co.uk; the file does not name the model),
+   and the half-time record. Shot rows need CUR.shots, the xG block needs CUR.xg; both are only set when every match has the values. */
+function tsOK(){const a=mcol("hthg"),b=mcol("htag");return !!(CUR&&CUR.matches&&CUR.matches.length&&a>=0&&b>=0&&CUR.matches.every(m=>m[a]!=null&&m[b]!=null))}
+function tsPts(f,a){return f>a?3:f===a?1:0}
+function tsSigned(x,d){const t=Math.abs(x).toFixed(d);return parseFloat(t)===0?t:(x>0?"+":MINUS)+t}
+function tsLeague(){
+  if(CUR.tsLg)return CUR.tsLg;
+  const L=CUR.matches,n2=2*L.length,sh=!!CUR.shots&&mcol("hst")>=0,xg=!!CUR.xg&&mcol("hxg")>=0;
+  let g=0,sot=0,x=0;
+  L.forEach(m=>{g+=m[4]+m[5];if(sh)sot+=m[mcol("hst")]+m[mcol("ast")];if(xg)x+=m[mcol("hxg")]+m[mcol("axg")]});
+  return CUR.tsLg={g:g/n2,sot:sot/n2,xg:x/n2,conv:sot?g/sot:0};
+}
+function tsData(team){
+  if(!tsOK())return null;
+  const ms=teamMatches(team);if(!ms.length)return null;
+  const iH=mcol("hthg"),iA=mcol("htag"),sh=!!CUR.shots&&mcol("hst")>=0,xg=!!CUR.xg&&mcol("hxg")>=0;
+  const g=ms.map(m=>{const h=m[2]===team;return {gf:h?m[4]:m[5],ga:h?m[5]:m[4],hf:h?m[iH]:m[iA],ha:h?m[iA]:m[iH],
+    sot:sh?m[mcol(h?"hst":"ast")]:0,sota:sh?m[mcol(h?"ast":"hst")]:0,xg:xg?m[mcol(h?"hxg":"axg")]:0,xga:xg?m[mcol(h?"axg":"hxg")]:0}});
+  const P=g.length,sum=k=>g.reduce((a,z)=>a+z[k],0),T={P,gf:sum("gf"),ga:sum("ga"),sot:sum("sot"),sota:sum("sota"),xg:sum("xg"),xga:sum("xga")};
+  T.fts=g.filter(z=>z.gf===0).length;T.cs=g.filter(z=>z.ga===0).length;
+  const beh=g.filter(z=>z.hf<z.ha),ahd=g.filter(z=>z.hf>z.ha);
+  T.behN=beh.length;T.behPts=beh.reduce((a,z)=>a+tsPts(z.gf,z.ga),0);
+  T.ahdN=ahd.length;T.ahdLost=ahd.reduce((a,z)=>a+3-tsPts(z.gf,z.ga),0);T.held=ahd.filter(z=>z.gf>z.ga).length;
+  T.s1=g.reduce((a,z)=>a+z.hf,0);T.c1=g.reduce((a,z)=>a+z.ha,0);T.s2=T.gf-T.s1;T.c2=T.ga-T.c1;
+  const L=tsLeague(),pg=v=>dc2(v/P),gm=T.gf-T.xg,am=T.ga-T.xga,lgm=tsSigned(L.g-L.xg,2),gms=n=>n+(n===1?" game":" games");
+  const small=(n,t)=>n<5?t+"\u2020":t;
+  const rows={
+    gf:["Goals (per game)",T.gf+" ("+pg(T.gf)+")",dc2(L.g)],
+    sot:["Shots on target per game",pg(T.sot),dc2(L.sot)],
+    conv:["Goals per shot on target",T.sot?dc2(T.gf/T.sot):"n/a",dc2(L.conv)],
+    fts:["Failed to score",T.fts+" of "+P,""],
+    ga:["Goals conceded (per game)",T.ga+" ("+pg(T.ga)+")",dc2(L.g)],
+    cs:["Clean sheets",T.cs+" of "+P,""],
+    sota:["Shots on target against per game",pg(T.sota),dc2(L.sot)],
+    xg:["xG for per game",pg(T.xg),dc2(L.xg)],
+    xga:["xG against per game",pg(T.xga),dc2(L.xg)],
+    gmx:["Goals minus xG (per game)",tsSigned(gm,1)+" ("+tsSigned(gm/P,2)+")",lgm],
+    amx:["Conceded minus xGA (per game)",tsSigned(am,1)+" ("+tsSigned(am/P,2)+")",lgm],
+    beh:["Points won when behind at half-time",small(T.behN,T.behPts+" from "+gms(T.behN)),""],
+    ahd:["Points dropped when ahead at half-time",small(T.ahdN,T.ahdLost+" from "+gms(T.ahdN)),""],
+    held:["Half-time leads held",small(T.ahdN,T.held+" of "+T.ahdN),""],
+    sc:["Scored, 1st / 2nd half",T.s1+" / "+T.s2,""],
+    co:["Conceded, 1st / 2nd half",T.c1+" / "+T.c2,""]};
+  const pick=ks=>ks.filter(k=>!(sh===false&&["sot","conv","sota"].includes(k))).map(k=>({k,l:rows[k][0],v:rows[k][1],g:rows[k][2]}));
+  return {team,games:P,T,rows,small:T.behN<5||T.ahdN<5,sec:{
+    attack:pick(["gf","sot","conv","fts"]),defence:pick(["ga","cs","sota"]),chances:xg?pick(["xg","xga","gmx","amx"]):[],
+    state:pick(["beh","ahd","held"]),halves:pick(["sc","co"])}};
+}
+function tsSec(title,rows,lg){
+  if(!rows.length)return "";
+  let h='<div class="ts-sec'+(lg?"":" nol")+'"><div class="ts-h">'+esc(title)+"</div>"+(lg?'<div class="ts-c">Club</div><div class="ts-c">League avg</div>':'<div class="ts-c"></div>');
+  rows.forEach(r=>{h+='<div class="ts-l">'+esc(r.l)+'</div><div class="ts-v" data-k="'+r.k+'">'+esc(r.v)+"</div>"+(lg?'<div class="ts-g"'+(r.g?' data-k="'+r.k+'-lg"':"")+">"+esc(r.g)+"</div>":"")});
+  return h+"</div>";
+}
+function tsCardHTML(S,size){
+  const D=tsData(S.team);
+  const head='<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>Team stats \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+(D?D.games:S.maxN)+" games</span></div>";
+  if(!D)return head+'<div class="cmain"><div class="csim">No stats for this club yet.</div></div>';
+  const G=D.games,sq=size==="square",sec=D.sec;
+  const idb='<div class="dc-id"><span class="dc-disc" aria-hidden="true">'+esc(D.team.charAt(0))+'</span><div><div class="cteam">'+esc(D.team)+'</div><div class="cpts">'+G+(G===1?" game":" games")+"</div></div></div>";
+  const A=tsSec("Attack",sec.attack,true),Df=tsSec("Defence",sq?sec.defence.filter(r=>r.k!=="sota"):sec.defence,true),C=tsSec("Chances (xG)",sec.chances,true),
+    St=tsSec("Game state",sec.state,false),Hv=sq?"":tsSec("Goals by half",sec.halves,false);
+  const notes=[];
+  if(sec.chances.length)notes.push("xG is expected goals as supplied by football-data.co.uk; the file does not name the model. Goals minus xG below 0 means fewer goals than the chances suggest.");
+  if(D.small)notes.push("\u2020 Small sample: under 5 games.");
+  if(G<10)notes.push("Early season: "+G+(G===1?" game":" games")+" played, so per-game figures swing with single matches.");
+  const note='<div class="cbot"><div class="dc-note">'+notes.map(esc).join("<br>")+(notes.length?"<br>":"")+FOOT_SRC+"</div></div>";
+  if(size==="wide")return head+'<div class="cmain"><div class="ts-col">'+idb+A+Df+Hv+'</div><div class="ts-col">'+C+St+"</div></div>"+note;
+  return head+'<div class="cmain">'+idb+A+Df+C+St+Hv+"</div>"+note;
+}
 function htmlFor(kind,S,size){
   if(kind==="chart")return chartCardHTML(S,size);
   if(kind==="readout")return readoutCardHTML(S,size);
@@ -1232,6 +1318,7 @@ function htmlFor(kind,S,size){
   if(kind==="whatif")return whatIfCardHTML(S,size);
   if(kind==="table")return tableCardHTML(S,size);
   if(kind==="discipline")return discCardHTML(S,size);
+  if(kind==="teamstats")return tsCardHTML(S,size);
   return cardHTML(S,size);
 }
 /* Export quality. The card is laid out at 640x360 (wide) or 360 wide (square, 4:5, story); the scale turns that into pixels.
@@ -1287,7 +1374,7 @@ async function saveAll(){
   const msg=$("#zipmsg"),S=lastS;
   if(!S)return;
   lockSave(true);
-  const kinds=["chart"].concat(S.wiDef?["whatif"]:[],["readout","finish"],S.mode==="current"?["table"]:[],S.mode==="current"&&discOK()?["discipline"]:[]);
+  const kinds=["chart"].concat(S.wiDef?["whatif"]:[],["readout","finish"],S.mode==="current"?["table"]:[],S.mode==="current"&&discOK()?["discipline"]:[],S.mode==="current"&&tsOK()?["teamstats"]:[]);
   try{
     if(typeof JSZip==="undefined")throw new Error("the zip library did not load");
     const zip=new JSZip();
@@ -1323,6 +1410,7 @@ function render(){
   renderCard(S);
   const tb=$("#prevkind button[data-k=table]");tb.hidden=state.mode!=="current";
   const db=$("#prevkind button[data-k=discipline]");db.hidden=!(state.mode==="current"&&discOK());
+  $("#prevkind button[data-k=teamstats]").hidden=!(state.mode==="current"&&tsOK());
   $$("#prevkind button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===curKind()));
   if(state.mode==="past"){
     const r=S.rec,fl=((TGT.tie_flags[S.season]||{})[S.team])||[];
