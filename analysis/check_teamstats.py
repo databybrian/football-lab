@@ -43,6 +43,47 @@ def league(cur, c):
         if cur.get("xg"): x += m[c["hxg"]] + m[c["axg"]]
     return g / n2, sot / n2, x / n2, (g / sot * 100 if sot else 0), (sot / shots * 100 if shots else 0)
 
+def ordinal(n):
+    v = n % 100
+    return f"{n}{'th' if 10 <= v <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+def rates(cur, c):
+    """Per-game goals for/against and xG for/against, every club (plain left-to-right sums, as the page)."""
+    out = {}
+    for r in cur["table"]:
+        g = club_rows(cur, c, r["team"]); P = len(g)
+        t = dict(gf=0, ga=0, xg=0.0, xga=0.0)
+        for z in g:
+            for k in t: t[k] += z[k]
+        out[r["team"]] = {k: v / P for k, v in t.items()}
+    return out
+
+def rank(R, team, k, high_best):
+    v = R[team][k]; better = worse = 0; tie = False
+    for t, d in R.items():
+        if t == team: continue
+        u = d[k]
+        if u == v: tie = True
+        elif (u > v) if high_best else (u < v): better += 1
+        else: worse += 1
+    return dict(n=better + 1, better=better, worse=worse, tie=tie, txt=("=" if tie else "") + ordinal(better + 1))
+
+XD, FIN = 0.25, 0.10  # strong/poor chances at +/-0.25 xG difference per game; finishing in line within +/-0.10 a game
+
+def story(cur, c, team, P, gf, xg, xga, R):
+    xd = (xg - xga) / P
+    lab = "strong" if xd >= XD else "poor" if xd <= -XD else "relatively balanced"
+    rx, rxa, rga = rank(R, team, "xg", True), rank(R, team, "xga", False), rank(R, team, "ga", False)
+    s1 = f"Chances are {lab}: {fx(xg/P,2)} xG for and {fx(xga/P,2)} against ({rx['txt']} and {rxa['txt']})."
+    j = "Joint " if rga["tie"] else ""
+    if rga["better"] == 0: s2 = j + ("fewest" if rga["tie"] else "Fewest") + " goals conceded in the league."
+    elif rga["worse"] == 0: s2 = j + ("most" if rga["tie"] else "Most") + " goals conceded in the league."
+    elif rga["n"] <= 6: s2 = "Defence is among the league\u2019s best."
+    else: s2 = f"Goals conceded rank {rga['txt']}."
+    f = (gf - xg) / P
+    s3 = "Finishing is in line with xG." if abs(f) < FIN else "Scoring above the xG estimate." if f > 0 else "Scoring below the xG estimate."
+    return f"{s1} {s2} {s3}"
+
 def stats(cur, c, team):
     g = club_rows(cur, c, team); P = len(g)
     def S(k):  # plain left-to-right addition, as the page does (Python 3.12 sum() is compensated and can differ in the last digit)
@@ -54,6 +95,7 @@ def stats(cur, c, team):
     beh = [z for z in g if z["hf"] < z["ha"]]; ahd = [z for z in g if z["hf"] > z["ha"]]
     s1 = S("hf"); c1 = S("ha")
     lg, lsot, lxg, lconv, lacc = league(cur, c)
+    R = rates(cur, c)
     pts_ = lambda n: f"{n} pt" + ("" if n == 1 else "s")
     cls = lambda x, bad_pos: "" if abs(x / P) < 0.10 else ("pos" if (x / P > 0) != bad_pos else "neg")
     gm, am = gf - S("xg"), ga - S("xga"); lgm = lg - lxg
@@ -72,8 +114,11 @@ def stats(cur, c, team):
                   "sota": fx(S("sota")/P, 2), "sota-lg": fx(lsot, 2)})
     if cur.get("xg"):
         r.update({"xg": fx(S("xg")/P, 2), "xg-lg": fx(lxg, 2), "xga": fx(S("xga")/P, 2), "xga-lg": fx(lxg, 2),
-                  "gmx": f"{sg(gm,1)} ({sg(gm/P,2)})", "gmx-lg": sg(lgm, 2), "gmx-c": cls(gm, False), "amx-c": cls(am, True),
+                  "story": story(cur, c, team, P, gf, S("xg"), S("xga"), R),
+                  "rk-xg": rank(R, team, "xg", True)["txt"], "rk-xga": rank(R, team, "xga", False)["txt"],
+                  "amx-c": cls(am, True),
                   "amx": f"{sg(am,1)} ({sg(am/P,2)})", "amx-lg": sg(lgm, 2)})
+    r["rk-gf"] = rank(R, team, "gf", True)["txt"]; r["rk-ga"] = rank(R, team, "ga", False)["txt"]
     return r
 
 if __name__ == "__main__":
