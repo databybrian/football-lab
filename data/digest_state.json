@@ -1,44 +1,44 @@
 {
- "matches_played": 150,
+ "matches_played": 160,
  "pace_basis": "season",
  "season": "2026-27",
  "teams": {
   "Arsenal": {
    "lens": "title",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": true,
-   "pts": 34,
+   "pts": 37,
    "rank": 1,
    "runs": {
     "lose_run": 0,
-    "unbeaten": 10,
-    "win_run": 1,
+    "unbeaten": 11,
+    "win_run": 2,
     "winless": 0
    },
-   "share": 0.2963,
-   "share_n": 27,
+   "share": 0.381,
+   "share_n": 21,
    "status": {
     "rel": "ok",
-    "title": "mid",
+    "title": "good",
     "top4": "good"
    }
   },
   "Aston Villa": {
    "lens": "top4",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": false,
-   "pts": 22,
-   "rank": 9,
+   "pts": 25,
+   "rank": 7,
    "runs": {
     "lose_run": 0,
-    "unbeaten": 11,
-    "win_run": 1,
+    "unbeaten": 12,
+    "win_run": 2,
     "winless": 0
    },
-   "share": 0.1023,
-   "share_n": 88,
+   "share": 0.163,
+   "share_n": 92,
    "status": {
     "rel": "ok",
     "title": "mid",
@@ -48,60 +48,60 @@
   "Bournemouth": {
    "lens": "top4",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": false,
-   "pts": 22,
+   "pts": 23,
    "rank": 11,
    "runs": {
-    "lose_run": 2,
-    "unbeaten": 0,
+    "lose_run": 0,
+    "unbeaten": 1,
     "win_run": 0,
-    "winless": 3
+    "winless": 4
    },
-   "share": 0.1023,
-   "share_n": 88,
+   "share": 0.0556,
+   "share_n": 108,
    "status": {
     "rel": "ok",
-    "title": "mid",
+    "title": "nr",
     "top4": "mid"
    }
   },
   "Brentford": {
    "lens": "top4",
    "mid": false,
-   "played": 15,
-   "proj_ok": true,
+   "played": 16,
+   "proj_ok": false,
    "pts": 25,
-   "rank": 5,
+   "rank": 6,
    "runs": {
-    "lose_run": 0,
-    "unbeaten": 5,
-    "win_run": 1,
-    "winless": 0
+    "lose_run": 1,
+    "unbeaten": 0,
+    "win_run": 0,
+    "winless": 1
    },
-   "share": 0.2381,
-   "share_n": 84,
+   "share": 0.163,
+   "share_n": 92,
    "status": {
     "rel": "ok",
     "title": "mid",
-    "top4": "good"
+    "top4": "mid"
    }
   },
   "Brighton & Hove Albion": {
-   "lens": "top4",
+   "lens": "title",
    "mid": false,
-   "played": 15,
-   "proj_ok": true,
-   "pts": 27,
+   "played": 16,
+   "proj_ok": false,
+   "pts": 30,
    "rank": 3,
    "runs": {
     "lose_run": 0,
-    "unbeaten": 3,
-    "win_run": 1,
+    "unbeaten": 4,
+    "win_run": 2,
     "winless": 0
    },
-   "share": 0.3824,
-   "share_n": 68,
+   "share": 0.0577,
+   "share_n": 52,
    "status": {
     "rel": "ok",
     "title": "mid",
@@ -111,39 +111,39 @@
   "Chelsea": {
    "lens": "top4",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": false,
    "pts": 23,
-   "rank": 8,
+   "rank": 10,
    "runs": {
-    "lose_run": 0,
-    "unbeaten": 3,
+    "lose_run": 1,
+    "unbeaten": 0,
     "win_run": 0,
-    "winless": 1
+    "winless": 2
    },
-   "share": 0.0769,
-   "share_n": 91,
+   "share": 0.0556,
+   "share_n": 108,
    "status": {
     "rel": "ok",
-    "title": "mid",
+    "title": "nr",
     "top4": "mid"
    }
   },
   "Coventry City": {
    "lens": "rel",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": false,
-   "pts": 15,
+   "pts": 16,
    "rank": 15,
    "runs": {
-    "lose_run": 2,
-    "unbeaten": 0,
+    "lose_run": 0,
+    "unbeaten": 1,
     "win_run": 0,
-    "winless": 2
+    "winless": 3
    },
-   "share": 0.2326,
-   "share_n": 86,
+   "share": 0.2333,
+   "share_n": 90,
    "status": {
     "rel": "ok",
     "title": "nr",
@@ -153,18 +153,18 @@
   "Crystal Palace": {
    "lens": "rel",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": false,
-   "pts": 11,
-   "rank": 20,
+   "pts": 12,
+   "rank": 18,
    "runs": {
     "lose_run": 0,
-    "unbeaten": 2,
-    "win_run": 1,
-    "winless": 0
+    "unbeaten": 3,
+    "win_run": 0,
+    "winless": 1
    },
-   "share": 0.5484,
-   "share_n": 62,
+   "share": 0.6,
+   "share_n": 65,
    "status": {
     "rel": "z60",
     "title": "nr",
@@ -174,18 +174,18 @@
   "Everton": {
    "lens": "rel",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": true,
    "pts": 18,
-   "rank": 13,
+   "rank": 14,
    "runs": {
-    "lose_run": 1,
+    "lose_run": 2,
     "unbeaten": 0,
     "win_run": 0,
-    "winless": 5
+    "winless": 6
    },
-   "share": 0.082,
-   "share_n": 122,
+   "share": 0.1222,
+   "share_n": 90,
    "status": {
     "rel": "ok",
     "title": "nr",
@@ -195,20 +195,20 @@
   "Fulham": {
    "lens": "rel",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": false,
    "pts": 13,
-   "rank": 16,
+   "rank": 17,
    "runs": {
-    "lose_run": 1,
+    "lose_run": 2,
     "unbeaten": 0,
     "win_run": 0,
-    "winless": 7
+    "winless": 8
    },
-   "share": 0.4111,
-   "share_n": 90,
+   "share": 0.4675,
+   "share_n": 77,
    "status": {
-    "rel": "ok",
+    "rel": "z60",
     "title": "nr",
     "top4": "nr"
    }
@@ -216,18 +216,18 @@
   "Hull City": {
    "lens": "top4",
    "mid": false,
-   "played": 15,
-   "proj_ok": true,
+   "played": 16,
+   "proj_ok": false,
    "pts": 24,
-   "rank": 6,
+   "rank": 9,
    "runs": {
-    "lose_run": 0,
-    "unbeaten": 5,
-    "win_run": 2,
-    "winless": 0
+    "lose_run": 1,
+    "unbeaten": 0,
+    "win_run": 0,
+    "winless": 1
    },
-   "share": 0.1429,
-   "share_n": 84,
+   "share": 0.0761,
+   "share_n": 92,
    "status": {
     "rel": "ok",
     "title": "mid",
@@ -237,18 +237,18 @@
   "Ipswich Town": {
    "lens": "rel",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": false,
    "pts": 12,
-   "rank": 18,
+   "rank": 19,
    "runs": {
-    "lose_run": 3,
+    "lose_run": 4,
     "unbeaten": 0,
     "win_run": 0,
-    "winless": 9
+    "winless": 10
    },
-   "share": 0.4937,
-   "share_n": 79,
+   "share": 0.6,
+   "share_n": 65,
    "status": {
     "rel": "z60",
     "title": "nr",
@@ -258,39 +258,39 @@
   "Leeds United": {
    "lens": "top4",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": true,
-   "pts": 24,
-   "rank": 7,
+   "pts": 27,
+   "rank": 5,
    "runs": {
     "lose_run": 0,
-    "unbeaten": 2,
-    "win_run": 0,
-    "winless": 1
+    "unbeaten": 3,
+    "win_run": 1,
+    "winless": 0
    },
-   "share": 0.1429,
-   "share_n": 84,
+   "share": 0.3056,
+   "share_n": 72,
    "status": {
     "rel": "ok",
     "title": "mid",
-    "top4": "mid"
+    "top4": "good"
    }
   },
   "Liverpool": {
    "lens": "top4",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": true,
-   "pts": 26,
+   "pts": 29,
    "rank": 4,
    "runs": {
     "lose_run": 0,
-    "unbeaten": 1,
-    "win_run": 0,
-    "winless": 2
+    "unbeaten": 2,
+    "win_run": 1,
+    "winless": 0
    },
-   "share": 0.3766,
-   "share_n": 77,
+   "share": 0.4746,
+   "share_n": 59,
    "status": {
     "rel": "ok",
     "title": "mid",
@@ -300,18 +300,18 @@
   "Manchester City": {
    "lens": "title",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": false,
-   "pts": 28,
+   "pts": 31,
    "rank": 2,
    "runs": {
     "lose_run": 0,
-    "unbeaten": 5,
-    "win_run": 0,
-    "winless": 2
+    "unbeaten": 6,
+    "win_run": 1,
+    "winless": 0
    },
-   "share": 0.0909,
-   "share_n": 55,
+   "share": 0.1282,
+   "share_n": 39,
    "status": {
     "rel": "ok",
     "title": "mid",
@@ -321,18 +321,18 @@
   "Manchester United": {
    "lens": "rel",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": false,
    "pts": 11,
-   "rank": 19,
+   "rank": 20,
    "runs": {
-    "lose_run": 1,
+    "lose_run": 2,
     "unbeaten": 0,
     "win_run": 0,
-    "winless": 1
+    "winless": 2
    },
-   "share": 0.5484,
-   "share_n": 62,
+   "share": 0.7,
+   "share_n": 50,
    "status": {
     "rel": "z60",
     "title": "nr",
@@ -342,18 +342,18 @@
   "Newcastle United": {
    "lens": "top4",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": false,
-   "pts": 22,
-   "rank": 10,
+   "pts": 25,
+   "rank": 8,
    "runs": {
     "lose_run": 0,
-    "unbeaten": 1,
-    "win_run": 1,
+    "unbeaten": 2,
+    "win_run": 2,
     "winless": 0
    },
-   "share": 0.1023,
-   "share_n": 88,
+   "share": 0.163,
+   "share_n": 92,
    "status": {
     "rel": "ok",
     "title": "mid",
@@ -363,18 +363,18 @@
   "Nottingham Forest": {
    "lens": "rel",
    "mid": false,
-   "played": 15,
-   "proj_ok": false,
-   "pts": 15,
-   "rank": 14,
+   "played": 16,
+   "proj_ok": true,
+   "pts": 18,
+   "rank": 13,
    "runs": {
     "lose_run": 0,
-    "unbeaten": 4,
-    "win_run": 0,
-    "winless": 3
+    "unbeaten": 5,
+    "win_run": 1,
+    "winless": 0
    },
-   "share": 0.2326,
-   "share_n": 86,
+   "share": 0.1222,
+   "share_n": 90,
    "status": {
     "rel": "ok",
     "title": "nr",
@@ -384,18 +384,18 @@
   "Sunderland": {
    "lens": "rel",
    "mid": false,
-   "played": 15,
+   "played": 16,
    "proj_ok": false,
-   "pts": 13,
-   "rank": 17,
+   "pts": 14,
+   "rank": 16,
    "runs": {
     "lose_run": 0,
-    "unbeaten": 2,
+    "unbeaten": 3,
     "win_run": 0,
-    "winless": 1
+    "winless": 2
    },
-   "share": 0.4111,
-   "share_n": 90,
+   "share": 0.3288,
+   "share_n": 73,
    "status": {
     "rel": "ok",
     "title": "nr",
@@ -405,18 +405,18 @@
   "Tottenham Hotspur": {
    "lens": "rel",
    "mid": true,
-   "played": 15,
+   "played": 16,
    "proj_ok": true,
    "pts": 20,
    "rank": 12,
    "runs": {
-    "lose_run": 1,
+    "lose_run": 2,
     "unbeaten": 0,
     "win_run": 0,
-    "winless": 3
+    "winless": 4
    },
-   "share": 0.0427,
-   "share_n": 117,
+   "share": 0.0467,
+   "share_n": 107,
    "status": {
     "rel": "ok",
     "title": "nr",
