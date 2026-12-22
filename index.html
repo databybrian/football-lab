@@ -45,9 +45,9 @@ h1.top{margin:0 0 4px;font-size:26px}
 .tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--g);color:var(--chip);border-color:var(--g);font-weight:600}
 #prevkind button[data-k=season]{border-color:#1d6f96;color:#38bdf8}
 #prevkind button[data-k=season][aria-pressed=true]{background:#38bdf8;color:#04202e;border-color:#38bdf8;font-weight:700}
-.ss-sec{border:1px solid var(--pl-line);border-left:4px solid #a78bfa;border-radius:8px;padding:.25em .55em;line-height:1.25;background:rgba(255,255,255,.03)}
+.ss-sec{border:1px solid var(--pl-line);border-radius:8px;padding:.25em .55em;line-height:1.25;background:rgba(255,255,255,.03)}
 .ss-h{font-weight:700;color:#c9bdf0}
-.ss-where{border-left-color:#38bdf8}.ss-where .ss-h{color:#38bdf8}
+.ss-where .ss-h{color:#38bdf8}
 .ss-big{font-size:1.25em}
 .ss-hero{font-size:1.45em}.ss-hero b{color:#5eead4}
 .ss-bar{position:relative;height:.65em;background:#243040;border-radius:4px;margin:.3em 0 2.3em}
@@ -1388,7 +1388,7 @@ function tsData(team){
   return out;
 }
 function tsCardHTML(S,size){
-  const D=past?null:tsData(S.team);
+  const D=tsData(S.team);
   const head=cardHead("Team stats",D?D.games:S.maxN);
   if(!D)return head+'<div class="cmain"><div class="csim">No stats for this club yet.</div></div>';
   const G=D.games,OF=CUR.table.length,rk=D.rk,R=D.rows,T=D.T,sh=!!CUR.shots&&mcol("hst")>=0;
@@ -1416,6 +1416,16 @@ function tsCardHTML(S,size){
   return head+'<div class="cmain col">'+idb+story+'<div class="ts-row">'+att+def+xg+"</div>"+extra+"</div>"+note;
 }
 function cardHead(title,games){return '<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>'+title+' \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+games+" games</span></div>"}
+/* what the season-long total would mean against the two lines at the last game */
+function paceLabel(lens,tot,E){
+  if(lens==="rel")return E.floor>=0&&tot<=E.floor?"relegation pace":E.line60>=0&&tot<=E.line60?"relegation battle":"safe pace";
+  const g=lens==="title"?"title":"top-four";
+  return E.line60>=0&&tot>=E.line60?g+" pace":tot>E.floor?g+" chase":"short of "+(lens==="title"?"the title":"top four");
+}
+function paceTone(l){
+  const c=l==="relegation pace"?"#ffb4b4":/battle|chase/.test(l)?"#fcd34d":/^short/.test(l)?"#d7e0ec":"";
+  return c?' style="color:'+c+'"':"";
+}
 function seasonCardHTML(S,size){
   const past=S.mode==="past",n=past?S.n:S.maxN,N=S.N,left=N-n,pts=S.path[n-1],rel=S.lens==="rel",goal=LENS[S.lens].goal;
   const V=Object.assign({},S,{n,pts,tn:past?"past":"now"}),L=lensLine(S.lens,n),g=gapInfo(S.lens,pts,L),E=lensLine(S.lens,N);
@@ -1427,7 +1437,7 @@ function seasonCardHTML(S,size){
   else where=g.cls==="good"?"at or above the 60% line: at least 6 in 10 past teams on this many points or more went on to "+goal+".":g.z6?"between the two lines: above the floor, short of the 60% line.":"above the floor line.";
   if(past)where=where.replace("inside the","They were inside the").replace("stayed up.","went on to stay up.").replace(/^They were inside/,"inside");
   const ms=past?[]:teamMatches(S.team);let gf=0,ga=0;ms.forEach(m=>{const h=m[2]===S.team;gf+=h?m[4]:m[5];ga+=h?m[5]:m[4]});
-  const D=tsData(S.team);
+  const D=past?null:tsData(S.team);
   let how=gf+(gf===1?" goal":" goals")+" scored, "+ga+" conceded.";
   if(D&&D.T.behN){const k=D.T.behN;how+=" "+(D.T.behPts?ptsW(D.T.behPts):"No points")+" from the "+k+(k===1?" game":" games")+" they trailed in at half-time."}
   const box=(c,t,x)=>'<div class="ss-sec ss-'+c+'"><div class="ss-h">'+t+"</div>"+x+"</div>";
@@ -1445,7 +1455,7 @@ function seasonCardHTML(S,size){
       const m=(a+b)/2;return mark(a,"ss-fl")+mark(b,"ss-60")+'<span class="ss-lb" style="left:'+pos(m)+";transform:translateX(-"+pos(m)+')">'+fl+" "+a+" \u00b7 60% line "+b+"</span>"})()+'</div><div class="ss-key"><span class="ss-k1"></span>Points '+(past?"then":"now")+' <span class="ss-k2"></span>Added at this pace</div>';
     let when="";
     if(mi){const f=mi.fx;when=" From "+(f?"matchday "+f.gw+" (around "+f.when+", "+(f.ha==="H"?"at home to ":"away to ")+f.opp+")":"game "+mi.g)+", that pace stays "+mi.dir+".";if(f)dated=" Fixture dates as scheduled on "+fmtDate(String(FX.built).slice(0,10))+"."}
-    hero='<div class="ss-hero">About <b>'+tot+" points</b> at "+(past?"that":"this")+" pace</div>"+bar+'<div data-k="ss-pace">'+esc("At "+(pts/n).toFixed(2)+" points a game."+when)+"</div>";
+    hero='<div class="ss-hero">About <b>'+tot+" points</b> at "+(past?"that":"this")+" pace: <b"+paceTone(paceLabel(S.lens,tot,E))+">"+paceLabel(S.lens,tot,E)+"</b></div>"+bar+'<div data-k="ss-pace">'+esc("At "+(pts/n).toFixed(2)+" points a game."+when)+"</div>";
     const row=(k,name,line,target)=>{if(line<0)return "";const need=target-pts;
       return '<tr data-k="ss-'+k+'"><td>'+name+"</td><td>"+target+"</td><td>"+(need<=0?"there":need)+"</td><td>"+(need<=0?"\u2013":need>3*left?"out of reach":(need/left).toFixed(2))+"</td></tr>"};
     const same=E.floor>=0&&E.line60>=0&&E.floor+1===(rel?E.line60+1:E.line60);
