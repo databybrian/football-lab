@@ -139,12 +139,22 @@ def stats(cur, c, team):
     out["ahd"] = f"{pts_(sum(3 - pts(z) for z in ahd))} from {gms(len(ahd))}" + dag
     return out
 
+def card(r, cur, c, team):
+    """The strings as printed on the redesigned card."""
+    g = club_rows(cur, c, team); P = len(g)
+    x = a = gf = ga = 0
+    for z in g: x += z["xg"]; a += z["xga"]; gf += z["gf"]; ga += z["ga"]
+    of = lambda s: s.replace("/", " of ")
+    o = dict(r, gf=fx(gf / P, 2), ga=fx(ga / P, 2), fts=of(r["pat-fts"]), cs=of(r["pat-cs"]), held=of(r["pat-held"]))
+    if "amx" in r: o.update(amx=r["amx"][r["amx"].index("(") + 1:-1], bal=sg((x - a) / P, 2))
+    return o
+
 if __name__ == "__main__":
     a = sys.argv[1:]; outp = None
     if "--json" in a: i = a.index("--json"); outp = a[i + 1]; a = a[:i] + a[i + 2:]
     cur, c = load()
     teams = a or [r["team"] for r in cur["table"]]
-    res = {t: stats(cur, c, t) for t in teams}
+    res = {t: card(stats(cur, c, t), cur, c, t) for t in teams}
     if outp: json.dump(res, open(outp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for t in (a or ["Coventry City", "Crystal Palace", "Arsenal", "Manchester United"]):
         print(t); [print("  ", k, v) for k, v in res[t].items()]

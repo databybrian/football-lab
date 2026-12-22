@@ -43,6 +43,15 @@ h1.top{margin:0 0 4px;font-size:26px}
 .tabs button,.seg button,.btn{min-height:44px;border-radius:3px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;padding:0 14px;cursor:pointer}
 .tabs button{flex:1}
 .tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--g);color:var(--chip);border-color:var(--g);font-weight:600}
+#prevkind button[data-k=season]{border-color:#1d6f96;color:#38bdf8}
+#prevkind button[data-k=season][aria-pressed=true]{background:#38bdf8;color:#04202e;border-color:#38bdf8;font-weight:700}
+.ss-sec{border-top:1px solid var(--pl-line);padding-top:.3em;line-height:1.3}
+.ss-h{font-weight:700;color:#38bdf8}
+.ss-t{width:100%;border-collapse:collapse;font-size:.92em}
+.ss-t th{font-weight:400;font-size:.82em;color:var(--muted)}
+.ss-t th,.ss-t td{text-align:right;padding:.2em 0 .2em .3em;border-bottom:1px solid var(--pl-line)}
+.ss-t th:first-child,.ss-t td:first-child{text-align:left;padding-left:0}
+.card.story .ss-sec{font-size:1.45em;margin-top:.5em}
 #prevkind button[data-k=teamstats]{border-color:#9f3a4a;color:#fb7185}
 #prevkind button[data-k=teamstats][aria-pressed=true]{background:#fb7185;color:#2a0a10;border-color:#fb7185;font-weight:700}
 #prevkind button[data-k=discipline]{border-color:#8a6d0a;color:#f2c200}
@@ -249,43 +258,28 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
 .card.wide .ccol.r.tinfo{align-items:stretch;justify-content:flex-start}
 
 /* team stats card (this season) */
-.tsadv{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:.5em .8em;background:var(--panel)}
-.tsadv summary{cursor:pointer;font-weight:600}
-.tsadv .ts-sec{margin-top:.6em;font-size:.95em}
-.ts-hl{font-weight:800;font-size:1.3em;line-height:1.15}
-.ts-sl{margin-top:.25em;font-size:.95em;line-height:1.3}
-.ts-nums,.ts-pans,.ts-pats{display:flex;gap:.5em}
-.ts-num,.ts-pn,.ts-pt1{flex:1;min-width:0;background:rgba(255,255,255,.04);border:1px solid var(--pl-line);border-radius:8px;padding:.4em .35em;text-align:center}
-.ts-big{font-size:2em;font-weight:800;line-height:1.05}
-.ts-bigs{font-size:1.5em;font-weight:800;line-height:1.1}
-.ts-nl{font-size:.8em;color:var(--muted)}
-.ts-nr{font-size:.85em;font-weight:700}
-.ts-pt{font-weight:700;color:#fb7185;margin-bottom:.1em}
-.ts-lgl{font-size:.78em;color:var(--muted);margin-top:.1em}
-.ts-ph{font-weight:700;color:#fb7185;margin:0 0 .25em}
-.ts-pat{margin-top:.1em}
-.card.wide .ts-big{font-size:2.5em}
-.card.wide .ts-hl{font-size:1.6em}
-.card.wide .ts-sl{font-size:1.1em}
-.card.wide .ts-bigs{font-size:1.9em}
-.card.portrait .ts-big,.card.story .ts-big{font-size:2.3em}
-.card.portrait .ts-hl,.card.story .ts-hl{font-size:1.45em}
-.card.story .ts-sl{font-size:1.05em}
-.ts-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5em}
-.ts-sec{display:grid;grid-template-columns:1fr auto auto;column-gap:.7em;row-gap:.15em;align-items:baseline;border-top:1px solid var(--pl-line);padding-top:.3em}
-.ts-sec.nol{grid-template-columns:1fr auto}
-.ts-h{font-weight:700;color:#fb7185}
-.ts-c{font-size:.75em;color:var(--muted);text-align:right}
-.ts-l{font-size:.92em;min-width:0}
-.ts-v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ts-story{padding:.35em .6em;border-left:4px solid var(--g);border-radius:8px;background:rgba(255,255,255,.04);border-top:1px solid var(--pl-line)}
+.ts-hl{font-weight:800;font-size:1.35em;line-height:1.15}
+.ts-sl{font-size:.92em;line-height:1.25}
+.ts-row{display:flex;gap:.45em;align-items:stretch}
+.ts-box{flex:1;min-width:0;border:1px solid var(--pl-line);border-radius:8px;padding:.3em .45em;background:rgba(255,255,255,.03)}
+.ts-ph{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.2em;font-weight:700}
+.ts-ph span{display:flex;align-items:center;gap:.25em}
+.ts-chip{font-size:.72em;font-weight:700;border-radius:9px;padding:0 .45em;background:#243040;color:#d7e0ec;white-space:nowrap}
+.ts-chip.ts-pos{background:#0c3b37}.ts-chip.ts-neg{background:#4a1a1a}
+.ts-r{display:flex;justify-content:space-between;align-items:center;gap:.3em;border-top:1px solid var(--pl-line);padding:.16em 0;font-size:.82em;line-height:1.15}
+.ts-r b{white-space:nowrap;text-align:right}
+.ts-r small{display:block;font-weight:400;color:var(--muted)}
+.ts-xg{display:flex;text-align:center;border-bottom:1px solid var(--pl-line)}
+.ts-xg>div{flex:1;font-size:.75em;line-height:1.15;padding:.2em 0}
+.ts-xg .ts-big{display:block;font-size:2em;font-weight:800}
+.ts-mid{text-align:center;font-size:.8em;padding-top:.2em;line-height:1.2}
 .ts-pos{color:#5eead4}
 .ts-neg{color:#ffb4b4}
-.ts-story{margin:.1em 0 .1em;padding:.4em .6em;border-left:3px solid #fb7185;border-radius:0 6px 6px 0;background:rgba(251,113,133,.09);font-size:.92em;line-height:1.3}
-.ts-rkl{grid-column:1/-1;font-size:.8em;color:var(--muted);margin-top:-.1em}
-.ts-rk{font-weight:700;color:var(--text)}
-.ts-rk.ts-pos{color:#5eead4}
-.ts-rk.ts-neg{color:#ffb4b4}
-.ts-g{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.92em}
+.card.story .ts-row{flex-wrap:wrap}
+.card.story .ts-box{flex-basis:45%}
+.card.story .ts-row+.ts-row .ts-box{flex-basis:100%}
+.card.story .ts-story,.card.story .ts-row{font-size:1.12em}
 /* discipline card (this season) */
 .dc-id{display:flex;align-items:center;gap:.6em;min-width:0}
 .dc-disc{flex:none;width:2em;height:2em;border-radius:50%;background:var(--pl-d);border:.1em solid var(--pl);color:var(--pl-t);font-weight:800;font-size:1.5em;display:flex;align-items:center;justify-content:center;line-height:1}
@@ -347,7 +341,7 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
     <p><b>Needed pace.</b> The lines are read at the last game of the season. The pace is the points still needed to reach that line, spread over the games left. It is arithmetic, not a forecast.</p>
     <p><b>Table places.</b> In the current season, places are exact: points, then goal difference, then goals scored (head-to-head is not modelled). In past seasons the game-by-game data holds points only, so clubs level on points share a range of places, such as 5th to 7th. Final positions use goal difference, then goals scored; a ‡ marks a team that finished level on points with a club on the other side of a cutoff, so its side was decided by that tie-breaker.</p>
     <p><b>Similar past cases.</b> Past team-seasons matched by points total or overlapping table position after the same number of games. We show how many reached the outcome, a 95% Wilson score interval (E. B. Wilson, 1927) and a warning when the group is small.</p>
-    <p><b>Team stats card (this season).</b> The headline and sentence come from fixed rules, not free text. Attack is rated from the club’s rank for expected goals per game and defence from its rank for expected goals against (top six, middle or bottom six of the table); the sentence adds finishing only when goals minus xG is beyond 0.10 a game, and says whether the club concedes more, fewer or about what is expected. Ranks are per game, 1st is best, and clubs level on a rate share a rank. Teal marks the top six, red the bottom six. xG is the expected-goals figure supplied by football-data.co.uk, whose notes do not name the model. The Advanced statistics panel shows shots, SOT conversion (goals divided by shots on target, which differs from the usual conversion rate that uses all shots), shot accuracy (shots on target divided by all shots) and the half-time record; it is not part of the saved image. It describes the season so far and says nothing about what will happen.</p>
+    <p><b>Team stats card (this season).</b> The headline and sentence come from fixed rules, not free text. Attack is rated from the club’s rank for expected goals per game and defence from its rank for expected goals against (top six, middle or bottom six of the table); the sentence adds finishing only when goals minus xG is beyond 0.10 a game, and says whether the club concedes more, fewer or about what is expected. Ranks are per game, 1st is best, and clubs level on a rate share a rank. Teal marks the top six, red the bottom six. xG is the expected-goals figure supplied by football-data.co.uk, whose notes do not name the model. The card also shows shots, SOT conversion (goals divided by shots on target, which differs from the usual conversion rate that uses all shots), shot accuracy (shots on target divided by all shots) and the half-time record; it is not part of the saved image. It describes the season so far and says nothing about what will happen.</p>
     <p><b>Discipline card (this season).</b> Card points: yellow = 1, red = 3, as recorded by football-data.co.uk. A second-yellow dismissal is recorded as one red, and the player’s first yellow is not counted. Cards are as shown in the match; later appeals are not applied. The chart shows each club’s cumulative card points divided by its games played, at each game number, against the league average and the fewest and most of any club at that game number; the axis stops at 4.0, so early spikes above it are cut off. It describes what happened and says nothing about what will happen.</p>
     <p id="rulesline"></p>
     <p id="srcline"></p>
@@ -404,13 +398,13 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
   <p class="msg" id="zipmsg" aria-live="polite"></p>
   <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions, the team card (table slice, last match, form and fixtures) the discipline card (cards, chart, last five games) and the team stats card (headline, goals, xG, match patterns) in one zip of PNGs. The team and discipline cards are for this season only, and the discipline card needs card data. Use the buttons below to preview, save or copy the team summary, discipline, team stats or reality check card on its own.</p>
   <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
+    <button data-k="season" aria-pressed="false">Season story</button>
     <button data-k="table" aria-pressed="true">Team summary</button>
     <button data-k="discipline" aria-pressed="false">Discipline</button>
     <button data-k="teamstats" aria-pressed="false">Team stats</button>
     <button data-k="share" aria-pressed="false">Reality check</button>
   </div>
   <div class="cardwrap" id="cardwrap" style="margin-top:8px"><div class="scaler" id="scaler"><div class="card wide" id="card"></div></div></div>
-  <details id="tsadv" class="tsadv" hidden><summary>Advanced statistics <span class="hint">(page only, not in the saved image)</span></summary><div id="tsadvBody"></div></details>
   <div class="row" style="margin-top:10px">
     <button class="btn primary" id="btn-save">Save PNG</button>
     <button class="btn" id="btn-copy">Copy image</button>
@@ -1103,14 +1097,13 @@ function scaleCard(){
   wrap.style.height=Math.ceil(h*k)+"px";
 }
 let PK="table";
-function curKind(){return state.mode==="current"&&PK==="table"?"table":state.mode==="current"&&PK==="discipline"&&discOK()?"discipline":state.mode==="current"&&PK==="teamstats"&&tsOK()?"teamstats":"share"}
+function curKind(){return state.mode==="current"&&PK==="season"?"season":state.mode==="current"&&PK==="table"?"table":state.mode==="current"&&PK==="discipline"&&discOK()?"discipline":state.mode==="current"&&PK==="teamstats"&&tsOK()?"teamstats":"share"}
 function renderCard(S){
   const card=$("#card");
   card.className="card "+state.size;
   card.innerHTML=htmlFor(curKind(),S,state.size);
   fitCard(card);
   scaleCard();
-  tsAdvRefresh(S);
 }
 function chartCardHTML(S,size){
   const LN=LENS[S.lens],L=lensLine(S.lens,S.n),past=S.tn==="past";
@@ -1373,48 +1366,68 @@ function tsData(team){
   if(xg)Object.assign(out,tsStory(out));
   return out;
 }
-function tsSec(title,rows,lg,rkh){
-  if(!rows.length)return "";
-  let h='<div class="ts-sec'+(lg?"":" nol")+'"><div class="ts-h">'+esc(title)+"</div>"+(lg?'<div class="ts-c">Club</div><div class="ts-c">League avg</div>':'<div class="ts-c"></div>')+(rkh||"");
-  rows.forEach(r=>{h+='<div class="ts-l">'+esc(r.l).replace("half-time",'<span style="white-space:nowrap">half-time</span>')+'</div><div class="ts-v'+(r.c?" ts-"+r.c:"")+'" data-k="'+r.k+'" data-c="'+r.c+'">'+esc(r.v)+"</div>"+(lg?'<div class="ts-g"'+(r.g?' data-k="'+r.k+'-lg"':"")+">"+esc(r.g)+"</div>":"")});
-  return h+"</div>";
-}
-function tsNum(k,label,val,r,of){const c=tsC(r,of);return '<div class="ts-num"><div class="ts-nl">'+esc(label)+'</div><div class="ts-big'+(c?" ts-"+c:"")+'" data-k="'+k+'-n" data-c="'+c+'">'+esc(val)+'</div><div class="ts-nr'+(c?" ts-"+c:"")+'"><span data-k="'+k+'-rk">'+esc(r.txt)+"</span> in league</div></div>"}
-function tsPanel(k,title,sub,val,r,lg,of){const c=tsC(r,of);return '<div class="ts-pn"><div class="ts-pt">'+esc(title)+'</div><div class="ts-big'+(c?" ts-"+c:"")+'" data-k="'+k+'-v" data-c="'+c+'">'+esc(val)+'</div><div class="ts-nl">'+esc(sub)+'</div><div class="ts-nr'+(c?" ts-"+c:"")+'"><span data-k="'+k+'-rk">'+esc(r.txt)+'</span> in league</div><div class="ts-lgl">League average: <span data-k="'+k+'-lg">'+esc(lg)+"</span></div></div>"}
-function tsPat(k,val,label,r,of,lg){const c=r?tsC(r,of):"";return '<div class="ts-pt1"><div class="ts-bigs'+(c?" ts-"+c:"")+'" data-k="pat-'+k+'"'+(r?' data-c="'+c+'"':"")+">"+esc(val)+'</div><div class="ts-nl">'+esc(label)+"</div>"+(lg!=null?'<div class="ts-lgl">League avg <span data-k="pat-'+k+'-lg">'+esc(lg)+"</span></div>":"")+"</div>"}
 function tsCardHTML(S,size){
   const D=tsData(S.team);
-  const head='<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>Team stats \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+(D?D.games:S.maxN)+" games</span></div>";
+  const head=cardHead("Team stats",D?D.games:S.maxN);
   if(!D)return head+'<div class="cmain"><div class="csim">No stats for this club yet.</div></div>';
-  const G=D.games,T=D.T,rk=D.rk,OF=CUR.table.length,lp=tsLgPat(),L=tsLeague();
+  const G=D.games,OF=CUR.table.length,rk=D.rk,R=D.rows,T=D.T,sh=!!CUR.shots&&mcol("hst")>=0;
   const idb='<div class="dc-id"><span class="dc-disc" aria-hidden="true">'+esc(D.team.charAt(0))+'</span><div><div class="cteam">'+esc(D.team)+"</div></div></div>";
-  const story=D.hl?'<div class="ts-story"><div class="ts-hl" data-k="hl">'+esc(D.hl)+'</div><div class="ts-sl" data-k="sl">'+esc(D.sl)+"</div></div>":"";
-  const nums='<div class="ts-nums">'+tsNum("gf","Goals scored",String(T.gf),rk.gf,OF)+tsNum("ga","Goals conceded",String(T.ga),rk.ga,OF)+tsNum("gd","Goal difference",tsSigned(T.gf-T.ga,0),rk.gd,OF)+"</div>";
-  const pans=D.xg?'<div class="ts-pans">'+tsPanel("att","Attack","Expected goals per game",dc2(T.xg/G),rk.xg,dc2(L.xg),OF)+tsPanel("def","Defence","Expected goals against",dc2(T.xga/G),rk.xga,dc2(L.xg),OF)+"</div>":"";
-  const pats='<div class="ts-pat"><div class="ts-ph">Match patterns</div><div class="ts-pats">'+tsPat("fts",T.fts+"/"+G,"Failed to score",rk.fts,OF,lp.fts.toFixed(1))+tsPat("cs",T.cs+"/"+G,"Clean sheets",rk.cs,OF,lp.cs.toFixed(1))+tsPat("held",T.held+"/"+T.ahdN+(D.small?"\u2020":""),"Half-time leads held",null,OF,null)+"</div></div>";
-  const notes=["Ranks are per game, 1st is best. Teal is top six, red is bottom six."];
+  const col=r=>r?tsC(r,OF):"",span=(t,c)=>'<span'+(c?' class="ts-'+c+'"':"")+">"+esc(t)+"</span>";
+  const chip=(k,r)=>'<em class="ts-chip'+(col(r)?" ts-"+col(r):"")+'" style="font-style:normal" data-c="'+col(r)+'"><b data-k="'+k+'-rk">'+esc(r.txt)+"</b> of "+OF+"</em>";
+  const ico=(p,c)=>'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="'+c+'" stroke-width="1.8">'+p+"</svg>";
+  const ph=(i,c,t,extra)=>'<div class="ts-ph" style="color:'+c+'"><span>'+ico(i,c)+t+"</span>"+(extra||"")+"</div>";
+  const row=(l,k,v,small)=>'<div class="ts-r"><span>'+l+'</span><b data-k="'+k+'">'+esc(v)+(small?"<small> "+esc(small)+"</small>":"")+"</b></div>";
+  let story="";
+  if(D.hl){const ba=tsBand(rk.xg,OF),bd=tsBand(rk.xga,OF),m={strong:"pos",weak:"neg",avg:""},p=D.hl.split(", ");
+    const hl=p.length===2?span(p[0]+", ",m[ba])+span(p[1],m[bd]):span(D.hl,ba===bd?m[ba]:"");
+    story='<div class="ts-story"><div class="ts-hl" data-k="hl">'+hl+'</div><div class="ts-sl" data-k="sl">'+esc(D.sl)+"</div></div>"}
+  const att='<div class="ts-box">'+ph('<circle cx="8" cy="8" r="6"/>',"#2dd4bf","Attack",chip("gf",rk.gf))+row("Goals (per game)","gf",dc2(T.gf/G))+(sh?row("Shots on target per game","sot",R.sot[1])+row("SOT conversion","conv",R.conv[1])+row("Shot accuracy","acc",R.acc[1]):"")+row("Failed to score","fts",R.fts[1])+"</div>";
+  const def='<div class="ts-box">'+ph('<path d="M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z"/>',"#fb7185","Defence",chip("ga",rk.ga))+row("Goals conceded (per game)","ga",dc2(T.ga/G))+row("Clean sheets","cs",R.cs[1])+(sh?row("Shots on target against per game","sota",R.sota[1]):"")+"</div>";
+  const big=(k,r,v,l)=>'<div>'+chip(k,r)+'<span class="ts-big'+(col(r)?" ts-"+col(r):"")+'" data-k="'+k+'-v">'+esc(v)+"</span>"+l+"<br>(per game)</div>";
+  const xg=D.xg?'<div class="ts-box">'+ph('<path d="M3 14V9M8 14V2M13 14V6"/>',"#c084fc","Chances (xG)")+'<div class="ts-xg">'+big("att",rk.xg,dc2(T.xg/G),"xG for")+big("def",rk.xga,dc2(T.xga/G),"xG against")+'</div><div class="ts-mid">xG balance<br><b data-k="bal">'+esc(tsSigned((T.xg-T.xga)/G,2))+'</b> per game<br>Conceded minus xGA: <b data-k="amx">'+esc(tsSigned((T.ga-T.xga)/G,2))+"</b> per game</div></div>":"";
+  const dag=n=>n<5?"\u2020":"",games=n=>"from "+n+(n===1?" game":" games")+dag(n),pts=n=>n+(n===1?" pt":" pts");
+  const extra=size==="wide"||size==="square"?"":'<div class="ts-row"><div class="ts-box">'+ph('<path d="M5 2h6v4a3 3 0 01-6 0zM8 9v4M5 14h6"/>',"#c084fc","Game state")+row("Points earned when trailing at half-time","beh",pts(T.behPts),games(T.behN))+row("Points dropped when leading at half-time","ahd",pts(T.ahdLost),games(T.ahdN))+row("Half-time leads held","held",R.held[1])+'</div><div class="ts-box">'+ph('<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/>',"#c084fc","Goals by half")+row("Goals scored: 1st / 2nd half","sc",R.sc[1])+row("Goals conceded: 1st / 2nd half","co",R.co[1])+"</div></div>";
+  const notes=["Rankings: 1st is best. Teal = top six, red = bottom six."];
   if(D.xg)notes.push("xG: football-data.co.uk, model not named.");
-  if(D.small)notes.push("\u2020 Under 5 games.");
+  if(extra&&D.advSmall)notes.push("\u2020 Fewer than 5 games.");
   if(G<10)notes.push("Early season: per-game figures swing with single matches.");
   const note='<div class="cbot"><div class="dc-note">'+esc(notes.join(" "))+"<br>"+FOOT_SRC+"</div></div>";
-  if(size==="wide")return head+'<div class="cmain"><div class="ts-col">'+idb+story+nums+'</div><div class="ts-col">'+pans+pats+"</div></div>"+note;
-  return head+'<div class="cmain">'+idb+story+nums+pans+pats+"</div>"+note;
+  return head+'<div class="cmain col">'+idb+story+'<div class="ts-row">'+att+def+xg+"</div>"+extra+"</div>"+note;
 }
-/* page-only panel under the preview; never part of a saved image */
-function tsAdvHTML(D){
-  const a=D.adv;let h=tsSec("Shooting",a.shoot,true)+tsSec("Chances (xG)",a.chances,true)+tsSec("Half-time record",a.state,false)+tsSec("Goals by half",a.halves,false);
-  const n=[];
-  if(a.shoot.some(r=>r.k==="conv"))n.push("SOT conversion = goals \u00f7 shots on target; shot accuracy = shots on target \u00f7 all shots.");
-  if(a.chances.length)n.push("Conceded minus xGA: teal or red when better or worse than xG suggests, beyond 0.10 a game.");
-  if(D.advSmall)n.push("\u2020 Under 5 games.");
-  return h+'<p class="hint" style="margin:.5em 0 0">'+esc(n.join(" "))+"</p>";
-}
-function tsAdvRefresh(S){
-  const el=$("#tsadv");if(!el)return;
-  const D=curKind()==="teamstats"?tsData(S.team):null;
-  el.hidden=!D;if(D)$("#tsadvBody").innerHTML=tsAdvHTML(D);
+function cardHead(title,games){return '<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>'+title+' \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+games+" games</span></div>"}
+function seasonCardHTML(S,size){
+  const n=S.maxN,N=S.N,left=N-n,pts=S.path[n-1],rel=S.lens==="rel",goal=LENS[S.lens].goal;
+  const V=Object.assign({},S,{n,pts,tn:"now"}),L=lensLine(S.lens,n),g=gapInfo(S.lens,pts,L),E=lensLine(S.lens,N);
+  let where;
+  if(rel&&S.midRel&&g.cls==="ok"&&S.n===n&&S.shares&&S.shares.n)where="mid-table. Of "+S.shares.n+" past teams within a point of this total after "+n+" games, "+S.shares.rel+" were relegated and "+S.shares.top4+" finished in the top four.";
+  else if(!g.fl&&!g.z6)where="with no line yet at this stage.";
+  else if(g.cls==="nr")where="at or below the "+(rel?"no-return":"floor")+" line: no past team on this few points after "+n+" games "+(rel?"stayed up.":"went on to "+goal+".");
+  else if(rel)where=g.cls==="z60"?"inside the 60% relegation zone: at least 6 in 10 past teams on this many points or fewer went down.":"above both relegation lines.";
+  else where=g.cls==="good"?"at or above the 60% line: at least 6 in 10 past teams on this many points or more went on to "+goal+".":g.z6?"between the two lines: above the floor, short of the 60% line.":"above the floor line.";
+  const ms=teamMatches(S.team);let gf=0,ga=0;ms.forEach(m=>{const h=m[2]===S.team;gf+=h?m[4]:m[5];ga+=h?m[5]:m[4]});
+  const D=tsData(S.team);
+  let how=gf+(gf===1?" goal":" goals")+" scored, "+ga+" conceded.";
+  if(D&&D.T.behN){const k=D.T.behN;how+=" "+(D.T.behPts?ptsW(D.T.behPts):"No points")+" from the "+k+(k===1?" game":" games")+" they trailed in at half-time."}
+  const sec=(t,x)=>'<div class="ss-sec"><div class="ss-h">'+t+"</div><div>"+x+"</div></div>";
+  const a=sec("Where they are",'<b data-k="ss-where">'+esc(ordinal(S.row.rank)+" with "+ptsW(pts))+"</b>, "+esc(where))+sec("How they got here",'<span data-k="ss-how">'+esc(how)+"</span>");
+  let pace="The season is complete.",table="",dated="";
+  if(left>0){
+    const mi=milestones(V)[0];
+    pace="At "+(pts/n).toFixed(2)+" points a game, about "+paceTotal(V,N)+" points.";
+    if(mi){const f=mi.fx;pace+=" From "+(f?"matchday "+f.gw+" (around "+f.when+", "+(f.ha==="H"?"at home to ":"away to ")+f.opp+")":"game "+mi.g)+", that pace stays "+mi.dir+".";if(f)dated=" Fixture dates as scheduled on "+fmtDate(String(FX.built).slice(0,10))+"."}
+    const row=(k,name,line,target)=>{if(line<0)return "";const need=target-pts;
+      return '<tr data-k="ss-'+k+'"><td>'+name+" ("+line+")</td><td>"+target+"</td><td>"+(need<=0?"there":need)+"</td><td>"+(need<=0?"\u2013":need>3*left?"out of reach":(need/left).toFixed(2))+"</td></tr>"};
+    const rows=row("floor",rel?"No-return line":"Floor line",E.floor,E.floor+1)+row("z60","60% line",E.line60,rel?E.line60+1:E.line60);
+    if(rows)table='<div class="ss-sec"><div class="ss-h">What it would take from '+left+(left===1?" game":" games")+'</div><table class="ss-t"><tr><th>'+(rel?"To get above":"Target")+"</th><th>Total needed</th><th>More points</th><th>Per game</th></tr>"+rows+"</table></div>";
+  }
+  const b=sec("Where this pace leads",'<span data-k="ss-pace">'+esc(pace)+"</span>")+table;
+  const foot='<div class="cbot"><div class="dc-note">Lines drawn from '+POOL.length+" team-seasons across "+new Set(POOL.map(c=>c.season)).size+" seasons."+esc(dated)+"</div>"+footHTML(S)+"</div>";
+  const id='<div class="dc-id"><span class="dc-disc" aria-hidden="true">'+esc(S.team.charAt(0))+'</span><div><div class="cteam">'+esc(S.team)+"</div></div></div>";
+  const body=size==="wide"?'<div class="ts-col">'+id+a+'</div><div class="ts-col">'+b+"</div>":id+a+b;
+  return cardHead("Season story",n)+'<div class="cmain'+(size==="wide"?"":" col")+'">'+body+"</div>"+foot;
 }
 function htmlFor(kind,S,size){
+  if(kind==="season")return seasonCardHTML(S,size);
   if(kind==="chart")return chartCardHTML(S,size);
   if(kind==="readout")return readoutCardHTML(S,size);
   if(kind==="finish")return finishCardHTML(S,size);
@@ -1477,7 +1490,7 @@ async function saveAll(){
   const msg=$("#zipmsg"),S=lastS;
   if(!S)return;
   lockSave(true);
-  const kinds=["chart"].concat(S.wiDef?["whatif"]:[],["readout","finish"],S.mode==="current"?["table"]:[],S.mode==="current"&&discOK()?["discipline"]:[],S.mode==="current"&&tsOK()?["teamstats"]:[]);
+  const kinds=["chart"].concat(S.wiDef?["whatif"]:[],["readout","finish"],S.mode==="current"?["season","table"]:[],S.mode==="current"&&discOK()?["discipline"]:[],S.mode==="current"&&tsOK()?["teamstats"]:[]);
   try{
     if(typeof JSZip==="undefined")throw new Error("the zip library did not load");
     const zip=new JSZip();
@@ -1511,6 +1524,7 @@ function render(){
   renderFinish(S);
   renderNotes(S);
   renderCard(S);
+  $("#prevkind button[data-k=season]").hidden=state.mode!=="current";
   const tb=$("#prevkind button[data-k=table]");tb.hidden=state.mode!=="current";
   const db=$("#prevkind button[data-k=discipline]");db.hidden=!(state.mode==="current"&&discOK());
   $("#prevkind button[data-k=teamstats]").hidden=!(state.mode==="current"&&tsOK());
