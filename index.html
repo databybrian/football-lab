@@ -249,6 +249,28 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
 .card.wide .ccol.r.tinfo{align-items:stretch;justify-content:flex-start}
 
 /* team stats card (this season) */
+.tsadv{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:.5em .8em;background:var(--panel)}
+.tsadv summary{cursor:pointer;font-weight:600}
+.tsadv .ts-sec{margin-top:.6em;font-size:.95em}
+.ts-hl{font-weight:800;font-size:1.3em;line-height:1.15}
+.ts-sl{margin-top:.25em;font-size:.95em;line-height:1.3}
+.ts-nums,.ts-pans,.ts-pats{display:flex;gap:.5em}
+.ts-num,.ts-pn,.ts-pt1{flex:1;min-width:0;background:rgba(255,255,255,.04);border:1px solid var(--pl-line);border-radius:8px;padding:.4em .35em;text-align:center}
+.ts-big{font-size:2em;font-weight:800;line-height:1.05}
+.ts-bigs{font-size:1.5em;font-weight:800;line-height:1.1}
+.ts-nl{font-size:.8em;color:var(--muted)}
+.ts-nr{font-size:.85em;font-weight:700}
+.ts-pt{font-weight:700;color:#fb7185;margin-bottom:.1em}
+.ts-lgl{font-size:.78em;color:var(--muted);margin-top:.1em}
+.ts-ph{font-weight:700;color:#fb7185;margin:0 0 .25em}
+.ts-pat{margin-top:.1em}
+.card.wide .ts-big{font-size:2.5em}
+.card.wide .ts-hl{font-size:1.6em}
+.card.wide .ts-sl{font-size:1.1em}
+.card.wide .ts-bigs{font-size:1.9em}
+.card.portrait .ts-big,.card.story .ts-big{font-size:2.3em}
+.card.portrait .ts-hl,.card.story .ts-hl{font-size:1.45em}
+.card.story .ts-sl{font-size:1.05em}
 .ts-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5em}
 .ts-sec{display:grid;grid-template-columns:1fr auto auto;column-gap:.7em;row-gap:.15em;align-items:baseline;border-top:1px solid var(--pl-line);padding-top:.3em}
 .ts-sec.nol{grid-template-columns:1fr auto}
@@ -325,7 +347,7 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
     <p><b>Needed pace.</b> The lines are read at the last game of the season. The pace is the points still needed to reach that line, spread over the games left. It is arithmetic, not a forecast.</p>
     <p><b>Table places.</b> In the current season, places are exact: points, then goal difference, then goals scored (head-to-head is not modelled). In past seasons the game-by-game data holds points only, so clubs level on points share a range of places, such as 5th to 7th. Final positions use goal difference, then goals scored; a ‡ marks a team that finished level on points with a club on the other side of a cutoff, so its side was decided by that tie-breaker.</p>
     <p><b>Similar past cases.</b> Past team-seasons matched by points total or overlapping table position after the same number of games. We show how many reached the outcome, a 95% Wilson score interval (E. B. Wilson, 1927) and a warning when the group is small.</p>
-    <p><b>Team stats card (this season).</b> Goals, shots on target, xG and the half-time record are counted from this season’s results. SOT conversion is goals divided by shots on target, a percentage that differs from the usual conversion rate, which uses all shots; shot accuracy is shots on target divided by all shots. xG is the expected-goals figure supplied by football-data.co.uk, whose notes do not name the model. Ranks are per game, 1st is best, and clubs level on a rate share a rank. The short reading under the club name follows fixed rules: chances are strong when xG for minus xG against is +0.25 or more per game and poor at −0.25 or less; finishing is in line with xG within 0.10 goals per game. The teal or red colour on conceded minus xGA marks a gap of more than 0.10 a game, better or worse than xG suggests (fewer conceded is better). It describes the season so far and says nothing about what will happen.</p>
+    <p><b>Team stats card (this season).</b> The headline and sentence come from fixed rules, not free text. Attack is rated from the club’s rank for expected goals per game and defence from its rank for expected goals against (top six, middle or bottom six of the table); the sentence adds finishing only when goals minus xG is beyond 0.10 a game, and says whether the club concedes more, fewer or about what is expected. Ranks are per game, 1st is best, and clubs level on a rate share a rank. Teal marks the top six, red the bottom six. xG is the expected-goals figure supplied by football-data.co.uk, whose notes do not name the model. The Advanced statistics panel shows shots, SOT conversion (goals divided by shots on target, which differs from the usual conversion rate that uses all shots), shot accuracy (shots on target divided by all shots) and the half-time record; it is not part of the saved image. It describes the season so far and says nothing about what will happen.</p>
     <p><b>Discipline card (this season).</b> Card points: yellow = 1, red = 3, as recorded by football-data.co.uk. A second-yellow dismissal is recorded as one red, and the player’s first yellow is not counted. Cards are as shown in the match; later appeals are not applied. The chart shows each club’s cumulative card points divided by its games played, at each game number, against the league average and the fewest and most of any club at that game number; the axis stops at 4.0, so early spikes above it are cut off. It describes what happened and says nothing about what will happen.</p>
     <p id="rulesline"></p>
     <p id="srcline"></p>
@@ -380,7 +402,7 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
     <p class="hint" id="qhint" style="margin:6px 0 0"></p>
   </div>
   <p class="msg" id="zipmsg" aria-live="polite"></p>
-  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions, the team card (table slice, last match, form and fixtures) the discipline card (cards, chart, last five games) and the team stats card (goals, shots, xG, half-time record) in one zip of PNGs. The team and discipline cards are for this season only, and the discipline card needs card data. Use the buttons below to preview, save or copy the team summary, discipline, team stats or reality check card on its own.</p>
+  <p class="hint" style="margin-top:0">“Save all” puts the chart, what-if, similar-cases readout, finishing positions, the team card (table slice, last match, form and fixtures) the discipline card (cards, chart, last five games) and the team stats card (headline, goals, xG, match patterns) in one zip of PNGs. The team and discipline cards are for this season only, and the discipline card needs card data. Use the buttons below to preview, save or copy the team summary, discipline, team stats or reality check card on its own.</p>
   <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
     <button data-k="table" aria-pressed="true">Team summary</button>
     <button data-k="discipline" aria-pressed="false">Discipline</button>
@@ -388,6 +410,7 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
     <button data-k="share" aria-pressed="false">Reality check</button>
   </div>
   <div class="cardwrap" id="cardwrap" style="margin-top:8px"><div class="scaler" id="scaler"><div class="card wide" id="card"></div></div></div>
+  <details id="tsadv" class="tsadv" hidden><summary>Advanced statistics <span class="hint">(page only, not in the saved image)</span></summary><div id="tsadvBody"></div></details>
   <div class="row" style="margin-top:10px">
     <button class="btn primary" id="btn-save">Save PNG</button>
     <button class="btn" id="btn-copy">Copy image</button>
@@ -1087,6 +1110,7 @@ function renderCard(S){
   card.innerHTML=htmlFor(curKind(),S,state.size);
   fitCard(card);
   scaleCard();
+  tsAdvRefresh(S);
 }
 function chartCardHTML(S,size){
   const LN=LENS[S.lens],L=lensLine(S.lens,S.n),past=S.tn==="past";
@@ -1283,9 +1307,9 @@ function tsLeague(){
 function tsAll(){
   if(CUR.tsAll)return CUR.tsAll;
   const xg=!!CUR.xg&&mcol("hxg")>=0,out={};
-  CUR.table.forEach(r=>{const ms=teamMatches(r.team);let gf=0,ga=0,x=0,xa=0;
-    ms.forEach(m=>{const h=m[2]===r.team;gf+=h?m[4]:m[5];ga+=h?m[5]:m[4];if(xg){x+=m[mcol(h?"hxg":"axg")];xa+=m[mcol(h?"axg":"hxg")]}});
-    const P=ms.length;out[r.team]={gf:gf/P,ga:ga/P,xg:x/P,xga:xa/P}});
+  CUR.table.forEach(r=>{const ms=teamMatches(r.team);let gf=0,ga=0,x=0,xa=0,fts=0,cs=0;
+    ms.forEach(m=>{const h=m[2]===r.team,f=h?m[4]:m[5],a=h?m[5]:m[4];gf+=f;ga+=a;if(f===0)fts++;if(a===0)cs++;if(xg){x+=m[mcol(h?"hxg":"axg")];xa+=m[mcol(h?"axg":"hxg")]}});
+    const P=ms.length;out[r.team]={gf:gf/P,ga:ga/P,xg:x/P,xga:xa/P,gd:(gf-ga)/P,fts:fts/P,cs:cs/P,ftsN:fts,csN:cs}});
   return CUR.tsAll=out;
 }
 /* rank among all clubs on a per-game rate; 1st is best; clubs level on the rate share the rank ("=") */
@@ -1294,14 +1318,20 @@ function tsRank(team,k,highBest){
   Object.keys(A).forEach(t=>{if(t===team)return;const u=A[t][k];if(u===v)tie=true;else if(highBest?u>v:u<v)better++;else worse++});
   return {n:better+1,better,worse,tie,txt:(tie?"=":"")+ordinal(better+1)};
 }
-const TS_XD=0.25,TS_FIN=0.10;
+function tsLgPat(){const A=tsAll(),n=Object.keys(A).length;let f=0,c=0;Object.keys(A).forEach(t=>{f+=A[t].ftsN;c+=A[t].csN});return {fts:f/n,cs:c/n}}
+const TS_FIN=0.10;
+function tsBand(r,of){return r.n<=6?"strong":r.n>of-6?"weak":"avg"}
+function tsC(r,of){return r.n<=6?"pos":r.n>of-6?"neg":""}
+const TS_HL={"strong|strong":"Strong at both ends","strong|avg":"Strong attack, steady defence","strong|weak":"Strong attack, weak defence","avg|strong":"Steady attack, strong defence","avg|avg":"Middle of the pack","avg|weak":"Steady attack, weak defence","weak|strong":"Weak attack, strong defence","weak|avg":"Weak attack, steady defence","weak|weak":"Struggling at both ends"};
+/* headline from the xG and xGA ranks (top six / middle / bottom six of the table); sentence: chances, finishing (only beyond 0.10 a game), defence against expectation */
 function tsStory(D){
-  const T=D.T,P=T.P,xd=(T.xg-T.xga)/P,lab=xd>=TS_XD?"strong":xd<=-TS_XD?"poor":"relatively balanced",R=D.rk;
-  let s="Chances are "+lab+": "+dc2(T.xg/P)+" xG for and "+dc2(T.xga/P)+" against ("+R.xg.txt+" and "+R.xga.txt+").";
-  const c=R.ga,j=c.tie?"Joint ":"";
-  s+=" "+(c.better===0?j+(c.tie?"fewest":"Fewest")+" goals conceded in the league.":c.worse===0?j+(c.tie?"most":"Most")+" goals conceded in the league.":c.n<=6?"Defence is among the league\u2019s best.":"Goals conceded rank "+c.txt+".");
-  const f=(T.gf-T.xg)/P;
-  return s+" "+(Math.abs(f)<TS_FIN?"Finishing is in line with xG.":f>0?"Scoring above the xG estimate.":"Scoring below the xG estimate.");
+  const T=D.T,P=T.P,of=CUR.table.length,ba=tsBand(D.rk.xg,of),bd=tsBand(D.rk.xga,of);
+  const ch=ba==="strong"?"Creating plenty of chances":ba==="weak"?"Creating few chances":"Creating an average number of chances";
+  const f=(T.gf-T.xg)/P,d=(T.ga-T.xga)/P,df=Math.abs(d)<TS_FIN?"conceding about what is expected":d>0?"conceding more than expected":"conceding fewer than expected";
+  let sl;
+  if(Math.abs(f)<TS_FIN)sl=ch+" and "+df+".";
+  else{const below=f<0,but=(ba==="strong"&&below)||(ba==="weak"&&!below);sl=ch+(but?" but ":" and ")+(below?"scoring below the xG estimate":"scoring above the xG estimate")+", and "+df+"."}
+  return {hl:TS_HL[ba+"|"+bd],sl};
 }
 function tsData(team){
   if(!tsOK())return null;
@@ -1336,11 +1366,11 @@ function tsData(team){
     sc:["Scored, 1st / 2nd half",T.s1+" / "+T.s2,""],
     co:["Conceded, 1st / 2nd half",T.c1+" / "+T.c2,""]};
   const pick=ks=>ks.filter(k=>!(sh===false&&["sot","acc","conv","sota"].includes(k))).map(k=>({k,l:rows[k][0],v:rows[k][1],g:rows[k][2],c:rows[k][3]||""}));
-  const rk={gf:tsRank(team,"gf",true),ga:tsRank(team,"ga",false)};if(xg){rk.xg=tsRank(team,"xg",true);rk.xga=tsRank(team,"xga",false)}
-  const out={team,games:P,T,rows,rk,small:T.behN<5||T.ahdN<5,sec:{
-    attack:pick(["gf","sot","acc","conv","fts"]),defence:pick(["ga","cs","sota"]),chances:xg?pick(["xg","xga","amx"]):[],
-    state:pick(["beh","ahd","held"]),halves:pick(["sc","co"])}};
-  out.story=xg?tsStory(out):"";
+  const rk={gf:tsRank(team,"gf",true),ga:tsRank(team,"ga",false),gd:tsRank(team,"gd",true),fts:tsRank(team,"fts",false),cs:tsRank(team,"cs",true)};
+  if(xg){rk.xg=tsRank(team,"xg",true);rk.xga=tsRank(team,"xga",false)}
+  const out={team,games:P,T,rows,rk,xg,small:T.ahdN<5,advSmall:T.behN<5||T.ahdN<5,adv:{
+    shoot:pick(["sot","acc","conv","sota"]),chances:xg?pick(["amx"]):[],state:pick(["beh","ahd"]),halves:pick(["sc","co"])}};
+  if(xg)Object.assign(out,tsStory(out));
   return out;
 }
 function tsSec(title,rows,lg,rkh){
@@ -1349,29 +1379,40 @@ function tsSec(title,rows,lg,rkh){
   rows.forEach(r=>{h+='<div class="ts-l">'+esc(r.l).replace("half-time",'<span style="white-space:nowrap">half-time</span>')+'</div><div class="ts-v'+(r.c?" ts-"+r.c:"")+'" data-k="'+r.k+'" data-c="'+r.c+'">'+esc(r.v)+"</div>"+(lg?'<div class="ts-g"'+(r.g?' data-k="'+r.k+'-lg"':"")+">"+esc(r.g)+"</div>":"")});
   return h+"</div>";
 }
-function tsRkLine(parts,of){
-  return '<div class="ts-rkl">'+parts.map(p=>{const c=p.r.n<=6?" ts-pos":p.r.n>of-6?" ts-neg":"";return esc(p.l)+': <span class="ts-rk'+c+'" data-k="'+p.k+'">'+esc(p.r.txt)+"</span>"}).join(" \u00b7 ")+" of "+of+"</div>";
-}
+function tsNum(k,label,val,r,of){const c=tsC(r,of);return '<div class="ts-num"><div class="ts-nl">'+esc(label)+'</div><div class="ts-big'+(c?" ts-"+c:"")+'" data-k="'+k+'-n" data-c="'+c+'">'+esc(val)+'</div><div class="ts-nr'+(c?" ts-"+c:"")+'"><span data-k="'+k+'-rk">'+esc(r.txt)+"</span> in league</div></div>"}
+function tsPanel(k,title,sub,val,r,lg,of){const c=tsC(r,of);return '<div class="ts-pn"><div class="ts-pt">'+esc(title)+'</div><div class="ts-big'+(c?" ts-"+c:"")+'" data-k="'+k+'-v" data-c="'+c+'">'+esc(val)+'</div><div class="ts-nl">'+esc(sub)+'</div><div class="ts-nr'+(c?" ts-"+c:"")+'"><span data-k="'+k+'-rk">'+esc(r.txt)+'</span> in league</div><div class="ts-lgl">League average: <span data-k="'+k+'-lg">'+esc(lg)+"</span></div></div>"}
+function tsPat(k,val,label,r,of,lg){const c=r?tsC(r,of):"";return '<div class="ts-pt1"><div class="ts-bigs'+(c?" ts-"+c:"")+'" data-k="pat-'+k+'"'+(r?' data-c="'+c+'"':"")+">"+esc(val)+'</div><div class="ts-nl">'+esc(label)+"</div>"+(lg!=null?'<div class="ts-lgl">League avg <span data-k="pat-'+k+'-lg">'+esc(lg)+"</span></div>":"")+"</div>"}
 function tsCardHTML(S,size){
   const D=tsData(S.team);
   const head='<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>Team stats \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+(D?D.games:S.maxN)+" games</span></div>";
   if(!D)return head+'<div class="cmain"><div class="csim">No stats for this club yet.</div></div>';
-  const G=D.games,sq=size==="square",sec=D.sec;
-  const idb='<div class="dc-id"><span class="dc-disc" aria-hidden="true">'+esc(D.team.charAt(0))+'</span><div><div class="cteam">'+esc(D.team)+"</div></div></div>"+(D.story?'<div class="ts-story" data-k="story">'+esc(D.story)+"</div>":"");
-  const OF=CUR.table.length,rk=D.rk;
-  const A=tsSec("Attack",sec.attack,true,tsRkLine([{l:"Goals scored",k:"rk-gf",r:rk.gf}],OF)),
-    Df=tsSec("Defence",sq?sec.defence.filter(r=>r.k!=="sota"):sec.defence,true,tsRkLine([{l:"Goals conceded",k:"rk-ga",r:rk.ga}],OF)),
-    C=tsSec("Chances (xG)",sec.chances,true,sec.chances.length?tsRkLine([{l:"xG for",k:"rk-xg",r:rk.xg},{l:"xG against",k:"rk-xga",r:rk.xga}],OF):""),
-    St=tsSec("Game state",sec.state,false),Hv=sq?"":tsSec("Goals by half",sec.halves,false);
-  const notes=[];
-  notes.push("Ranks are per game, 1st is best.");
-  if(sec.chances.length)notes.push("xG: football-data.co.uk, model not named. Teal or red: better or worse than xG suggests, beyond 0.10 a game.");
-  if(sec.attack.some(r=>r.k==="conv"))notes.push("SOT conversion = goals \u00f7 shots on target.");
+  const G=D.games,T=D.T,rk=D.rk,OF=CUR.table.length,lp=tsLgPat(),L=tsLeague();
+  const idb='<div class="dc-id"><span class="dc-disc" aria-hidden="true">'+esc(D.team.charAt(0))+'</span><div><div class="cteam">'+esc(D.team)+"</div></div></div>";
+  const story=D.hl?'<div class="ts-story"><div class="ts-hl" data-k="hl">'+esc(D.hl)+'</div><div class="ts-sl" data-k="sl">'+esc(D.sl)+"</div></div>":"";
+  const nums='<div class="ts-nums">'+tsNum("gf","Goals scored",String(T.gf),rk.gf,OF)+tsNum("ga","Goals conceded",String(T.ga),rk.ga,OF)+tsNum("gd","Goal difference",tsSigned(T.gf-T.ga,0),rk.gd,OF)+"</div>";
+  const pans=D.xg?'<div class="ts-pans">'+tsPanel("att","Attack","Expected goals per game",dc2(T.xg/G),rk.xg,dc2(L.xg),OF)+tsPanel("def","Defence","Expected goals against",dc2(T.xga/G),rk.xga,dc2(L.xg),OF)+"</div>":"";
+  const pats='<div class="ts-pat"><div class="ts-ph">Match patterns</div><div class="ts-pats">'+tsPat("fts",T.fts+"/"+G,"Failed to score",rk.fts,OF,lp.fts.toFixed(1))+tsPat("cs",T.cs+"/"+G,"Clean sheets",rk.cs,OF,lp.cs.toFixed(1))+tsPat("held",T.held+"/"+T.ahdN+(D.small?"\u2020":""),"Half-time leads held",null,OF,null)+"</div></div>";
+  const notes=["Ranks are per game, 1st is best. Teal is top six, red is bottom six."];
+  if(D.xg)notes.push("xG: football-data.co.uk, model not named.");
   if(D.small)notes.push("\u2020 Under 5 games.");
   if(G<10)notes.push("Early season: per-game figures swing with single matches.");
-  const note='<div class="cbot"><div class="dc-note">'+(notes.length?esc(notes.join(" "))+"<br>":"")+FOOT_SRC+"</div></div>";
-  if(size==="wide")return head+'<div class="cmain"><div class="ts-col">'+idb+A+Df+Hv+'</div><div class="ts-col">'+C+St+"</div></div>"+note;
-  return head+'<div class="cmain">'+idb+A+Df+C+St+Hv+"</div>"+note;
+  const note='<div class="cbot"><div class="dc-note">'+esc(notes.join(" "))+"<br>"+FOOT_SRC+"</div></div>";
+  if(size==="wide")return head+'<div class="cmain"><div class="ts-col">'+idb+story+nums+'</div><div class="ts-col">'+pans+pats+"</div></div>"+note;
+  return head+'<div class="cmain">'+idb+story+nums+pans+pats+"</div>"+note;
+}
+/* page-only panel under the preview; never part of a saved image */
+function tsAdvHTML(D){
+  const a=D.adv;let h=tsSec("Shooting",a.shoot,true)+tsSec("Chances (xG)",a.chances,true)+tsSec("Half-time record",a.state,false)+tsSec("Goals by half",a.halves,false);
+  const n=[];
+  if(a.shoot.some(r=>r.k==="conv"))n.push("SOT conversion = goals \u00f7 shots on target; shot accuracy = shots on target \u00f7 all shots.");
+  if(a.chances.length)n.push("Conceded minus xGA: teal or red when better or worse than xG suggests, beyond 0.10 a game.");
+  if(D.advSmall)n.push("\u2020 Under 5 games.");
+  return h+'<p class="hint" style="margin:.5em 0 0">'+esc(n.join(" "))+"</p>";
+}
+function tsAdvRefresh(S){
+  const el=$("#tsadv");if(!el)return;
+  const D=curKind()==="teamstats"?tsData(S.team):null;
+  el.hidden=!D;if(D)$("#tsadvBody").innerHTML=tsAdvHTML(D);
 }
 function htmlFor(kind,S,size){
   if(kind==="chart")return chartCardHTML(S,size);
