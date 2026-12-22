@@ -17,7 +17,7 @@ Live demo: https://databybrian.github.io/football-lab/
 - **In similar past cases**: how many past teams on a similar total after the same number of games were relegated, reached the top four or won the title, always shown as *k of n* with a 95% interval and a warning when the sample is small
 - **Recent form and milestones**: a separate note on the last five games, and (this season only) the game from which a club's season-long pace stays on one side of a line, with the scheduled matchday
 - **Upcoming fixtures**: the next three games on the team card, with provisional dates
-- **Season story card** (this season): where the club is, how it got there, where its season pace leads and what each line would take.
+- **Season story card** (both tabs): where the club is, where its season pace leads and what each line would take; this season adds how it got there, past seasons how it ended.
 - **Team stats card** (this season, own savable card): headline and sentence, Attack, Defence and Chances (xG) panels with league ranks; 4:5 and Story add Game state and Goals by half.
 - **Discipline card** (this season, own savable card): the selected club's yellow and red cards as card shapes, card points per game, its rank by fewest card points, cards shown to the club and to its opponents, and its last five games. The chart shows the club's cumulative card points per game against the league average and the fewest and most of any club at the same game number. Hidden when there are no card data
 - **What if**: pick how many points a club takes from its remaining games, or use its recent or needed pace, and see the total against the lines. Arithmetic on a number you choose, not a forecast

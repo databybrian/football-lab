@@ -653,7 +653,10 @@ function paceText(p,S,long,tn){
 function paceShort(p,S,tn){
   if(p.R===0||!p.refs.length)return "";
   const r=p.refs[0],past=tn==="past";
-  return p.R+(past?" games remained \u00b7 ":" left \u00b7 ")+(r.need<=0?"already there":(past?"needed ":"needs ")+r.ppg.toFixed(2)+" per game to "+r.lab+" ("+r.tot+")");
+  const g=p.R+(p.R===1?" game ":" games ")+(past?"remained":"left")+" \u00b7 They ",goal={rel:"",top4:"top four",title:"title"}[S.lens],sixty=/60/.test(r.lab);
+  const what=S.lens==="rel"?(sixty?"above the 60% relegation zone":"above the no-return line"):(sixty?"60% line":"floor line")+" for the "+goal;
+  if(r.need<=0)return g+(past?"were":"are")+" already on "+r.tot+" points ("+what+")";
+  return g+(past?"needed ":"need ")+r.ppg.toFixed(2)+" points per game to reach "+r.tot+" points ("+what+")"+(r.ok?"":", out of reach");
 }
 function safetyLine(S,tn){
   const sf=TGT.safety&&TGT.safety[S.lens];if(!sf)return "";
@@ -1115,7 +1118,7 @@ function scaleCard(){
   wrap.style.height=Math.ceil(h*k)+"px";
 }
 let PK="table";
-function curKind(){return state.mode==="current"&&PK==="season"?"season":state.mode==="current"&&PK==="table"?"table":state.mode==="current"&&PK==="discipline"&&discOK()?"discipline":state.mode==="current"&&PK==="teamstats"&&tsOK()?"teamstats":"share"}
+function curKind(){return PK==="season"?"season":state.mode==="current"&&PK==="table"?"table":state.mode==="current"&&PK==="discipline"&&discOK()?"discipline":state.mode==="current"&&PK==="teamstats"&&tsOK()?"teamstats":"share"}
 function renderCard(S){
   const card=$("#card");
   card.className="card "+state.size;
@@ -1385,7 +1388,7 @@ function tsData(team){
   return out;
 }
 function tsCardHTML(S,size){
-  const D=tsData(S.team);
+  const D=past?null:tsData(S.team);
   const head=cardHead("Team stats",D?D.games:S.maxN);
   if(!D)return head+'<div class="cmain"><div class="csim">No stats for this club yet.</div></div>';
   const G=D.games,OF=CUR.table.length,rk=D.rk,R=D.rows,T=D.T,sh=!!CUR.shots&&mcol("hst")>=0;
@@ -1414,42 +1417,47 @@ function tsCardHTML(S,size){
 }
 function cardHead(title,games){return '<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>'+title+' \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+games+" games</span></div>"}
 function seasonCardHTML(S,size){
-  const n=S.maxN,N=S.N,left=N-n,pts=S.path[n-1],rel=S.lens==="rel",goal=LENS[S.lens].goal;
-  const V=Object.assign({},S,{n,pts,tn:"now"}),L=lensLine(S.lens,n),g=gapInfo(S.lens,pts,L),E=lensLine(S.lens,N);
+  const past=S.mode==="past",n=past?S.n:S.maxN,N=S.N,left=N-n,pts=S.path[n-1],rel=S.lens==="rel",goal=LENS[S.lens].goal;
+  const V=Object.assign({},S,{n,pts,tn:past?"past":"now"}),L=lensLine(S.lens,n),g=gapInfo(S.lens,pts,L),E=lensLine(S.lens,N);
   let where;
   if(rel&&S.midRel&&g.cls==="ok"&&S.n===n&&S.shares&&S.shares.n)where="mid-table. Of "+S.shares.n+" past teams within a point of this total after "+n+" games, "+S.shares.rel+" were relegated and "+S.shares.top4+" finished in the top four.";
   else if(!g.fl&&!g.z6)where="with no line yet at this stage.";
   else if(g.cls==="nr")where="at or below the "+(rel?"no-return":"floor")+" line: no past team on this few points after "+n+" games "+(rel?"stayed up.":"went on to "+goal+".");
   else if(rel)where=g.cls==="z60"?"inside the 60% relegation zone: at least 6 in 10 past teams on this many points or fewer went down.":"above both relegation lines.";
   else where=g.cls==="good"?"at or above the 60% line: at least 6 in 10 past teams on this many points or more went on to "+goal+".":g.z6?"between the two lines: above the floor, short of the 60% line.":"above the floor line.";
-  const ms=teamMatches(S.team);let gf=0,ga=0;ms.forEach(m=>{const h=m[2]===S.team;gf+=h?m[4]:m[5];ga+=h?m[5]:m[4]});
+  if(past)where=where.replace("inside the","They were inside the").replace("stayed up.","went on to stay up.").replace(/^They were inside/,"inside");
+  const ms=past?[]:teamMatches(S.team);let gf=0,ga=0;ms.forEach(m=>{const h=m[2]===S.team;gf+=h?m[4]:m[5];ga+=h?m[5]:m[4]});
   const D=tsData(S.team);
   let how=gf+(gf===1?" goal":" goals")+" scored, "+ga+" conceded.";
   if(D&&D.T.behN){const k=D.T.behN;how+=" "+(D.T.behPts?ptsW(D.T.behPts):"No points")+" from the "+k+(k===1?" game":" games")+" they trailed in at half-time."}
   const box=(c,t,x)=>'<div class="ss-sec ss-'+c+'"><div class="ss-h">'+t+"</div>"+x+"</div>";
-  const where2=box("where","Where they are",'<div data-k="ss-where"><b class="ss-big">'+ordinal(S.row.rank)+" with "+ptsW(pts)+"</b><br>"+esc(cap(where))+"</div>");
+  const where2=box("where",past?"Where they were":"Where they are",'<div data-k="ss-where"><b class="ss-big">'+(past?(S.rank.best===S.rank.worst?ordinal(S.rank.best):ordinal(S.rank.best)+" to "+ordinal(S.rank.worst)):ordinal(S.row.rank))+" with "+ptsW(pts)+(past?" after "+n+" games":"")+"</b><br>"+esc(cap(where))+"</div>");
   const R=D&&D.rk,OF=CUR.table.length,sg=x=>x>0?"+"+x:x<0?MINUS+(-x):"0";
   const tile=(k,label,v,r)=>{const c=r?tsC(r,OF):"";return '<div class="ss-tile'+(c?" ss-"+c:"")+'">'+label+'<b data-k="ss-'+k+'">'+v+"</b>"+(r?esc(r.txt)+" of "+OF:"")+"</div>"};
   const half=D&&D.T.behN?'<div class="ss-half">'+esc((D.T.behPts?ptsW(D.T.behPts):"No points")+" from the "+D.T.behN+(D.T.behN===1?" game":" games")+" they trailed in at half-time.")+"</div>":"";
-  const how2=box("how","How they got here",'<div class="ss-tiles">'+tile("gf","Scored per game",(gf/n).toFixed(2),R&&R.gf)+tile("ga","Conceded per game",(ga/n).toFixed(2),R&&R.ga)+tile("gd","Goal difference",sg(gf-ga),R&&R.gd)+"</div>"+half);
+  const how2=past?box("how","How it ended","<div>"+finishedHTML(S)+"</div>"):box("how","How they got here",'<div class="ss-tiles">'+tile("gf","Scored per game",(gf/n).toFixed(2),R&&R.gf)+tile("ga","Conceded per game",(ga/n).toFixed(2),R&&R.ga)+tile("gd","Goal difference",sg(gf-ga),R&&R.gd)+"</div>"+half);
   let hero="The season is complete.",table="",dated="";
   if(left>0){
-    const mi=milestones(V)[0],tot=paceTotal(V,N),max=Math.max(E.floor,E.line60,tot,pts)+6,pos=v=>(100*v/max).toFixed(1)+"%";
+    const mi=past?null:milestones(V)[0],tot=past?pts+Math.min(3*left,Math.round(pts/n*left)):paceTotal(V,N),max=Math.max(E.floor,E.line60,tot,pts)+6,pos=v=>(100*v/max).toFixed(1)+"%";
     const mark=(v,c,t)=>v<0?"":'<i class="ss-mk '+c+'" style="left:'+pos(v)+'"></i>'+(t?'<span class="ss-lb" style="left:'+pos(v)+'">'+t+"<br>"+v+"</span>":"");
-    const bar='<div class="ss-bar"><div class="ss-fill" style="width:'+pos(pts)+'"></div><div class="ss-proj" style="left:'+pos(pts)+";width:"+pos(Math.max(0,tot-pts))+'"></div>'+mark(E.floor,"ss-fl",rel?"No-return":"Floor")+mark(E.line60,"ss-60","60% line")+'</div><div class="ss-key"><span class="ss-k1"></span>Points now <span class="ss-k2"></span>Added at this pace</div>';
+    const bar='<div class="ss-bar"><div class="ss-fill" style="width:'+pos(pts)+'"></div><div class="ss-proj" style="left:'+pos(pts)+";width:"+pos(Math.max(0,tot-pts))+'"></div>'+(()=>{const fl=rel?"No-return":"Floor",a=E.floor,b=E.line60;
+      if(a<0||b<0||Math.abs(a-b)/max>=.22)return mark(a,"ss-fl",fl)+mark(b,"ss-60","60% line");
+      const m=(a+b)/2;return mark(a,"ss-fl")+mark(b,"ss-60")+'<span class="ss-lb" style="left:'+pos(m)+";transform:translateX(-"+pos(m)+')">'+fl+" "+a+" \u00b7 60% line "+b+"</span>"})()+'</div><div class="ss-key"><span class="ss-k1"></span>Points '+(past?"then":"now")+' <span class="ss-k2"></span>Added at this pace</div>';
     let when="";
     if(mi){const f=mi.fx;when=" From "+(f?"matchday "+f.gw+" (around "+f.when+", "+(f.ha==="H"?"at home to ":"away to ")+f.opp+")":"game "+mi.g)+", that pace stays "+mi.dir+".";if(f)dated=" Fixture dates as scheduled on "+fmtDate(String(FX.built).slice(0,10))+"."}
-    hero='<div class="ss-hero">About <b>'+tot+" points</b> at this pace</div>"+bar+'<div data-k="ss-pace">'+esc("At "+(pts/n).toFixed(2)+" points a game."+when)+"</div>";
+    hero='<div class="ss-hero">About <b>'+tot+" points</b> at "+(past?"that":"this")+" pace</div>"+bar+'<div data-k="ss-pace">'+esc("At "+(pts/n).toFixed(2)+" points a game."+when)+"</div>";
     const row=(k,name,line,target)=>{if(line<0)return "";const need=target-pts;
       return '<tr data-k="ss-'+k+'"><td>'+name+"</td><td>"+target+"</td><td>"+(need<=0?"there":need)+"</td><td>"+(need<=0?"\u2013":need>3*left?"out of reach":(need/left).toFixed(2))+"</td></tr>"};
-    const rows=row("floor",rel?"No-return line":"Floor line",E.floor,E.floor+1)+row("z60","60% line",E.line60,rel?E.line60+1:E.line60);
-    if(rows)table=box("take","What it would take from "+left+(left===1?" game":" games"),'<table class="ss-t"><tr><th>'+(rel?"To get above":"Target")+"</th><th>Total needed</th><th>More points</th><th>Per game</th></tr>"+rows+"</table>");
+    const same=E.floor>=0&&E.line60>=0&&E.floor+1===(rel?E.line60+1:E.line60);
+    const rows=same?row("floor",(rel?"No-return":"Floor")+" and 60% lines",E.floor,E.floor+1):row("floor",rel?"No-return line":"Floor line",E.floor,E.floor+1)+row("z60","60% line",E.line60,rel?E.line60+1:E.line60);
+    if(rows)table=box("take",(past?"What it would have taken from ":"What it would take from ")+left+(left===1?" game":" games"),'<table class="ss-t"><tr><th>'+(rel?"To get above":"Target")+"</th><th>Total needed</th><th>More points</th><th>Per game</th></tr>"+rows+"</table>");
   }
-  const lead=box("lead","Where this pace leads",hero);
+  const lead=past&&!left?"":box("lead",past?"Where that pace led":"Where this pace leads",hero);
   const foot='<div class="cbot"><div class="dc-note">Lines drawn from '+POOL.length+" team-seasons across "+new Set(POOL.map(c=>c.season)).size+" seasons."+esc(dated)+"</div>"+footHTML(S)+"</div>";
   const id='<div class="dc-id"><span class="dc-disc" aria-hidden="true">'+esc(S.team.charAt(0))+'</span><div><div class="cteam">'+esc(S.team)+"</div></div></div>";
   const body=size==="wide"?'<div class="ss-col">'+id+lead+where2+'</div><div class="ss-col">'+table+how2+"</div>":id+lead+where2+table+how2;
-  return cardHead("Season story",n)+'<div class="cmain'+(size==="wide"?"":" col")+'">'+body+"</div>"+foot;
+  const top=cardHead("Season story",n);
+  return (past?top.replace("This season","Past season").replace(/\d{4}-\d{2}/,S.season):top)+'<div class="cmain'+(size==="wide"?"":" col")+'">'+body+"</div>"+foot;
 }
 function htmlFor(kind,S,size){
   if(kind==="season")return seasonCardHTML(S,size);
@@ -1515,7 +1523,7 @@ async function saveAll(){
   const msg=$("#zipmsg"),S=lastS;
   if(!S)return;
   lockSave(true);
-  const kinds=["chart"].concat(S.wiDef?["whatif"]:[],["readout","finish"],S.mode==="current"?["season","table"]:[],S.mode==="current"&&discOK()?["discipline"]:[],S.mode==="current"&&tsOK()?["teamstats"]:[]);
+  const kinds=["chart"].concat(S.wiDef?["whatif"]:[],["readout","finish"],["season"],S.mode==="current"?["table"]:[],S.mode==="current"&&discOK()?["discipline"]:[],S.mode==="current"&&tsOK()?["teamstats"]:[]);
   try{
     if(typeof JSZip==="undefined")throw new Error("the zip library did not load");
     const zip=new JSZip();
@@ -1549,7 +1557,7 @@ function render(){
   renderFinish(S);
   renderNotes(S);
   renderCard(S);
-  $("#prevkind button[data-k=season]").hidden=state.mode!=="current";
+  $("#prevkind button[data-k=season]").hidden=false;
   const tb=$("#prevkind button[data-k=table]");tb.hidden=state.mode!=="current";
   const db=$("#prevkind button[data-k=discipline]");db.hidden=!(state.mode==="current"&&discOK());
   $("#prevkind button[data-k=teamstats]").hidden=!(state.mode==="current"&&tsOK());
