@@ -8,6 +8,8 @@ import csv, json, re, sys, urllib.request
 from datetime import datetime, date, timezone
 from pathlib import Path
 
+from clubs import ConfigError, UnknownClub, load_clubs
+
 ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "config" / "leagues.json").read_text(encoding="utf-8"))
 RAW = ROOT / "data" / "raw"
@@ -30,14 +32,7 @@ def fetch(url, dest):
         dest.write_bytes(r.read())
 
 
-def canon(name, aliases):
-    n = name.strip()
-    n = re.sub(r"\s+(AFC|FC)$", "", n)
-    n = aliases.get(n, n)
-    return aliases.get(n, n)
-
-
-def parse_fc(path, aliases):
+def parse_fc(path, clubs):
     """footballcsv: Round,Date,Team 1,FT,Team 2 ; returns [(date, i, home, away, hg, ag, extra)]"""
     out = []
     for i, r in enumerate(csv.DictReader(open(path, encoding="utf-8"))):
@@ -46,12 +41,12 @@ def parse_fc(path, aliases):
         if not m:
             continue
         d = datetime.strptime(re.sub(r"\s*\(.*?\)", "", r["Date"]).strip(), "%a %b %d %Y").date()
-        out.append((d, i, canon(r["Team 1"], aliases), canon(r["Team 2"], aliases),
+        out.append((d, i, clubs.name(r["Team 1"], path), clubs.name(r["Team 2"], path),
                     int(m.group(1)), int(m.group(2)), {}))
     return out
 
 
-def parse_of(path, aliases, season):
+def parse_of(path, clubs, season):
     """openfootball text. Handles 'Home  2-0 (1-0)  Away' and 'Home v Away  2-0 (1-0)'."""
     out, cur, year, last_month = [], None, int(season[:4]), 0
     for i, line in enumerate(open(path, encoding="utf-8")):
@@ -78,7 +73,7 @@ def parse_of(path, aliases, season):
             h, hg, ag, ht1, ht2, a = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5), m.group(6)
         if cur is None:
             continue
-        out.append((cur, i, canon(h, aliases), canon(a, aliases), int(hg), int(ag),
+        out.append((cur, i, clubs.name(h, path), clubs.name(a, path), int(hg), int(ag),
                     {"time": tm.group(1) if tm else None,
                      "hthg": int(ht1) if ht1 else None, "htag": int(ht2) if ht2 else None}))
     return out
@@ -96,7 +91,7 @@ def _int(v):
     return int(v) if v.lstrip("-").isdigit() else None
 
 
-def parse_fduk(path, aliases):
+def parse_fduk(path, clubs):
     """football-data.co.uk E0.csv. Reads ONLY: Date, Time, HomeTeam, AwayTeam, FTHG, FTAG, FTR, HTHG, HTAG, HY, AY, HR, AR, HS, AS, HST, AST, HxG, AxG.
     No odds column is ever read. Returns [(date, i, home, away, hg, ag, extra)] where extra holds time, result and cards."""
     out = []
@@ -110,7 +105,7 @@ def parse_fduk(path, aliases):
                  "hthg": _int(r.get("HTHG")), "htag": _int(r.get("HTAG")),
                  "hy": _int(r.get("HY")), "ay": _int(r.get("AY")), "hr": _int(r.get("HR")), "ar": _int(r.get("AR")),
                  "hs": _int(r.get("HS")), "as": _int(r.get("AS")), "hst": _int(r.get("HST")), "ast": _int(r.get("AST")), "hxg": _flt(r.get("HxG")), "axg": _flt(r.get("AxG"))}
-        out.append((d, i, canon(r["HomeTeam"], aliases), canon(r["AwayTeam"], aliases),
+        out.append((d, i, clubs.name(r["HomeTeam"], path), clubs.name(r["AwayTeam"], path),
                     int(r["FTHG"]), int(r["FTAG"]), extra))
     return out
 
@@ -197,7 +192,7 @@ def main():
     lgid = "epl"
     lg = CFG["leagues"][lgid]
     cur_season = lg["current_season"]
-    aliases = lg["aliases"]
+    clubs = load_clubs()
     src_fc, src_of = lg["sources"]["footballcsv"], lg["sources"]["openfootball"]
 
     seasons_data = {}
@@ -206,7 +201,7 @@ def main():
         dec = f"{int(s[:4]) // 10 * 10}s"
         p = RAW / "fc" / f"{s}.csv"
         fetch(src_fc["url"].format(decade=dec, season=s), p)
-        seasons_data[s] = parse_fc(p, aliases)
+        seasons_data[s] = parse_fc(p, clubs)
     args = sys.argv
     use_fd = not ("--current-source" in args and args[args.index("--current-source") + 1] == "openfootball")
     for s in season_list(*src_of["seasons"]):
@@ -217,9 +212,11 @@ def main():
                 if p.exists():
                     p.unlink()
                 fetch(fd["url"].format(code=s[2:4] + s[5:7]), p)
-                seasons_data[s] = parse_fduk(p, aliases)  # match fields and cards only; no odds column is read
+                seasons_data[s] = parse_fduk(p, clubs)  # match fields and cards only; no odds column is read
                 current_source = "football-data.co.uk"
                 continue
+            except UnknownClub:
+                raise  # never fall back to another source because of a club name
             except Exception as e:
                 print(f"WARNING: football-data.co.uk failed ({e}); falling back to openfootball for {s}")
         p = RAW / "of" / f"{s}.txt"
@@ -227,7 +224,7 @@ def main():
         if s == cur_season and p.exists():
             p.unlink()
         fetch(src_of["url"].format(season=s), p)
-        seasons_data[s] = parse_of(p, aliases, s)
+        seasons_data[s] = parse_of(p, clubs, s)
 
     teamgames, hist, problems = {}, [], []
     current = None
@@ -290,7 +287,7 @@ def main():
                                     "seasons": teamgames})
     cur_rows, cur_pts, cur_gf, cur_ga, cur_matches, cur_rules = current
     if len(cur_rows) != cur_rules["teams"]:
-        print(f"WARNING: current season has {len(cur_rows)} team names, expected {cur_rules['teams']} - add a missing alias to config/leagues.json")
+        print(f"WARNING: current season has {len(cur_rows)} team names, expected {cur_rules['teams']} - check config/club_aliases.json and the data")
     dump(f"{lgid}_current.json", current_payload(lgid, cur_season, seasons_data[cur_season], current,
                                                  current_source))
     done = list(teamgames)
@@ -309,4 +306,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ConfigError, UnknownClub) as e:
+        sys.exit(f"STOPPED: {e}")

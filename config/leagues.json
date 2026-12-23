@@ -50,32 +50,6 @@
           "rel_spots": 4
         }
       },
-      "aliases": {
-        "Manchester Utd": "Manchester United",
-        "Newcastle Utd": "Newcastle United",
-        "Sheffield Utd": "Sheffield United",
-        "Tottenham": "Tottenham Hotspur",
-        "West Brom": "West Bromwich Albion",
-        "West Ham": "West Ham United",
-        "Wolves": "Wolverhampton Wanderers",
-        "Brighton": "Brighton & Hove Albion",
-        "AFC Bournemouth": "Bournemouth",
-        "Man United": "Manchester United",
-        "Man City": "Manchester City",
-        "Nott'm Forest": "Nottingham Forest",
-        "Newcastle": "Newcastle United",
-        "Leeds": "Leeds United",
-        "Leicester": "Leicester City",
-        "Norwich": "Norwich City",
-        "Sheffield United": "Sheffield United",
-        "Coventry": "Coventry City",
-        "Hull": "Hull City",
-        "Ipswich": "Ipswich Town",
-        "Man Utd": "Manchester United",
-        "Spurs": "Tottenham Hotspur",
-        "Nottm Forest": "Nottingham Forest",
-        "Wolverhampton": "Wolverhampton Wanderers"
-      },
       "current_season": "2026-27",
       "site": {
         "_note": "Which past season and club the Past seasons tab opens on. Must exist in the data; if not, the site falls back to the latest finished season.",

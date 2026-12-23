@@ -26,6 +26,7 @@ What to look at afterwards (Actions tab, open the latest run):
 ## If you must do it by hand
 
     git pull
+    python analysis/validate_config.py
     python analysis/build_data.py
     python analysis/build_targets.py
     python analysis/check_stage3.py
@@ -40,11 +41,13 @@ What to look at afterwards (Actions tab, open the latest run):
 
 In the build log, `Current season source: football-data.co.uk` should show and there should be no `PROBLEMS` or `WARNING`. `git status` must never list `data/raw/` or `outputs/`.
 
-## A new club spelling (the log says "team names, expected 20")
+## A new club spelling (the log says "STOPPED: unknown club name")
 
-1. Find the spelling the source uses in the log or in `data/raw/current/E0.csv` (kept on your computer only).
-2. Add it to `aliases` in `config/leagues.json`, for example `"Nott'm Forest": "Nottingham Forest"`.
-3. Run the build steps above.
+The message gives the spelling and the file it came from. Nothing is committed until it is fixed.
+
+1. Open `config/club_aliases.json`.
+2. Add the spelling to that club's list, for example `"Nottingham Forest": ["Nott'm Forest", "Nottm Forest"]`. A club that is new to the project gets its own line: `"Display name": []`.
+3. Run `python analysis/validate_config.py`, then the build steps above.
 
 ## A rule change (teams, games or relegation places)
 
@@ -63,7 +66,7 @@ Add a dated event to `point_events` for that season in `config/leagues.json`:
 1. In `cron-job.org`, switch the schedule to **monthly (for example the last Tuesday at 04:15 UTC)** until the new season is configured.
 2. When the new season is ready in `config/leagues.json`: set `current_season` to the new season, and move the `openfootball` `seasons` range end to the new season.
 3. Delete the cached `openfootball` file for the finished season on your computer if still present: `data/raw/of/<finished season>.txt`.
-4. Add `season_overrides` or `point_events` if the rules changed, and `aliases` for newly promoted clubs.
+4. Add `season_overrides` or `point_events` if the rules changed, and newly promoted clubs or spellings to `config/club_aliases.json`.
 5. Run `build_data.py`, `build_targets.py`, and `check_stage3.py`.
 6. The pinned numbers must still pass. The snapshot group will print `INFO` lines because the season count changed: read them, then in `analysis/check_stage3.py` set `SNAP_SEASON` to the new last finished season and update the snapshot values.
 7. Commit `config/leagues.json`, `analysis/check_stage3.py`, and `data/*.json`, then switch `cron-job.org` back to **Monday, Tuesday and Thursday at 04:15 UTC**.

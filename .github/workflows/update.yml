@@ -60,6 +60,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check the config files
+        run: python analysis/validate_config.py
+
       - name: Build data (football-data.co.uk, openfootball fallback)
         shell: bash
         run: |
@@ -77,9 +80,13 @@ jobs:
       - name: Check numbers (stops here and commits nothing if a check fails)
         run: python analysis/check_stage3.py
 
-      - name: Fixtures (optional, never blocks the build)
-        continue-on-error: true
-        run: python analysis/build_fixtures.py
+      - name: Fixtures (optional, only an unknown club name blocks the build)
+        shell: bash
+        run: |
+          code=0
+          python analysis/build_fixtures.py || code=$?
+          if [ "$code" = "3" ]; then exit 1; fi
+          if [ "$code" != "0" ]; then echo "::warning::Fixtures step failed. The rest of the update carries on."; fi
 
       - name: Scan matchweek for editorial digest
         shell: bash

@@ -16,7 +16,7 @@ date window are used, and the site should say "around". A game counts as remaini
 and has no score in the schedule file.
 
 Safety rules
-  * Club names are matched to the names in epl_current.json (config aliases, then a trailing FC or AFC is dropped).
+  * Club names are matched to the names in epl_current.json (config/club_aliases.json, see analysis/clubs.py).
     An unmatched club stops the build.
   * Every date is checked against its weekday in the file; a mismatch stops the build.
   * If the download fails, the previous data/epl_fixtures.json is kept (exit 0). With no previous file the build fails.
@@ -32,6 +32,8 @@ import sys
 import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
+
+from clubs import ConfigError, UnknownClub, load_clubs
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -53,14 +55,12 @@ def fetch(url: str, timeout: float = 30.0) -> str:
         return r.read().decode("utf-8")
 
 
-def make_namer(aliases: dict, known: set):
+def make_namer(clubs, known: set, source: str):
     def name(raw: str) -> str:
-        raw = raw.strip()
-        for cand in (raw, re.sub(r"\s+(A?FC)$", "", raw)):
-            cand = aliases.get(cand, cand)
-            if cand in known:
-                return cand
-        raise ValueError(f"club not recognised: {raw!r} (add an alias in config/leagues.json)")
+        club = clubs.name(raw, source)  # UnknownClub if the spelling is not in config/club_aliases.json
+        if club not in known:
+            raise ValueError(f"{club} is in {source} but not in this season's table")
+        return club
     return name
 
 
@@ -133,7 +133,10 @@ def main() -> int:
         return 1
 
     try:
-        games = parse_schedule(text, make_namer(cfg.get("aliases", {}), set(table)))
+        games = parse_schedule(text, make_namer(load_clubs(), set(table), args.from_file or url))
+    except (ConfigError, UnknownClub) as e:
+        print(f"fixtures: STOPPED: {e}", file=sys.stderr)
+        return 3  # the workflow fails on this code; other fixture errors never block it
     except ValueError as e:
         print(f"fixtures: {e}", file=sys.stderr)
         return 1
