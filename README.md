@@ -102,7 +102,8 @@ Deductions count from the first game after their date, which is why the game-13 
 | `lib/` | html2canvas and JSZip, bundled |
 | `data/` | The small JSON files the app reads |
 | `analysis/` | `build_data.py`, `build_targets.py` and `build_fixtures.py` build `data/`, `check_stage3.py` checks the numbers, `matchweek_digest.py` writes the digest email |
-| `.github/workflows/update.yml` | The data update, Monday and Thursday |
+| `.github/workflows/update.yml` | The data update (Monday, Tuesday, Thursday); digest by email and Telegram on Tuesday |
+| `analysis/send_telegram.py` | Posts the digest to Telegram |
 | `ROUTINE.md` | Weekly and new-season steps in plain words |
 | `config/leagues.json` | Rules per season, aliases, dated point events and lens routing |
 | `config/site.json` | Site settings (the coffee link) |
