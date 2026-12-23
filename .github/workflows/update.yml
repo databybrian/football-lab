@@ -2,12 +2,15 @@ name: Update data
 
 # Refresh of the data/*.json files the site reads + the matchweek digest email.
 #
-# Trigger: workflow_dispatch only. cron-job.org calls it on Mondays and Thursdays at 03:00 UTC (06:00 EAT)
+# Trigger: workflow_dispatch only. cron-job.org calls it on Mondays, Tuesdays and Thursdays at 04:15 UTC (07:15 EAT)
 # through the GitHub API (see ROUTINE.md). There is deliberately NO `schedule:` here: GitHub disables
 # scheduled workflows in a public repository after 60 days without repository activity, and in the summer
 # break this workflow commits nothing for months. A workflow that is only started by dispatch is not a
 # scheduled workflow. If a schedule is ever added back, do not also keep the cron-job.org job, or the
 # digest email is sent twice.
+#
+# The digest is emailed and posted to Telegram on Tuesdays (UTC) only. The other runs update the data but do not
+# save the digest state, so Tuesday's digest covers the whole week.
 #
 # Node.js 24: every action here is pinned to a major that ships with Node 24.
 # If GitHub prints a "Node.js 20 is deprecated" annotation, the offending action
@@ -15,6 +18,11 @@ name: Update data
 # actions/upload-pages-artifact wraps actions/upload-artifact@v4 internally.
 on:
   workflow_dispatch:
+    inputs:
+      telegram_test:
+        description: "Send a test digest to Telegram (no email, digest state not saved)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # push the updated data/*.json to main
@@ -35,7 +43,18 @@ jobs:
 
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 0   # a test run compares with an earlier digest_state.json
           ref: main   # ensures `git push origin HEAD:main` is a fast-forward even on workflow_dispatch
+
+      - name: Decide whether this run sends the digest
+        shell: bash
+        env:
+          TEST: ${{ inputs.telegram_test }}
+        run: |
+          send=false
+          if [ "$TEST" != "true" ] && [ "$(date -u +%u)" = "2" ]; then send=true; fi
+          echo "SEND_DIGEST=$send" >> "$GITHUB_ENV"
+          echo "Digest day: $send, Telegram test: ${TEST:-false}"
 
       - uses: actions/setup-python@v6
         with:
@@ -63,7 +82,22 @@ jobs:
         run: python analysis/build_fixtures.py
 
       - name: Scan matchweek for editorial digest
-        run: python analysis/matchweek_digest.py --out-dir outputs
+        shell: bash
+        env:
+          TEST: ${{ inputs.telegram_test }}
+        run: |
+          args=(--out-dir outputs)
+          # The state is saved on digest day only.
+          if [ "$SEND_DIGEST" != "true" ]; then args+=(--dry-run); fi
+          # A test compares with the saved state before the latest one, so it shows a full digest.
+          if [ "$TEST" = "true" ]; then
+            old=$(git log --format=%H -- data/digest_state.json | sed -n 2p)
+            if [ -n "$old" ]; then
+              git show "$old:data/digest_state.json" > "$RUNNER_TEMP/old_state.json"
+              args+=(--state "$RUNNER_TEMP/old_state.json")
+            fi
+          fi
+          python analysis/matchweek_digest.py "${args[@]}"
 
       - name: Commit data/*.json if the results changed
         id: commit
@@ -96,7 +130,7 @@ jobs:
         run: gh api --method POST "repos/${{ github.repository }}/pages/builds"
 
       - name: Email weekly digest
-        if: always() && hashFiles('outputs/digest.html') != ''
+        if: always() && env.SEND_DIGEST == 'true' && hashFiles('outputs/digest.html') != ''
         uses: dawidd6/action-send-mail@v24
         with:
           server_address: smtp.gmail.com
@@ -110,3 +144,14 @@ jobs:
           # html_body sends the page as real HTML; body is the plain-text fallback for clients that do not show HTML.
           html_body: file://outputs/digest.html
           body: file://outputs/digest.md
+
+      # After the commit, so a failed send never blocks the data. Skips quietly if the secrets are missing.
+      - name: Post digest to Telegram
+        if: ${{ !cancelled() && steps.commit.outcome == 'success' && (env.SEND_DIGEST == 'true' || inputs.telegram_test) }}
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST: ${{ inputs.telegram_test }}
+        run: |
+          if [ "$TEST" = "true" ]; then python analysis/send_telegram.py --test; else python analysis/send_telegram.py; fi
