@@ -45,31 +45,15 @@ h1.top{margin:0 0 4px;font-size:26px}
 .tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--g);color:var(--chip);border-color:var(--g);font-weight:600}
 #prevkind button[data-k=season]{border-color:#1d6f96;color:#38bdf8}
 #prevkind button[data-k=season][aria-pressed=true]{background:#38bdf8;color:#04202e;border-color:#38bdf8;font-weight:700}
-.ss-sec{border:1px solid var(--pl-line);border-radius:8px;padding:.25em .55em;line-height:1.25;background:rgba(255,255,255,.03)}
-.ss-h{font-weight:700;color:#c9bdf0}
-.ss-where .ss-h{color:#38bdf8}
-.ss-big{font-size:1.25em}
-.ss-hero{font-size:1.45em}.ss-hero b{color:#5eead4}
-.ss-bar{position:relative;height:.65em;background:#243040;border-radius:4px;margin:.3em 0 2.3em}
-.ss-fill,.ss-proj{position:absolute;top:0;bottom:0;left:0;background:#38bdf8}
-.ss-proj{background:#0d9488}
-.ss-mk{position:absolute;top:-.25em;bottom:-.25em;width:2px;background:#ffb4b4}
-.ss-mk.ss-60{background:#fcd34d}
-.ss-lb{position:absolute;top:1em;transform:translateX(-50%);font-size:.72em;line-height:1.1;text-align:center;white-space:nowrap}
-.ss-key{font-size:.72em;color:var(--muted)}
-.ss-key span{display:inline-block;width:.8em;height:.8em;margin:0 .25em 0 .5em;background:#38bdf8}
-.ss-key .ss-k2{background:#0d9488}
-.ss-tiles{display:flex;gap:.35em}
-.ss-tile{flex:1;text-align:center;font-size:.75em;border:1px solid var(--pl-line);border-radius:7px;padding:.2em}
-.ss-tile b{display:block;font-size:2em}
-.ss-tile.ss-pos{background:#0c3b37}.ss-tile.ss-neg{background:#4a1a1a}
-.ss-half{font-size:.9em;padding-top:.25em}
-.ss-t{width:100%;border-collapse:collapse;font-size:.92em}
-.ss-t th{font-weight:400;font-size:.82em;color:var(--muted)}
-.ss-t th,.ss-t td{text-align:right;padding:.2em 0 .2em .3em;border-bottom:1px solid var(--pl-line)}
-.ss-t th:first-child,.ss-t td:first-child{text-align:left;padding-left:0}
-.card.story .ss-sec{font-size:1.4em;margin-top:.35em}
-.ss-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:.4em}
+.sn-head{font-size:1.75em;font-weight:800;line-height:1.15}
+.sn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.55em;font-size:1.12em;line-height:1.35}
+.sn-list li{position:relative;padding-left:1.1em}
+.sn-list li::before{content:"";position:absolute;left:0;top:.45em;width:.48em;height:.48em;border-radius:50%;background:var(--g)}
+.sn-hi{border-left:4px solid var(--g);background:var(--gt);border-radius:6px;padding:.5em .8em;font-size:1.08em;line-height:1.35}
+.sn-hi h4{margin:0 0 .15em;font-size:1em;color:#5eead4}
+.sn-hi div{padding-left:.9em;text-indent:-.9em}
+.card.story .sn-list,.card.story .sn-hi{font-size:1.4em}
+.card.wide .cmain.sn{gap:.45em;padding:.7em 1.3em}
 #prevkind button[data-k=teamstats]{border-color:#9f3a4a;color:#fb7185}
 #prevkind button[data-k=teamstats][aria-pressed=true]{background:#fb7185;color:#2a0a10;border-color:#fb7185;font-weight:700}
 #prevkind button[data-k=discipline]{border-color:#8a6d0a;color:#f2c200}
@@ -1416,58 +1400,86 @@ function tsCardHTML(S,size){
   return head+'<div class="cmain col">'+idb+story+'<div class="ts-row">'+att+def+xg+"</div>"+extra+"</div>"+note;
 }
 function cardHead(title,games){return '<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>'+title+' \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+games+" games</span></div>"}
-/* what the season-long total would mean against the two lines at the last game */
-function paceLabel(lens,tot,E){
-  if(lens==="rel")return E.floor>=0&&tot<=E.floor?"relegation pace":E.line60>=0&&tot<=E.line60?"relegation battle":"safe pace";
-  const g=lens==="title"?"title":"top-four";
-  return E.line60>=0&&tot>=E.line60?g+" pace":tot>E.floor?g+" chase":"short of "+(lens==="title"?"the title":"top four");
+const WORDS=["no","one","two","three","four","five","six","seven","eight","nine","ten"];
+const nw=n=>n<=10?WORDS[n]:String(n);
+const npts=n=>nw(n)+(n===1?" point":" points");
+/* gap to the place that matters for this lens, from the current table */
+function storyGap(lens,S,pts){
+  const t=CUR.table,r=S.row.rank,safe=t.length-CUR.rules.rel_spots;
+  const at=k=>t.find(x=>x.rank===k).pts;
+  const cut=lens==="rel"?safe:lens==="top4"?4:1;
+  const inside=r<=cut,d=Math.abs(pts-at(inside?cut+1:cut));
+  const other=lens==="rel"?(inside?ordinal(safe+1):ordinal(safe)):lens==="top4"?(inside?"5th":"4th"):(inside?"2nd":"the leaders");
+  if(!d)return "level on points with "+other;
+  if(lens==="rel")return npts(d)+(inside?" above the relegation places":" from safety");
+  return npts(d)+(inside?" ahead of ":" behind ")+other;
 }
-function paceTone(l){
-  const c=l==="relegation pace"?"#ffb4b4":/battle|chase/.test(l)?"#fcd34d":/^short/.test(l)?"#d7e0ec":"";
-  return c?' style="color:'+c+'"':"";
+function storyWhere(S,n,pts,past){
+  const lens=S.lens,rel=lens==="rel",L=lensLine(lens,n),was=past?"were":"are";
+  const did=rel?"were relegated":lens==="top4"?"finished in the top four":"won the title";
+  const tally=f=>{const c=POOL.filter(x=>x.cum.length>=n&&f(x.cum[n-1]));return [c.filter(x=>hit(x,lens)).length,c.length]};
+  let zone,set,k,m;
+  if(rel&&S.midRel&&S.shares&&S.shares.n&&S.n===n){
+    zone="mid-table";k=S.shares.rel;m=S.shares.n;set="within a point of "+pts;
+  }else{
+    const up=rel?pts>L.line60:L.line60>=0&&pts>=L.line60;
+    if(rel)zone=L.floor>=0&&pts<=L.floor?"at or below the no-return line":up||L.line60<0?"above the historical 60% relegation zone":"inside the historical 60% relegation zone";
+    else{const g=lens==="title"?"title":"top-four";zone=up?"at or above the historical 60% "+g+" line":L.floor>=0&&pts<=L.floor?"at or below the "+g+" floor line":"short of the historical 60% "+g+" line"}
+    [k,m]=tally(x=>up?x>=pts:x<=pts);
+    set="with "+ptsW(pts)+(up?" or more":" or fewer");
+  }
+  const gap=past?"":storyGap(lens,S,pts);
+  let t=(gap?cap(gap)+" and "+zone:cap(zone))+". ";
+  if(!m)return t+"No past team is comparable at this stage.";
+  const ci=wilson(k,m),pc=x=>Math.round(100*x);
+  return t+k+" of "+m+" past teams "+set+" at this stage "+did+" ("+pc(k/m)+"%; 95% confidence interval: "+pc(ci[0])+"\u2013"+pc(ci[1])+"%)."+(m<10?" Small sample.":"");
+}
+function storyHow(S){
+  const ms=teamMatches(S.team);let gf=0,ga=0;
+  ms.forEach(x=>{const h=x[2]===S.team;gf+=h?x[4]:x[5];ga+=h?x[5]:x[4]});
+  let t=gf+(gf===1?" goal":" goals")+" scored, "+ga+" conceded (GD "+(gf>ga?"+":gf<ga?MINUS:"")+Math.abs(gf-ga)+").";
+  const D=tsData(S.team);if(!D)return t;
+  const low=S.lens==="rel",k=low?D.T.behN:D.T.ahdN,p=low?D.T.behPts:D.T.ahdLost,verb=low?"trailed":"led";
+  if(!k)return t+" They have not "+verb+" at half-time.";
+  return t+" They have "+(low?"earned ":"dropped ")+npts(p)+" from the "+nw(k)+(k===1?" game":" games")+" in which they "+verb+" at half-time.";
+}
+function storyPace(lens,n,pts,tot,E,past){
+  const rel=lens==="rel",f=E.floor,z=E.line60,g=lens==="title"?"title":"top-four";
+  const fl="the "+(rel?"historical no-return":g+" floor")+" line of "+f,zl="the "+(rel?"60% relegation":"60% "+g)+" line of "+z;
+  let rel2;
+  if(f>=0&&tot<=f)rel2=(tot===f?"level with ":"below ")+fl;
+  else if(z<0)rel2="above "+fl;
+  else if(rel?tot>z:tot>=z)rel2=(tot===z?"level with ":"above ")+zl;
+  else rel2="above "+fl+(rel&&tot===z?" but level with ":" but below ")+zl;
+  return "At "+(pts/n).toFixed(2)+" points per game, they "+(past?"were":"are")+" on course for about "+tot+" points \u2014 "+rel2+".";
+}
+function storyTake(lens,pts,left,E){
+  const rel=lens==="rel",g=lens==="title"?"title":"top-four",rows=[];
+  const add=(verb,name,line,target)=>{
+    const need=target-pts;
+    rows.push("To "+verb+" the "+name+" ("+line+"): "+(need<=0?"already there.":need>3*left?"no longer possible.":need+" more "+(need===1?"point":"points")+", averaging "+(need/left).toFixed(2)+" per game."));
+  };
+  if(E.floor>=0)add("get above",rel?"no-return line":g+" floor line",E.floor,E.floor+1);
+  if(E.line60>=0&&(rel||E.line60!==E.floor+1))add(rel?"get above":"reach","60% "+(rel?"line":g+" line"),E.line60,rel?E.line60+1:E.line60);
+  return rows;
 }
 function seasonCardHTML(S,size){
-  const past=S.mode==="past",n=past?S.n:S.maxN,N=S.N,left=N-n,pts=S.path[n-1],rel=S.lens==="rel",goal=LENS[S.lens].goal;
-  const V=Object.assign({},S,{n,pts,tn:past?"past":"now"}),L=lensLine(S.lens,n),g=gapInfo(S.lens,pts,L),E=lensLine(S.lens,N);
-  let where;
-  if(rel&&S.midRel&&g.cls==="ok"&&S.n===n&&S.shares&&S.shares.n)where="mid-table. Of "+S.shares.n+" past teams within a point of this total after "+n+" games, "+S.shares.rel+" were relegated and "+S.shares.top4+" finished in the top four.";
-  else if(!g.fl&&!g.z6)where="with no line yet at this stage.";
-  else if(g.cls==="nr")where="at or below the "+(rel?"no-return":"floor")+" line: no past team on this few points after "+n+" games "+(rel?"stayed up.":"went on to "+goal+".");
-  else if(rel)where=g.cls==="z60"?"inside the 60% relegation zone: at least 6 in 10 past teams on this many points or fewer went down.":"above both relegation lines.";
-  else where=g.cls==="good"?"at or above the 60% line: at least 6 in 10 past teams on this many points or more went on to "+goal+".":g.z6?"between the two lines: above the floor, short of the 60% line.":"above the floor line.";
-  if(past)where=where.replace("inside the","They were inside the").replace("stayed up.","went on to stay up.").replace(/^They were inside/,"inside");
-  const ms=past?[]:teamMatches(S.team);let gf=0,ga=0;ms.forEach(m=>{const h=m[2]===S.team;gf+=h?m[4]:m[5];ga+=h?m[5]:m[4]});
-  const D=past?null:tsData(S.team);
-  let how=gf+(gf===1?" goal":" goals")+" scored, "+ga+" conceded.";
-  if(D&&D.T.behN){const k=D.T.behN;how+=" "+(D.T.behPts?ptsW(D.T.behPts):"No points")+" from the "+k+(k===1?" game":" games")+" they trailed in at half-time."}
-  const box=(c,t,x)=>'<div class="ss-sec ss-'+c+'"><div class="ss-h">'+t+"</div>"+x+"</div>";
-  const where2=box("where",past?"Where they were":"Where they are",'<div data-k="ss-where"><b class="ss-big">'+(past?(S.rank.best===S.rank.worst?ordinal(S.rank.best):ordinal(S.rank.best)+" to "+ordinal(S.rank.worst)):ordinal(S.row.rank))+" with "+ptsW(pts)+(past?" after "+n+" games":"")+"</b><br>"+esc(cap(where))+"</div>");
-  const R=D&&D.rk,OF=CUR.table.length,sg=x=>x>0?"+"+x:x<0?MINUS+(-x):"0";
-  const tile=(k,label,v,r)=>{const c=r?tsC(r,OF):"";return '<div class="ss-tile'+(c?" ss-"+c:"")+'">'+label+'<b data-k="ss-'+k+'">'+v+"</b>"+(r?esc(r.txt)+" of "+OF:"")+"</div>"};
-  const half=D&&D.T.behN?'<div class="ss-half">'+esc((D.T.behPts?ptsW(D.T.behPts):"No points")+" from the "+D.T.behN+(D.T.behN===1?" game":" games")+" they trailed in at half-time.")+"</div>":"";
-  const how2=past?box("how","How it ended","<div>"+finishedHTML(S)+"</div>"):box("how","How they got here",'<div class="ss-tiles">'+tile("gf","Scored per game",(gf/n).toFixed(2),R&&R.gf)+tile("ga","Conceded per game",(ga/n).toFixed(2),R&&R.ga)+tile("gd","Goal difference",sg(gf-ga),R&&R.gd)+"</div>"+half);
-  let hero="The season is complete.",table="",dated="";
+  const past=S.mode==="past",n=past?S.n:S.maxN,N=S.N,left=N-n,pts=S.path[n-1],E=lensLine(S.lens,N);
+  const place=past?(S.rank.best===S.rank.worst?ordinal(S.rank.best):ordinal(S.rank.best)+" to "+ordinal(S.rank.worst)):ordinal(S.row.rank);
+  const li=(k,h,x)=>'<li data-k="ss-'+k+'"><b>'+h+':</b> '+x+"</li>";
+  let items=li("where",past?"Where they were":"Where they are",esc(storyWhere(S,n,pts,past)));
+  items+=past?li("how","How it ended",finishedHTML(S)):li("how","How they got here",esc(storyHow(S)));
+  let take="";
   if(left>0){
-    const mi=past?null:milestones(V)[0],tot=past?pts+Math.min(3*left,Math.round(pts/n*left)):paceTotal(V,N),max=Math.max(E.floor,E.line60,tot,pts)+6,pos=v=>(100*v/max).toFixed(1)+"%";
-    const mark=(v,c,t)=>v<0?"":'<i class="ss-mk '+c+'" style="left:'+pos(v)+'"></i>'+(t?'<span class="ss-lb" style="left:'+pos(v)+'">'+t+"<br>"+v+"</span>":"");
-    const bar='<div class="ss-bar"><div class="ss-fill" style="width:'+pos(pts)+'"></div><div class="ss-proj" style="left:'+pos(pts)+";width:"+pos(Math.max(0,tot-pts))+'"></div>'+(()=>{const fl=rel?"No-return":"Floor",a=E.floor,b=E.line60;
-      if(a<0||b<0||Math.abs(a-b)/max>=.22)return mark(a,"ss-fl",fl)+mark(b,"ss-60","60% line");
-      const m=(a+b)/2;return mark(a,"ss-fl")+mark(b,"ss-60")+'<span class="ss-lb" style="left:'+pos(m)+";transform:translateX(-"+pos(m)+')">'+fl+" "+a+" \u00b7 60% line "+b+"</span>"})()+'</div><div class="ss-key"><span class="ss-k1"></span>Points '+(past?"then":"now")+' <span class="ss-k2"></span>Added at this pace</div>';
-    let when="";
-    if(mi){const f=mi.fx;when=" From "+(f?"matchday "+f.gw+" (around "+f.when+", "+(f.ha==="H"?"at home to ":"away to ")+f.opp+")":"game "+mi.g)+", that pace stays "+mi.dir+".";if(f)dated=" Fixture dates as scheduled on "+fmtDate(String(FX.built).slice(0,10))+"."}
-    hero='<div class="ss-hero">About <b>'+tot+" points</b> at "+(past?"that":"this")+" pace: <b"+paceTone(paceLabel(S.lens,tot,E))+">"+paceLabel(S.lens,tot,E)+"</b></div>"+bar+'<div data-k="ss-pace">'+esc("At "+(pts/n).toFixed(2)+" points a game."+when)+"</div>";
-    const row=(k,name,line,target)=>{if(line<0)return "";const need=target-pts;
-      return '<tr data-k="ss-'+k+'"><td>'+name+"</td><td>"+target+"</td><td>"+(need<=0?"there":need)+"</td><td>"+(need<=0?"\u2013":need>3*left?"out of reach":(need/left).toFixed(2))+"</td></tr>"};
-    const same=E.floor>=0&&E.line60>=0&&E.floor+1===(rel?E.line60+1:E.line60);
-    const rows=same?row("floor",(rel?"No-return":"Floor")+" and 60% lines",E.floor,E.floor+1):row("floor",rel?"No-return line":"Floor line",E.floor,E.floor+1)+row("z60","60% line",E.line60,rel?E.line60+1:E.line60);
-    if(rows)table=box("take",(past?"What it would have taken from ":"What it would take from ")+left+(left===1?" game":" games"),'<table class="ss-t"><tr><th>'+(rel?"To get above":"Target")+"</th><th>Total needed</th><th>More points</th><th>Per game</th></tr>"+rows+"</table>");
+    const tot=past?pts+Math.min(3*left,Math.round(pts/n*left)):paceTotal(Object.assign({},S,{n,pts}),N);
+    items+=li("pace",past?"Where that pace led":"Where this pace leads",esc(storyPace(S.lens,n,pts,tot,E,past)));
+    const rows=storyTake(S.lens,pts,left,E);
+    if(rows.length)take='<div class="sn-hi" data-k="ss-take"><h4>'+(past?"What it would have taken":"What it would take")+" \u00b7 "+left+(left===1?" game":" games")+(past?" then remaining":" remaining")+"</h4>"+rows.map(r=>"<div>\u2022 "+esc(r)+"</div>").join("")+"</div>";
   }
-  const lead=past&&!left?"":box("lead",past?"Where that pace led":"Where this pace leads",hero);
-  const foot='<div class="cbot"><div class="dc-note">Lines drawn from '+POOL.length+" team-seasons across "+new Set(POOL.map(c=>c.season)).size+" seasons."+esc(dated)+"</div>"+footHTML(S)+"</div>";
-  const id='<div class="dc-id"><span class="dc-disc" aria-hidden="true">'+esc(S.team.charAt(0))+'</span><div><div class="cteam">'+esc(S.team)+"</div></div></div>";
-  const body=size==="wide"?'<div class="ss-col">'+id+lead+where2+'</div><div class="ss-col">'+table+how2+"</div>":id+lead+where2+table+how2;
+  const head='<div class="sn-head">'+esc(S.team)+(S.events.length?" \u2020":"")+" \u00b7 "+place+" with "+ptsW(pts)+(past?" after "+n+" games":"")+"</div>";
+  const foot='<div class="cbot"><div class="dc-note">Lines drawn from '+POOL.length+" team-seasons across "+new Set(POOL.map(c=>c.season)).size+" seasons.</div>"+footHTML(S)+"</div>";
   const top=cardHead("Season story",n);
-  return (past?top.replace("This season","Past season").replace(/\d{4}-\d{2}/,S.season):top)+'<div class="cmain'+(size==="wide"?"":" col")+'">'+body+"</div>"+foot;
+  return (past?top.replace("This season","Past season").replace(/\d{4}-\d{2}/,S.season):top)+'<div class="cmain col sn">'+head+'<ul class="sn-list">'+items+"</ul>"+take+"</div>"+foot;
 }
 function htmlFor(kind,S,size){
   if(kind==="season")return seasonCardHTML(S,size);
