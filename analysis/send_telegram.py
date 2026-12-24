@@ -4,7 +4,7 @@
 Run from the repo root after matchweek_digest.py:
     python analysis/send_telegram.py
 
-Reads <out-dir>/digest.json and words it exactly as the email digest does (it reuses the same functions).
+Reads <out-dir>/digest.json and words a shorter, phone-friendly version of the email digest from the same figures.
 Needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in the environment; if either is missing it does nothing.
 Posts nothing on a baseline run or when there are no new matches (so a re-run does not post twice), unless --test.
 It always exits 0: a failed send is a warning, never a failed build. The token is never printed. Standard library only.
@@ -21,27 +21,51 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from matchweek_digest import intro_line, long_date, story_lines  # noqa: E402
+from matchweek_digest import intro_line, long_date, margin_list, ordinal, pct, pts_w  # noqa: E402
 
 LIMIT = 4096  # Telegram's limit for one message
 
 
+SITE = "https://databybrian.github.io/football-lab/"
+ICON = {"title": "\U0001F3C6", "top4": "\U0001F51D", "rel": "\u26A0\uFE0F"}  # which race the figures are about
+RACE = {"rel": "were relegated", "top4": "finished in the top four", "title": "won the title"}
+
+
+def story_block(i, s):
+    """One club in a few short lines. The email keeps the full wording."""
+    r, f, h, lens = s["season"], s["form"], s["history"], s["lens"]
+    event = s["events"][0]
+    out = [f"{ordinal(s['rank'])} \u00b7 {pts_w(s['pts'])} from {s['played']} games",
+           event[0].upper() + event[1:] + "."]
+    if r["games_left"] > 0:
+        total = r["total_at_last_game"]
+        lines = margin_list(lens, total, r["floor"], r["line60"])
+        out.append(f"\u2022 Season pace: about {total} pts" + (f", {lines}" if lines else ""))
+        if f and f["cls"] != "inline":
+            out.append(f"\u2022 Last five games are {f['cls']} the season average: that rate gives about {f['total']} pts")
+    if h["n"]:
+        lo, hi = h["ci"]
+        small = " Small sample." if h["n"] < 30 else ""
+        out.append(f"\u2022 History: {h['k']} of {h['n']} teams within a point at this stage {RACE[lens]} "
+                   f"({pct(h['k'] / h['n'])}; 95% interval {pct(lo)}\u2013{pct(hi)}).{small}")
+    if s.get("mid"):
+        out.append("Mid-table club: relegation figures are for reference.")
+    return f"{ICON[lens]} {i}. {s['team']}", "\n".join(out)
+
+
 def blocks(p):
-    """The digest as a list of blocks, each (heading or "", body). Same order and words as digest.md."""
-    out = [(f"Football Lab: weekly digest ({p['season']})",
-            f"Run: {p['run_date']} · Matches played: {p['matches_played']} ({p['matches_delta']:+d} since last digest) · Source: {p['source']}"),
-           ("", intro_line(p))]
+    """The digest as a list of blocks, each (heading or "", body). Shorter than the email, same figures."""
+    out = [(f"\u26BD Football Lab \u00b7 {p['season']}",
+            f"{long_date(p['run_date'])} \u00b7 {p['matches_delta']} new matches")]
     if p.get("opener"):
-        out.append(("This week in one line", p["opener"]))
-    for i, s in enumerate(p["stories"], 1):
-        head, body = story_lines(s, p["min_share"])
-        out.append((f"{i}. {head}", "\n\n".join(body)))
-    if p.get("fixtures_built"):
-        out.append(("", f"Fixture dates as scheduled on {long_date(p['fixtures_built'])}."))
-    out.append(("Where things stand", "\n".join(f"• {x}" for x in p["stand"])))
-    foot = f"Plain counting on real Premier League results ({p['first_season']} onward). Describes past cases, not a prediction."
+        out.append(("This week", p["opener"]))
+    elif not p["stories"]:
+        out.append(("", intro_line(p)))
+    out += [story_block(i, s) for i, s in enumerate(p["stories"], 1)]
+    out.append(("\U0001F4CA Where things stand", "\n".join(f"\u2022 {x}" for x in p["stand"])))
+    foot = f"Counted from Premier League results since {p['first_season']}. Describes past cases, not a prediction.\n\nExplore your club: {SITE}"
     if p.get("support_url"):
-        foot += f"\n\nFootball Lab is free, with no ads. If it helps, you can buy me a coffee: {p['support_url']}"
+        foot += f"\nSupport Football Lab: {p['support_url']}"
     out.append(("", foot))
     return out
 
