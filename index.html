@@ -43,6 +43,8 @@ h1.top{margin:0 0 4px;font-size:26px}
 .tabs button,.seg button,.btn{min-height:44px;border-radius:3px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;padding:0 14px;cursor:pointer}
 .tabs button{flex:1}
 .tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--g);color:var(--chip);border-color:var(--g);font-weight:600}
+#prevkind button[data-k=next]{border-color:#4d7c0f;color:#a3e635}
+#prevkind button[data-k=next][aria-pressed=true]{background:#a3e635;color:#14210a;font-weight:700}
 #prevkind button[data-k=season]{border-color:#1d6f96;color:#38bdf8}
 #prevkind button[data-k=season][aria-pressed=true]{background:#38bdf8;color:#04202e;border-color:#38bdf8;font-weight:700}
 .sn-head{font-size:1.75em;font-weight:800;line-height:1.15}
@@ -275,28 +277,23 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
 .card.wide .ccol.r.tinfo{align-items:stretch;justify-content:flex-start}
 
 /* team stats card (this season) */
-.ts-story{padding:.35em .6em;border-left:4px solid var(--g);border-radius:8px;background:rgba(255,255,255,.04);border-top:1px solid var(--pl-line)}
-.ts-hl{font-weight:800;font-size:1.35em;line-height:1.15}
-.ts-sl{font-size:.92em;line-height:1.25}
-.ts-row{display:flex;gap:.45em;align-items:stretch}
-.ts-box{flex:1;min-width:0;border:1px solid var(--pl-line);border-radius:8px;padding:.3em .45em;background:rgba(255,255,255,.03)}
-.ts-ph{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.2em;font-weight:700}
-.ts-ph span{display:flex;align-items:center;gap:.25em}
-.ts-chip{font-size:.72em;font-weight:700;border-radius:9px;padding:0 .45em;background:#243040;color:#d7e0ec;white-space:nowrap}
-.ts-chip.ts-pos{background:#0c3b37}.ts-chip.ts-neg{background:#4a1a1a}
-.ts-r{display:flex;justify-content:space-between;align-items:center;gap:.3em;border-top:1px solid var(--pl-line);padding:.16em 0;font-size:.82em;line-height:1.15}
-.ts-r b{white-space:nowrap;text-align:right}
-.ts-r small{display:block;font-weight:400;color:var(--muted)}
-.ts-xg{display:flex;text-align:center;border-bottom:1px solid var(--pl-line)}
-.ts-xg>div{flex:1;font-size:.75em;line-height:1.15;padding:.2em 0}
-.ts-xg .ts-big{display:block;font-size:2em;font-weight:800}
-.ts-mid{text-align:center;font-size:.8em;padding-top:.2em;line-height:1.2}
+.nx-w{color:#a3e635;font-weight:700}
+.nx-l{padding:.15em 0;line-height:1.3}
+.nx-s{display:flex;flex-wrap:wrap;gap:.2em .9em;color:var(--muted);font-size:.9em}.nx-s b{color:var(--text)}
+.ts-hl{font-weight:800;font-size:1.3em;line-height:1.15}
+.ts-sl{font-size:.9em;line-height:1.25;color:var(--muted)}
+.ts-row{display:flex;gap:1em}
+.ts-row>*{flex:1;min-width:0}
+.ts-sec{border-top:1px solid var(--pl-line);padding-top:.25em}
+.ts-h{margin:0 0 .1em;font-size:.9em;font-weight:800;color:#c9bdf0}
+.ts-h.ts-a{color:#5eead4}.ts-h.ts-d{color:#ffb4b4}
+.ts-r{display:flex;align-items:baseline;gap:.4em;padding:.08em 0;font-size:.82em;line-height:1.2}
+.ts-r span{flex:1;min-width:0;color:var(--muted)}.ts-r b{white-space:nowrap}
+.ts-rk{font-style:normal;font-size:.85em;color:var(--muted);min-width:2.8em;text-align:right;white-space:nowrap}
+.ts-big{font-size:1.9em;font-weight:800;line-height:1.1}
+.ts-row .ts-big+.ts-rk{font-size:.85em}
 .ts-pos{color:#5eead4}
 .ts-neg{color:#ffb4b4}
-.card.story .ts-row{flex-wrap:wrap}
-.card.story .ts-box{flex-basis:45%}
-.card.story .ts-row+.ts-row .ts-box{flex-basis:100%}
-.card.story .ts-story,.card.story .ts-row{font-size:1.12em}
 /* discipline card (this season) */
 .dc-id{display:flex;align-items:center;gap:.6em;min-width:0}
 .dc-disc{flex:none;width:2em;height:2em;border-radius:50%;background:var(--pl-d);border:.1em solid var(--pl);color:var(--pl-t);font-weight:800;font-size:1.5em;display:flex;align-items:center;justify-content:center;line-height:1}
@@ -419,6 +416,7 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
     <button data-k="season" aria-pressed="false">Season story</button>
     <button data-k="table" aria-pressed="true">Team summary</button>
     <button data-k="discipline" aria-pressed="false">Discipline</button>
+    <button data-k="next" aria-pressed="false">Next match</button>
     <button data-k="teamstats" aria-pressed="false">Team stats</button>
     <button data-k="share" aria-pressed="false">Reality check</button>
   </div>
@@ -513,7 +511,7 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MINUS="\u2212";
-let SUPPORT="",INFO=null,EURNV="",LINES=null,TG=null,CUR=null,META=null,FX=null,CFG=null,TGT=null,POOL=[],ROUTE={title:3,top4:8,min:0.05},SHARE_CACHE={},EUR=[];
+let SUPPORT="",INFO=null,EURNV="",LINES=null,TG=null,CUR=null,META=null,FX=null,CFG=null,TGT=null,KO=[],H2H={},POOL=[],ROUTE={title:3,top4:8,min:0.05},SHARE_CACHE={},EUR=[];
 const state={wi:null,mode:"current",tol:"1",size:"wide",q:"sharp",lens:"auto",
   cur:{rows:[],idx:-1,n:null},
   past:{season:null,team:null,n:13}};
@@ -1124,7 +1122,7 @@ function scaleCard(){
   wrap.style.height=Math.ceil(h*k)+"px";
 }
 let PK="table";
-function curKind(){return PK==="season"?"season":state.mode==="current"&&PK==="table"?"table":state.mode==="current"&&PK==="discipline"&&discOK()?"discipline":state.mode==="current"&&PK==="teamstats"&&tsOK()?"teamstats":"share"}
+function curKind(){return PK==="season"?"season":state.mode==="current"&&PK==="next"?"next":state.mode==="current"&&PK==="table"?"table":state.mode==="current"&&PK==="discipline"&&discOK()?"discipline":state.mode==="current"&&PK==="teamstats"&&tsOK()?"teamstats":"share"}
 function renderCard(S){
   const card=$("#card");
   card.className="card "+state.size;
@@ -1366,7 +1364,7 @@ function tsData(team){
   T.ahdN=ahd.length;T.ahdLost=ahd.reduce((a,z)=>a+3-tsPts(z.gf,z.ga),0);T.held=ahd.filter(z=>z.gf>z.ga).length;
   T.s1=g.reduce((a,z)=>a+z.hf,0);T.c1=g.reduce((a,z)=>a+z.ha,0);T.s2=T.gf-T.s1;T.c2=T.ga-T.c1;
   const L=tsLeague(),pg=v=>dc2(v/P),gm=T.gf-T.xg,am=T.ga-T.xga,lgm=tsSigned(L.g-L.xg,2),gms=n=>n+(n===1?" game":" games");
-  const small=(n,t)=>n<5?t+"\u2020":t,pct=x=>x.toFixed(1)+"%",pts=n=>n+(n===1?" pt":" pts");
+  const small=(n,t)=>n<5?t+"\u202f\u2020":t,pct=x=>x.toFixed(1)+"%",pts=n=>n+(n===1?" pt":" pts");
   const cls=(x,badWhenPositive)=>{const v=x/P;return Math.abs(v)<0.10?"":((v>0)!==badWhenPositive?"pos":"neg")};
   const rows={
     gf:["Goals (per game)",T.gf+" ("+pg(T.gf)+")",dc2(L.g)],
@@ -1400,26 +1398,25 @@ function tsCardHTML(S,size){
   const G=D.games,OF=CUR.table.length,rk=D.rk,R=D.rows,T=D.T,sh=!!CUR.shots&&mcol("hst")>=0;
   const idb='<div class="dc-id"><span class="dc-disc" aria-hidden="true">'+esc(D.team.charAt(0))+'</span><div><div class="cteam">'+esc(D.team)+"</div></div></div>";
   const col=r=>r?tsC(r,OF):"",span=(t,c)=>'<span'+(c?' class="ts-'+c+'"':"")+">"+esc(t)+"</span>";
-  const chip=(k,r)=>'<em class="ts-chip'+(col(r)?" ts-"+col(r):"")+'" style="font-style:normal" data-c="'+col(r)+'"><b data-k="'+k+'-rk">'+esc(r.txt)+"</b> of "+OF+"</em>";
-  const ico=(p,c)=>'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="'+c+'" stroke-width="1.8">'+p+"</svg>";
-  const ph=(i,c,t,extra)=>'<div class="ts-ph" style="color:'+c+'"><span>'+ico(i,c)+t+"</span>"+(extra||"")+"</div>";
-  const row=(l,k,v,small)=>'<div class="ts-r"><span>'+l+'</span><b data-k="'+k+'">'+esc(v)+(small?"<small> "+esc(small)+"</small>":"")+"</b></div>";
+  const rank=(k,r)=>r?'<em class="ts-rk'+(col(r)?" ts-"+col(r):"")+'" data-c="'+col(r)+'"><b data-k="'+k+'-rk">'+esc(r.txt)+"</b></em>":"";
+  const row=(l,k,v,extra)=>'<div class="ts-r"><span>'+l+'</span><b data-k="'+k+'">'+esc(v)+"</b>"+(extra||"")+"</div>";
+  const sec=(t,c,body)=>'<section class="ts-sec"><h4 class="ts-h '+c+'">'+t+"</h4>"+body+"</section>";
   let story="";
   if(D.hl){const ba=tsBand(rk.xg,OF),bd=tsBand(rk.xga,OF),m={strong:"pos",weak:"neg",avg:""},p=D.hl.split(", ");
     const hl=p.length===2?span(p[0]+", ",m[ba])+span(p[1],m[bd]):span(D.hl,ba===bd?m[ba]:"");
-    story='<div class="ts-story"><div class="ts-hl" data-k="hl">'+hl+'</div><div class="ts-sl" data-k="sl">'+esc(D.sl)+"</div></div>"}
-  const att='<div class="ts-box">'+ph('<circle cx="8" cy="8" r="6"/>',"#2dd4bf","Attack",chip("gf",rk.gf))+row("Goals (per game)","gf",dc2(T.gf/G))+(sh?row("Shots on target per game","sot",R.sot[1])+row("SOT conversion","conv",R.conv[1])+row("Shot accuracy","acc",R.acc[1]):"")+row("Failed to score","fts",R.fts[1])+"</div>";
-  const def='<div class="ts-box">'+ph('<path d="M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z"/>',"#fb7185","Defence",chip("ga",rk.ga))+row("Goals conceded (per game)","ga",dc2(T.ga/G))+row("Clean sheets","cs",R.cs[1])+(sh?row("Shots on target against per game","sota",R.sota[1]):"")+"</div>";
-  const big=(k,r,v,l)=>'<div>'+chip(k,r)+'<span class="ts-big'+(col(r)?" ts-"+col(r):"")+'" data-k="'+k+'-v">'+esc(v)+"</span>"+l+"<br>(per game)</div>";
-  const xg=D.xg?'<div class="ts-box">'+ph('<path d="M3 14V9M8 14V2M13 14V6"/>',"#c084fc","Chances (xG)")+'<div class="ts-xg">'+big("att",rk.xg,dc2(T.xg/G),"xG for")+big("def",rk.xga,dc2(T.xga/G),"xG against")+'</div><div class="ts-mid">xG balance<br><b data-k="bal">'+esc(tsSigned((T.xg-T.xga)/G,2))+'</b> per game<br>Conceded minus xGA: <b data-k="amx">'+esc(tsSigned((T.ga-T.xga)/G,2))+"</b> per game</div></div>":"";
-  const dag=n=>n<5?"\u2020":"",games=n=>"from "+n+(n===1?" game":" games")+dag(n),pts=n=>n+(n===1?" pt":" pts");
-  const extra=size==="wide"||size==="square"?"":'<div class="ts-row"><div class="ts-box">'+ph('<path d="M5 2h6v4a3 3 0 01-6 0zM8 9v4M5 14h6"/>',"#c084fc","Game state")+row("Points earned when trailing at half-time","beh",pts(T.behPts),games(T.behN))+row("Points dropped when leading at half-time","ahd",pts(T.ahdLost),games(T.ahdN))+row("Half-time leads held","held",R.held[1])+'</div><div class="ts-box">'+ph('<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/>',"#c084fc","Goals by half")+row("Goals scored: 1st / 2nd half","sc",R.sc[1])+row("Goals conceded: 1st / 2nd half","co",R.co[1])+"</div></div>";
-  const notes=["Rankings: 1st is best. Teal = top six, red = bottom six."];
+    story='<div><div class="ts-hl" data-k="hl">'+hl+'</div><div class="ts-sl" data-k="sl">'+esc(D.sl)+"</div></div>"}
+  const att=sec("Attack","ts-a",row("Goals per game","gf",dc2(T.gf/G),rank("gf",rk.gf))+(sh?row("Shots on target per game","sot",R.sot[1])+row("SOT conversion","conv",R.conv[1])+row("Shot accuracy","acc",R.acc[1]):"")+row("Failed to score","fts",R.fts[1],rank("fts",rk.fts)));
+  const def=sec("Defence","ts-d",row("Conceded per game","ga",dc2(T.ga/G),rank("ga",rk.ga))+row("Clean sheets","cs",R.cs[1],rank("cs",rk.cs))+(sh?row("Shots on target against per game","sota",R.sota[1]):""));
+  const big=(k,r,v,l)=>'<div><span class="ts-big" data-k="'+k+'-v">'+esc(v)+"</span> "+rank(k,r)+"<div>"+l+" per game</div></div>";
+  const xg=D.xg?sec("Chance quality · xG","ts-x",'<div class="ts-row">'+big("att",rk.xg,dc2(T.xg/G),"xG for")+big("def",rk.xga,dc2(T.xga/G),"xG against")+"</div>"+row("xG balance per game","bal",tsSigned((T.xg-T.xga)/G,2))+row("Conceded minus xGA per game","amx",tsSigned((T.ga-T.xga)/G,2))):"";
+  const dag=n=>n<5?"\u202f\u2020":"",games=n=>n+(n===1?" game":" games")+dag(n),pts=n=>n+(n===1?" pt":" pts");
+  const extra=size==="wide"||size==="square"?"":'<div class="ts-row">'+sec("Game state","ts-x",row("Trailing at half-time: points won","beh",pts(T.behPts)+" from "+games(T.behN))+row("Leading at half-time: points dropped","ahd",pts(T.ahdLost)+" from "+games(T.ahdN))+row("Half-time leads held","held",R.held[1]))+sec("Goals by half","ts-x",row("Scored, 1st / 2nd","sc",R.sc[1])+row("Conceded, 1st / 2nd","co",R.co[1]))+"</div>";
+  const notes=["Ranks of "+OF+": 1st is best. Teal = top six, red = bottom six."];
   if(D.xg)notes.push("xG: football-data.co.uk, model not named.");
   if(extra&&D.advSmall)notes.push("\u2020 Fewer than 5 games.");
   if(G<10)notes.push("Early season: per-game figures swing with single matches.");
   const note='<div class="cbot"><div class="dc-note">'+esc(notes.join(" "))+"<br>"+FOOT_SRC+"</div></div>";
-  return head+'<div class="cmain col">'+idb+story+'<div class="ts-row">'+att+def+xg+"</div>"+extra+"</div>"+note;
+  return head+'<div class="cmain col sn"><div class="cteam">'+esc(D.team)+"</div>"+story+'<div class="ts-row">'+att+def+"</div>"+xg+extra+"</div>"+note;
 }
 function cardHead(title,games){return '<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>'+title+' \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+games+" games</span></div>"}
 const WORDS=["no","one","two","three","four","five","six","seven","eight","nine","ten"];
@@ -1510,8 +1507,46 @@ function seasonCardHTML(S,size){
   const top=cardHead("Season story",n);
   return (past?top.replace("This season","Past season").replace(/\d{4}-\d{2}/,S.season):top)+'<div class="cmain col sn">'+head+'<ul class="sn-list">'+items+"</ul>"+take+"</div>"+foot;
 }
+/* next match: a listed kick-off time comes first, else the schedule's date window */
+function nextFixture(S){
+  const t=S.team,today=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
+  const rows=fxRows(S),r=rows&&rows[0];
+  const sched=r?{gw:r[1],home:r[3]==="H"?t:r[2],away:r[3]==="H"?r[2]:t}:null;
+  const k=KO.filter(m=>(m[2]===t||m[3]===t)&&m[0]>=today&&!CUR.matches.some(x=>x[2]===m[2]&&x[3]===m[3])).sort()[0];
+  if(k){
+    const d=new Date(k[0]+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).replace(",","");
+    return {listed:true,home:k[2],away:k[3],gw:sched&&sched.home===k[2]&&sched.away===k[3]?sched.gw:null,when:d+(k[1]?", "+k[1]+" UK time":"")};
+  }
+  if(!sched)return null;
+  const w=FX.matchdays[sched.gw];
+  return Object.assign(sched,{when:w?"around "+dateShort(w):""});
+}
+function venueRecord(team,home){
+  let n=0,p=0,f=0,a=0;
+  CUR.matches.forEach(m=>{if(m[home?2:3]!==team)return;const x=m[home?4:5],y=m[home?5:4];n++;f+=x;a+=y;p+=x>y?3:x===y?1:0});
+  return {n,p,f,a};
+}
+function nextCardHTML(S,size){
+  const head=cardHead("Next match",S.maxN),X=nextFixture(S);
+  if(!X)return head+'<div class="cmain"><div class="csim">No upcoming fixture to show.</div></div>'+footHTML(S);
+  const sec=(t,c,b)=>b?'<section class="ts-sec"><h4 class="ts-h '+c+'">'+t+"</h4>"+b+"</section>":"";
+  const li=x=>'<div class="nx-l">'+esc(x)+"</div>";
+  const venue=[[X.home,true],[X.away,false]].map(v=>{const r=venueRecord(v[0],v[1]);
+    return r.n?li(v[0]+(v[1]?" at home: ":" away: ")+ptsW(r.p)+" from "+r.n+" ("+(r.p/r.n).toFixed(2)+" per game), goals "+r.f+"\u2013"+r.a):""}).join("");
+  const opp=X.home===S.team?X.away:X.home,o=CUR.table.find(t=>t.team===opp);
+  let ch=o?li(opp+" are "+ordinal(o.rank)+" with "+ptsW(o.pts)+", goals "+o.gf+"\u2013"+o.ga):"";
+  const m=H2H[X.home+"|"+X.away]||[];
+  if(m.length){
+    const w=m.filter(x=>x[1]>x[2]).length,d=m.filter(x=>x[1]===x[2]).length;
+    ch+=li((m.length===1?"The last Premier League meeting":"Last "+nw(m.length)+" Premier League meetings")+" at this ground: "+X.home+" won "+w+", drew "+d+", "+X.away+" won "+(m.length-w-d))
+      +'<div class="nx-s">'+m.map(x=>"<span>"+x[0]+" <b>"+x[1]+"\u2013"+x[2]+"</b></span>").join("")+"</div>";
+  }
+  const when=[X.gw?"Matchday "+X.gw:"",X.when].filter(Boolean).join(" \u00b7 ");
+  return head+'<div class="cmain col sn"><div><div class="sn-head">'+esc(X.home)+" v "+esc(X.away)+'</div><div class="nx-w">'+esc(when)+"</div></div>"+sec("At this venue","ts-a",venue)+sec("The challenge","ts-d",ch)+'</div><div class="cbot">'+(X.listed?'<div class="dc-note">Data provided by football-data.org</div>':"")+footHTML(S)+"</div>";
+}
 function htmlFor(kind,S,size){
   if(kind==="season")return seasonCardHTML(S,size);
+  if(kind==="next")return nextCardHTML(S,size);
   if(kind==="chart")return chartCardHTML(S,size);
   if(kind==="readout")return readoutCardHTML(S,size);
   if(kind==="finish")return finishCardHTML(S,size);
@@ -1574,7 +1609,7 @@ async function saveAll(){
   const msg=$("#zipmsg"),S=lastS;
   if(!S)return;
   lockSave(true);
-  const kinds=["chart"].concat(S.wiDef?["whatif"]:[],["readout","finish"],["season"],S.mode==="current"?["table"]:[],S.mode==="current"&&discOK()?["discipline"]:[],S.mode==="current"&&tsOK()?["teamstats"]:[]);
+  const kinds=["chart"].concat(S.wiDef?["whatif"]:[],["readout","finish"],["season"],S.mode==="current"?["next","table"]:[],S.mode==="current"&&discOK()?["discipline"]:[],S.mode==="current"&&tsOK()?["teamstats"]:[]);
   try{
     if(typeof JSZip==="undefined")throw new Error("the zip library did not load");
     const zip=new JSZip();
@@ -1633,6 +1668,7 @@ function render(){
   renderNotes(S);
   renderCard(S);
   $("#prevkind button[data-k=season]").hidden=false;
+  $("#prevkind button[data-k=next]").hidden=state.mode!=="current";
   const tb=$("#prevkind button[data-k=table]");tb.hidden=state.mode!=="current";
   const db=$("#prevkind button[data-k=discipline]");db.hidden=!(state.mode==="current"&&discOK());
   $("#prevkind button[data-k=teamstats]").hidden=!(state.mode==="current"&&tsOK());
@@ -1689,6 +1725,11 @@ function bind(){
 /* Fixtures are optional: any problem (missing file, bad JSON, other season, incomplete, older than 14 days at the data build) switches the feature off and nothing else changes. */
 async function loadFixtures(){
   FX=null;
+  /* both optional: without them the next match card shows the date window and no past meetings */
+  const opt=u=>Promise.race([loadJSON(u),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),4000))]).catch(()=>null);
+  const [k,h]=await Promise.all([opt("data/epl_kickoffs.json"),opt("data/epl_h2h.json")]);
+  KO=k&&Array.isArray(k.matches)?k.matches:[];
+  H2H=h&&h.season===CUR.season&&h.pairs?h.pairs:{};
   try{
     const f=await Promise.race([loadJSON("data/epl_fixtures.json"),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),4000))]);
     const shape=f&&f.season===CUR.season&&f.complete===true&&f.teams&&f.matchdays&&Array.isArray(f.columns)&&f.columns.join()==="n,gw,opp,ha";
