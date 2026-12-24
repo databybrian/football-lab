@@ -164,6 +164,10 @@ table.ft.fin td.pcts{color:inherit}
 .bt{display:flex;align-items:center;gap:10px;min-width:0}
 .kofi{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:12px 0;padding:10px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:.88rem;color:var(--muted)}
 .kofi[hidden]{display:none}
+.ov{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:0 14px;font-size:.85rem}
+.ov summary{cursor:pointer;font-weight:700;padding:12px 0;font-size:.95rem}
+.ov dl{margin:0 0 8px}.ov dt{font-weight:700;color:#c9bdf0;border-top:1px solid var(--line);padding-top:8px}
+.ov dd{display:flex;justify-content:space-between;gap:10px;margin:3px 0 6px}.ov dd span{color:var(--muted)}.ov dd b{text-align:right;font-weight:600}
 .tgj{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding:10px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--muted);text-decoration:none;font-size:.85rem;line-height:1.35}
 .tgj b{color:var(--text)}
 .tgb{flex:none;border:1px solid var(--g);color:#5eead4;border-radius:999px;padding:8px 14px;font-weight:700}
@@ -372,6 +376,7 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
   <table id="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th title="Goal difference">GD</th><th>Pts</th><th>Threshold position</th></tr></thead><tbody></tbody></table>
   </div>
   <p class="hint" id="tblhint"></p>
+  <details class="ov" id="overview" hidden><summary id="ov-title">League at a glance</summary><dl id="ov-body"></dl></details>
   <a class="tgj" href="https://t.me/footballlab_digest" target="_blank" rel="noopener noreferrer"><span><b>Weekly digest on Telegram</b><br>Free, posted on Tuesdays when there are new matches</span><span class="tgb">Join channel</span></a>
 </section>
 
@@ -1590,7 +1595,28 @@ async function saveAll(){
   finally{lockSave(false)}
 }
 /* ---------------- render all ---------------- */
+/* league-wide highs and lows, this season; per game once clubs have played different numbers of games */
+function renderOverview(){
+  const box=$("#overview");if(!box||!CUR||!CUR.matches.length)return;
+  const rows=CUR.table.map(t=>{const o={team:t.team,p:t.played,pts:t.pts,gf:t.gf,ga:t.ga,xg:0,xga:0};
+    teamMatches(t.team).forEach(m=>{const h=m[2]===t.team,c=CUR.match_columns;o.xg+=m[c.indexOf(h?"hxg":"axg")]||0;o.xga+=m[c.indexOf(h?"axg":"hxg")]||0});return o});
+  const ps=rows.map(r=>r.p),lo=Math.min(...ps),hi=Math.max(...ps),even=lo===hi;
+  const signed=(v,d)=>(v>0?"+":v<0?MINUS:"")+Math.abs(v).toFixed(d);
+  const pick=(f,dir,fmt)=>{const vals=rows.map(r=>+f(r).toFixed(6)),best=dir>0?Math.max(...vals):Math.min(...vals);
+    return [rows.filter((r,i)=>vals[i]===best).map(r=>r.team).join(", "),fmt(best)]};
+  const per=f=>even?f:r=>f(r)/r.p,d=n=>even?n:2;
+  const item=(title,f,a,b,fmt)=>"<dt>"+title+"</dt>"+[[a,1],[b,-1]].map(x=>{const r=pick(f,x[1],fmt);
+    return "<dd><span>"+x[0]+"</span><b>"+esc(r[0])+" \u00b7 "+esc(r[1])+"</b></dd>"}).join("");
+  const count=v=>v.toFixed(d(0)),pg=even?"":" per game";
+  let h=item("Goals scored"+pg,per(r=>r.gf),"Most","Fewest",count)+item("Goals conceded"+pg,per(r=>r.ga),"Most","Fewest",count)
+    +item("Goal difference"+pg,per(r=>r.gf-r.ga),"Best","Worst",v=>signed(v,d(0)))+item("Points per game",r=>r.pts/r.p,"Highest","Lowest",v=>v.toFixed(2));
+  if(CUR.xg)h+=item("Goals scored compared with xG"+pg,per(r=>r.gf-r.xg),"Furthest above","Furthest below",v=>signed(v,d(1)))
+    +item("Goals conceded compared with xG against"+pg,per(r=>r.ga-r.xga),"Furthest above","Furthest below",v=>signed(v,d(1)));
+  $("#ov-title").textContent="League at a glance \u00b7 after "+(even?lo:lo+" to "+hi)+" games";
+  $("#ov-body").innerHTML=h;box.hidden=false;
+}
 function render(){
+  renderOverview();
   const S=getSel();
   lastS=S;
   const main=$("#main");

@@ -15,13 +15,14 @@ import argparse
 import html
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from matchweek_digest import intro_line, long_date, margin_list, ordinal, pct, pts_w  # noqa: E402
+from matchweek_digest import intro_line, long_date, ordinal, pct, pts_w  # noqa: E402
 
 LIMIT = 4096  # Telegram's limit for one message
 
@@ -31,43 +32,49 @@ ICON = {"title": "\U0001F3C6", "top4": "\U0001F51D", "rel": "\u26A0\uFE0F"}  # w
 RACE = {"rel": "were relegated", "top4": "finished in the top four", "title": "won the title"}
 
 
-def story_block(i, s):
-    """One club in a few short lines. The email keeps the full wording."""
-    r, f, h, lens = s["season"], s["form"], s["history"], s["lens"]
+TOP = 3  # clubs shown on Telegram; the email carries the rest
+
+
+def story_block(s):
+    """One club in three lines plus its name."""
+    r, h, lens = s["season"], s["history"], s["lens"]
     event = s["events"][0]
-    out = [f"{ordinal(s['rank'])} \u00b7 {pts_w(s['pts'])} from {s['played']} games",
-           event[0].upper() + event[1:] + "."]
-    if r["games_left"] > 0:
-        total = r["total_at_last_game"]
-        lines = margin_list(lens, total, r["floor"], r["line60"])
-        out.append(f"\u2022 Season pace: about {total} pts" + (f", {lines}" if lines else ""))
-        if f and f["cls"] != "inline":
-            out.append(f"\u2022 Last five games are {f['cls']} the season average: that rate gives about {f['total']} pts")
+    if s["kinds"][0] == "line" and " to " in event:  # say where they are now, not where they came from
+        event = "now " + event.split(" to ", 1)[1]
+    out = [event[0].upper() + event[1:] + "."]
+    if r["games_left"] > 0 and s["kinds"][0] != "pace":
+        floor = "no-return line" if lens == "rel" else "floor line"
+        out.append(f"Season pace: about {r['total_at_last_game']} pts ({floor} {r['floor']}, 60% line {r['line60']})")
     if h["n"]:
         lo, hi = h["ci"]
-        small = " Small sample." if h["n"] < 30 else ""
-        out.append(f"\u2022 History: {h['k']} of {h['n']} teams within a point at this stage {RACE[lens]} "
-                   f"({pct(h['k'] / h['n'])}; 95% interval {pct(lo)}\u2013{pct(hi)}).{small}")
-    if s.get("mid"):
-        out.append("Mid-table club: relegation figures are for reference.")
-    return f"{ICON[lens]} {i}. {s['team']}", "\n".join(out)
+        small = ", small sample" if h["n"] < 30 else ""
+        out.append(f"History: {h['k']} of {h['n']} similar teams {RACE[lens]} "
+                   f"({pct(h['k'] / h['n'])}; 95% interval {pct(lo)}\u2013{pct(hi)}{small})")
+    return f"{ICON[lens]} {s['team']} \u00b7 {ordinal(s['rank'])}, {pts_w(s['pts'])}", "\n".join(out)
 
 
 def blocks(p):
-    """The digest as a list of blocks, each (heading or "", body). Shorter than the email, same figures."""
+    """The digest as a list of blocks, each (heading or "", body). Much shorter than the email."""
     out = [(f"\u26BD Football Lab \u00b7 {p['season']}",
             f"{long_date(p['run_date'])} \u00b7 {p['matches_delta']} new matches")]
-    if p.get("opener"):
-        out.append(("This week", p["opener"]))
-    elif not p["stories"]:
+    if not p["stories"]:
         out.append(("", intro_line(p)))
-    out += [story_block(i, s) for i, s in enumerate(p["stories"], 1)]
+    out += [story_block(s) for s in p["stories"][:TOP]]
     out.append(("\U0001F4CA Where things stand", "\n".join(f"\u2022 {x}" for x in p["stand"])))
-    foot = f"Counted from Premier League results since {p['first_season']}. Describes past cases, not a prediction.\n\nExplore your club: {SITE}"
+    foot = f"Results since {p['first_season']}. Describes past cases, not a prediction.\n\n" + link(SITE, "Check any club on Football Lab")
     if p.get("support_url"):
-        foot += f"\nSupport Football Lab: {p['support_url']}"
+        foot += "\n" + link(p["support_url"], "Buy me a coffee")
     out.append(("", foot))
     return out
+
+
+def link(url, text):
+    """A marker that messages() turns into an HTML link after escaping."""
+    return f"\x01{url}\x02{text}\x03"
+
+
+def to_html(text):
+    return re.sub("\x01(.*?)\x02(.*?)\x03", r'<a href="\1">\2</a>', html.escape(text, quote=False))
 
 
 def messages(p, limit=LIMIT):
@@ -75,7 +82,7 @@ def messages(p, limit=LIMIT):
     msgs, cur, size = [], [], 0
     for head, body in blocks(p):
         plain = (head + "\n" if head else "") + body
-        rich = (f"<b>{html.escape(head, quote=False)}</b>\n" if head else "") + html.escape(body, quote=False)
+        rich = (f"<b>{html.escape(head, quote=False)}</b>\n" if head else "") + to_html(body)
         parts = [(rich, len(plain))]
         if len(plain) > limit:  # very unlikely: cut on line breaks, without bold
             parts, chunk = [], ""

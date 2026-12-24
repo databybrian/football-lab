@@ -34,6 +34,7 @@ What to look at afterwards (Actions tab, open the latest run):
     python analysis/check_teamstats.py
     python analysis/check_tablemove.py
     python analysis/check_seasonstory.py
+    python analysis/check_overview.py
     python analysis/matchweek_digest.py --out-dir outputs --dry-run   # keeps the week's changes for Tuesday
     git status
     git add data/*.json

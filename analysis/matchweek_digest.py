@@ -372,7 +372,7 @@ def main():
         # 3. season-pace total crossing the 60% line at the last game
         if pace_same and proj_ok is not None and old.get("proj_ok") is not None and proj_ok != old["proj_ok"]:
             side = ("above" if proj_ok else "below") if lens == "rel" else ("at or above" if proj_ok else "below")
-            ev.append((4, f"now has a season-pace total of {tot} at game {N}, {side} the 60% line ({zN})", "pace"))
+            ev.append((4, f"moved to a season pace {side} the 60% line (about {tot} points over {N} games, line {zN})", "pace"))
         # 4. share of similar past teams moving
         if share is not None and old.get("share") is not None and len(rows) >= 10 and old.get("share_n", 0) >= 10 and abs(share - old["share"]) >= 0.10:
             ev.append((3, f"saw the share of similar past teams that {GOAL[lens]} move from {pct(old['share'])} to {pct(share)}", "share"))
