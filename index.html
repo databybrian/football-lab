@@ -164,13 +164,16 @@ table.ft.fin td.pcts{color:inherit}
 .bt{display:flex;align-items:center;gap:10px;min-width:0}
 .kofi{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:12px 0;padding:10px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:.88rem;color:var(--muted)}
 .kofi[hidden]{display:none}
-.ov{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:0 14px;font-size:.85rem}
-.ov summary{cursor:pointer;font-weight:700;padding:12px 0;font-size:.95rem}
-.ov dl{margin:0 0 8px}.ov dt{font-weight:700;color:#c9bdf0;border-top:1px solid var(--line);padding-top:8px}
-.ov dd{display:flex;justify-content:space-between;gap:10px;margin:3px 0 6px}.ov dd span{color:var(--muted)}.ov dd b{text-align:right;font-weight:600}
-.tgj{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding:10px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--muted);text-decoration:none;font-size:.85rem;line-height:1.35}
-.tgj b{color:var(--text)}
-.tgb{flex:none;border:1px solid var(--g);color:#5eead4;border-radius:999px;padding:8px 14px;font-weight:700}
+.ov{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:.85rem}
+.ov summary{cursor:pointer;font-weight:700;padding:10px 12px;font-size:.95rem}
+.ovg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--ovn,3),auto);grid-auto-flow:column;gap:8px;padding:0 10px 10px}
+.ovc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.ovc h3{margin:0 0 2px;font-size:.9rem;color:var(--text)}
+.ovr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;font-variant-numeric:tabular-nums}
+.ovr+.ovr{border-top:1px solid var(--line)}
+.ovr span{color:var(--muted);flex:none}.ovr b{text-align:right;font-weight:600}
+@media (max-width:639px){.ovg{gap:6px;padding:0 6px 6px}.ovc{padding:6px 8px;font-size:.8rem}.ovc h3{font-size:.82rem;line-height:1.25}.ovr{display:block;line-height:1.3}.ovr span{display:block;font-size:.92em}.ovr b{display:block;text-align:left}}
+.hbar .tgh{display:inline-block;color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);padding:5px 0;margin:-5px 0}
 .kofi b{color:var(--text)}
 .kmsg{display:flex;align-items:center;gap:8px;min-width:0}
 .kicon{width:26px;height:26px;flex:none}
@@ -331,7 +334,7 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
 </head>
 <body>
 <header class="hbar"><div class="hin">
-  <div class="brand"><svg class="logo" viewBox="0 0 40 40" role="img" aria-label="Football Lab"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg><div class="bt"><h1 class="top">Football Lab</h1><span class="bsep"></span><span class="sub" id="subline">Premier League</span></div></div>
+  <div class="brand"><svg class="logo" viewBox="0 0 40 40" role="img" aria-label="Football Lab"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg><div class="bt"><h1 class="top">Football Lab</h1><span class="bsep"></span><a class="sub tgh" href="https://t.me/footballlab_digest" target="_blank" rel="noopener noreferrer">Weekly digest on Telegram</a></div></div>
   <div class="kofi kofi-top" id="support-top" hidden><span class="kmsg"><svg class="kicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#f5c518"/><path d="M16 9h2a2.5 2.5 0 0 1 0 5h-2" fill="none" stroke="#f5c518" stroke-width="1.8"/><path d="M8 3c0 1.2 1 1.4 1 2.6M12 3c0 1.2 1 1.4 1 2.6" stroke="#cfc3ee" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>Enjoying Football Lab?</span><a class="kbtn" id="kofi-top" target="_blank" rel="noopener noreferrer">Buy me a coffee <svg class="kext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 </div></header>
 <div class="wrap">
@@ -376,8 +379,7 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
   <table id="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th title="Goal difference">GD</th><th>Pts</th><th>Threshold position</th></tr></thead><tbody></tbody></table>
   </div>
   <p class="hint" id="tblhint"></p>
-  <details class="ov" id="overview" hidden><summary id="ov-title">League at a glance</summary><dl id="ov-body"></dl></details>
-  <a class="tgj" href="https://t.me/footballlab_digest" target="_blank" rel="noopener noreferrer"><span><b>Weekly digest on Telegram</b><br>Free, posted on Tuesdays when there are new matches</span><span class="tgb">Join channel</span></a>
+  <details class="ov" id="overview" hidden><summary id="ov-title">League at a glance</summary><div class="ovg" id="ov-body"></div></details>
 </section>
 
 <section id="panel-past" class="panel" hidden>
@@ -769,7 +771,6 @@ function buildPool(){
 }
 function applyMeta(){
   const I=INFO,E=META.leagues.epl;
-  $("#subline").textContent=E.name+" \u00b7 "+I.first+" to now";
   const set=(sel,t)=>{const e=document.querySelector(sel);if(e)e.setAttribute("content",t)};
   set('meta[name="description"]',"Is your team really in a relegation fight? A transparent football lab: real "+E.name+" results from "+I.first+", historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.");
   set('meta[property="og:description"]',"See how teams on the same points after the same number of games fared, across "+I.count+" "+E.name+" seasons. Real results, honest sample sizes, no predictions.");
@@ -1595,6 +1596,8 @@ async function saveAll(){
   finally{lockSave(false)}
 }
 /* ---------------- render all ---------------- */
+/* short names for the overview only; any other club shows in full */
+const OVSHORT={"Manchester City":"Man City","Manchester United":"Man Utd","Brighton & Hove Albion":"Brighton","Nottingham Forest":"Nottm Forest","Tottenham Hotspur":"Spurs","Wolverhampton Wanderers":"Wolves","Coventry City":"Coventry","Ipswich Town":"Ipswich","Crystal Palace":"Palace","Newcastle United":"Newcastle","Leeds United":"Leeds","West Ham United":"West Ham"};
 /* league-wide highs and lows, this season; per game once clubs have played different numbers of games */
 function renderOverview(){
   const box=$("#overview");if(!box||!CUR||!CUR.matches.length)return;
@@ -1603,15 +1606,16 @@ function renderOverview(){
   const ps=rows.map(r=>r.p),lo=Math.min(...ps),hi=Math.max(...ps),even=lo===hi;
   const signed=(v,d)=>(v>0?"+":v<0?MINUS:"")+Math.abs(v).toFixed(d);
   const pick=(f,dir,fmt)=>{const vals=rows.map(r=>+f(r).toFixed(6)),best=dir>0?Math.max(...vals):Math.min(...vals);
-    return [rows.filter((r,i)=>vals[i]===best).map(r=>r.team).join(", "),fmt(best)]};
+    return [rows.filter((r,i)=>vals[i]===best).map(r=>OVSHORT[r.team]||r.team).join(", "),fmt(best)]};
   const per=f=>even?f:r=>f(r)/r.p,d=n=>even?n:2;
-  const item=(title,f,a,b,fmt)=>"<dt>"+title+"</dt>"+[[a,1],[b,-1]].map(x=>{const r=pick(f,x[1],fmt);
-    return "<dd><span>"+x[0]+"</span><b>"+esc(r[0])+" \u00b7 "+esc(r[1])+"</b></dd>"}).join("");
+  const item=(title,f,a,b,fmt)=>'<div class="ovc"><h3>'+title+"</h3>"+[[a,1],[b,-1]].map(x=>{const r=pick(f,x[1],fmt);
+    return '<div class="ovr"><span>'+x[0]+"</span><b>"+esc(r[0])+" \u00b7 "+esc(r[1])+"</b></div>"}).join("")+"</div>";
   const count=v=>v.toFixed(d(0)),pg=even?"":" per game";
   let h=item("Goals scored"+pg,per(r=>r.gf),"Most","Fewest",count)+item("Goals conceded"+pg,per(r=>r.ga),"Most","Fewest",count)
     +item("Goal difference"+pg,per(r=>r.gf-r.ga),"Best","Worst",v=>signed(v,d(0)))+item("Points per game",r=>r.pts/r.p,"Highest","Lowest",v=>v.toFixed(2));
-  if(CUR.xg)h+=item("Goals scored compared with xG"+pg,per(r=>r.gf-r.xg),"Furthest above","Furthest below",v=>signed(v,d(1)))
-    +item("Goals conceded compared with xG against"+pg,per(r=>r.ga-r.xga),"Furthest above","Furthest below",v=>signed(v,d(1)));
+  $("#ov-body").style.setProperty("--ovn",CUR.xg?3:2);
+  if(CUR.xg)h+=item("Goals scored vs xG"+pg,per(r=>r.gf-r.xg),"Furthest above","Furthest below",v=>signed(v,d(1)))
+    +item("Goals conceded vs xG against"+pg,per(r=>r.ga-r.xga),"Furthest above","Furthest below",v=>signed(v,d(1)));
   $("#ov-title").textContent="League at a glance \u00b7 after "+(even?lo:lo+" to "+hi)+" games";
   $("#ov-body").innerHTML=h;box.hidden=false;
 }
