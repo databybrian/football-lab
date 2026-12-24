@@ -54,6 +54,11 @@ h1.top{margin:0 0 4px;font-size:26px}
 .sn-hi div{padding-left:.9em;text-indent:-.9em}
 .card.story .sn-list,.card.story .sn-hi{font-size:1.4em}
 .card.wide .cmain.sn{gap:.45em;padding:.7em 1.3em}
+.card .cmain.sn{justify-content:space-between}
+.card.snc .chead,.card.snc .cbot{font-size:11px}
+.sn-hi.sn-nr{border-color:#ffb4b4;background:#4a1a1a}.sn-hi.sn-nr h4{color:#ffb4b4}
+.sn-hi.sn-z60{border-color:#fcd34d;background:#4a3608}.sn-hi.sn-z60 h4{color:#fcd34d}
+.sn-hi.sn-mid{border-color:#d7e0ec;background:#243040}.sn-hi.sn-mid h4{color:#d7e0ec}
 #prevkind button[data-k=teamstats]{border-color:#9f3a4a;color:#fb7185}
 #prevkind button[data-k=teamstats][aria-pressed=true]{background:#fb7185;color:#2a0a10;border-color:#fb7185;font-weight:700}
 #prevkind button[data-k=discipline]{border-color:#8a6d0a;color:#f2c200}
@@ -1088,6 +1093,13 @@ function fitCard(card){
   const main=card.querySelector(".cmain");if(!main)return;
   card.style.setProperty("--s","1");
   let s=1;
+  /* the Season story is all text: grow it until it just overflows, then the loop below steps back */
+  if(main.classList.contains("sn")){
+    card.classList.add("snc");
+    while(s<2&&main.scrollHeight<=main.clientHeight+1&&main.scrollWidth<=main.clientWidth+1){
+      s=Math.round((s+0.04)*100)/100;card.style.setProperty("--s",String(s));
+    }
+  }
   while(s>0.5&&(main.scrollHeight>main.clientHeight+1||main.scrollWidth>main.clientWidth+1)){
     s=Math.round((s-0.04)*100)/100;card.style.setProperty("--s",String(s));
   }
@@ -1463,6 +1475,13 @@ function storyTake(lens,pts,left,E){
   if(E.line60>=0&&(rel||E.line60!==E.floor+1))add(rel?"get above":"reach","60% "+(rel?"line":g+" line"),E.line60,rel?E.line60+1:E.line60);
   return rows;
 }
+/* same zones and colours as the chips: red, amber, slate for mid-table, otherwise teal */
+function storyTone(S,n,pts){
+  const g=gapInfo(S.lens,pts,lensLine(S.lens,n));
+  if(g.cls==="nr")return "nr";
+  if(S.lens==="rel")return g.cls==="z60"?"z60":S.midRel?"mid":"ok";
+  return g.cls==="good"?"ok":g.z6?"z60":"ok";
+}
 function seasonCardHTML(S,size){
   const past=S.mode==="past",n=past?S.n:S.maxN,N=S.N,left=N-n,pts=S.path[n-1],E=lensLine(S.lens,N);
   const place=past?(S.rank.best===S.rank.worst?ordinal(S.rank.best):ordinal(S.rank.best)+" to "+ordinal(S.rank.worst)):ordinal(S.row.rank);
@@ -1474,7 +1493,7 @@ function seasonCardHTML(S,size){
     const tot=past?pts+Math.min(3*left,Math.round(pts/n*left)):paceTotal(Object.assign({},S,{n,pts}),N);
     items+=li("pace",past?"Where that pace led":"Where this pace leads",esc(storyPace(S.lens,n,pts,tot,E,past)));
     const rows=storyTake(S.lens,pts,left,E);
-    if(rows.length)take='<div class="sn-hi" data-k="ss-take"><h4>'+(past?"What it would have taken":"What it would take")+" \u00b7 "+left+(left===1?" game":" games")+(past?" then remaining":" remaining")+"</h4>"+rows.map(r=>"<div>\u2022 "+esc(r)+"</div>").join("")+"</div>";
+    if(rows.length)take='<div class="sn-hi sn-'+storyTone(S,n,pts)+'" data-k="ss-take"><h4>'+(past?"What it would have taken":"What it would take")+" \u00b7 "+left+(left===1?" game":" games")+(past?" then remaining":" remaining")+"</h4>"+rows.map(r=>"<div>\u2022 "+esc(r)+"</div>").join("")+"</div>";
   }
   const head='<div class="sn-head">'+esc(S.team)+(S.events.length?" \u2020":"")+" \u00b7 "+place+" with "+ptsW(pts)+(past?" after "+n+" games":"")+"</div>";
   const foot='<div class="cbot"><div class="dc-note">Lines drawn from '+POOL.length+" team-seasons across "+new Set(POOL.map(c=>c.season)).size+" seasons.</div>"+footHTML(S)+"</div>";
