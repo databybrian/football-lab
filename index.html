@@ -277,9 +277,25 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
 .card.wide .ccol.r.tinfo{align-items:stretch;justify-content:flex-start}
 
 /* team stats card (this season) */
-.nx-w{color:#a3e635;font-weight:700}
-.nx-l{padding:.15em 0;line-height:1.3}
-.nx-s{display:flex;flex-wrap:wrap;gap:.2em .9em;color:var(--muted);font-size:.9em}.nx-s b{color:var(--text)}
+.nx-w{color:#a3e635;font-weight:700;font-size:1.15em;margin-top:.15em}
+.card .cmain.sn.nx{justify-content:flex-start}
+.nx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.3em .7em;margin-top:.3em;color:var(--muted)}
+.nx-chip{border-radius:99em;padding:.1em .8em;font-weight:700;border:1px solid transparent;background:#0c3b37;color:#5eead4}
+.nx-chip.tbc{background:#243040;color:#d7e0ec}.nx-chip.off{background:#4a1a1a;color:#ffb4b4}
+.nx-chip.prov{background:transparent;color:#fcd34d;border:1px dashed #d8a31a}
+.nx-body{display:flex;flex-direction:column;gap:.7em;flex:1;justify-content:space-between}
+.card.wide .nx-body{flex-direction:row;gap:1.2em;flex:none}.card.wide .nx-body>section{flex:1;min-width:0}
+.nx-two{display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin-top:.2em}
+.nx-team{display:flex;flex-direction:column;gap:.1em;align-items:flex-start;min-width:0}
+.nx-name{font-weight:800;line-height:1.15;min-height:2.3em}
+.nx-tag{font-size:.82em;font-weight:700;border-radius:99em;padding:0 .7em;background:#243040;color:#d7e0ec}.nx-tag.h{background:#0c3b37;color:#5eead4}
+.nx-big{font-size:1.9em;font-weight:800;line-height:1.15}.nx-big small{display:block;font-size:.45em;font-weight:400;color:var(--muted)}
+.nx-pos{color:var(--muted);margin-top:.2em}.nx-pos b{color:var(--text)}
+.nx-note{font-size:.82em;color:var(--muted);margin-top:.3em}
+.nx-wdl,.nx-res{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.3em;text-align:center;margin-top:.3em}
+.nx-wdl b{display:block;font-size:1.6em;line-height:1.1}.nx-wdl span{font-size:.82em;color:var(--muted)}
+.nx-res div{border-top:3px solid #64748b;background:#111a1d;border-radius:4px;padding:.25em 0}.nx-res div.w{border-top-color:#14b8a6}.nx-res div.l{border-top-color:#fb7185}
+.nx-res b{display:block}.nx-res span{font-size:.78em;color:var(--muted)}
 .ts-hl{font-weight:800;font-size:1.3em;line-height:1.15}
 .ts-sl{font-size:.9em;line-height:1.25;color:var(--muted)}
 .ts-row{display:flex;gap:1em}
@@ -1507,19 +1523,35 @@ function seasonCardHTML(S,size){
   const top=cardHead("Season story",n);
   return (past?top.replace("This season","Past season").replace(/\d{4}-\d{2}/,S.season):top)+'<div class="cmain col sn">'+head+'<ul class="sn-list">'+items+"</ul>"+take+"</div>"+foot;
 }
-/* next match: a listed kick-off time comes first, else the schedule's date window */
+/* next match: a football-data.org record comes first, else the schedule's date window. utcDate is converted only here, to the viewer's own time zone. */
+const OFF={POSTPONED:"Postponed",SUSPENDED:"Suspended",CANCELLED:"Cancelled"};
+const longDay=(d,tz)=>d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:tz}).replace(",","");
+const koDay=m=>m.status==="TIMED"?new Date(m.utcDate).toLocaleDateString("en-CA"):m.utcDate.slice(0,10);
+function kickText(m){
+  if(OFF[m.status])return {state:"off",chip:OFF[m.status],when:m.status==="POSTPONED"?"New date TBC":""};
+  if(m.status!=="TIMED")return {state:"tbc",chip:"Time TBC",when:longDay(new Date(m.utcDate.slice(0,10)+"T12:00:00Z"),"UTC")};
+  const d=new Date(m.utcDate);
+  const p=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"}).formatToParts(d);
+  const v=k=>(p.find(x=>x.type===k)||{}).value||"";
+  return {state:"ok",chip:"Confirmed",when:longDay(d)+" \u00b7 "+v("hour")+":"+v("minute")+" "+v("timeZoneName").replace(/^GMT[+-]0$/,"GMT")};
+}
 function nextFixture(S){
-  const t=S.team,today=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
+  const t=S.team,now=Date.now(),today=new Date().toLocaleDateString("en-CA");
   const rows=fxRows(S),r=rows&&rows[0];
   const sched=r?{gw:r[1],home:r[3]==="H"?t:r[2],away:r[3]==="H"?r[2]:t}:null;
-  const k=KO.filter(m=>(m[2]===t||m[3]===t)&&m[0]>=today&&!CUR.matches.some(x=>x[2]===m[2]&&x[3]===m[3])).sort()[0];
+  const played=m=>CUR.matches.some(x=>x[2]===m.home&&x[3]===m.away);
+  const mine=KO.filter(m=>(m.home===t||m.away===t)&&!played(m)).sort((a,b)=>a.utcDate<b.utcDate?-1:1);
+  /* a TIMED match drops off three hours after kick-off, before the results file catches up */
+  const k=mine.find(m=>koDay(m)>=today&&!(m.status==="TIMED"&&Date.parse(m.utcDate)+108e5<now))
+    ||(sched&&mine.find(m=>OFF[m.status]&&m.home===sched.home&&m.away===sched.away));
   if(k){
-    const d=new Date(k[0]+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).replace(",","");
-    return {listed:true,home:k[2],away:k[3],gw:sched&&sched.home===k[2]&&sched.away===k[3]?sched.gw:null,when:d+(k[1]?", "+k[1]+" UK time":"")};
+    const x=kickText(k);
+    if(x.state==="off"&&koDay(k)<today)x.when="New date TBC";
+    return Object.assign(x,{listed:true,home:k.home,away:k.away,venue:k.venue||"",gw:k.matchday||null});
   }
   if(!sched)return null;
   const w=FX.matchdays[sched.gw];
-  return Object.assign(sched,{when:w?"around "+dateShort(w):""});
+  return Object.assign(sched,{state:"prov",chip:"Provisional",venue:"",when:w?"Around "+dateShort(w):"Date TBC"});
 }
 function venueRecord(team,home){
   let n=0,p=0,f=0,a=0;
@@ -1527,22 +1559,31 @@ function venueRecord(team,home){
   return {n,p,f,a};
 }
 function nextCardHTML(S,size){
-  const head=cardHead("Next match",S.maxN),X=nextFixture(S);
+  const X=nextFixture(S);
+  const head=cardHead("Next match"+(X&&X.gw?" \u00b7 Matchday "+X.gw:""),S.maxN).replace(" \u00b7 This season","");
   if(!X)return head+'<div class="cmain"><div class="csim">No upcoming fixture to show.</div></div>'+footHTML(S);
-  const sec=(t,c,b)=>b?'<section class="ts-sec"><h4 class="ts-h '+c+'">'+t+"</h4>"+b+"</section>":"";
-  const li=x=>'<div class="nx-l">'+esc(x)+"</div>";
-  const venue=[[X.home,true],[X.away,false]].map(v=>{const r=venueRecord(v[0],v[1]);
-    return r.n?li(v[0]+(v[1]?" at home: ":" away: ")+ptsW(r.p)+" from "+r.n+" ("+(r.p/r.n).toFixed(2)+" per game), goals "+r.f+"\u2013"+r.a):""}).join("");
-  const opp=X.home===S.team?X.away:X.home,o=CUR.table.find(t=>t.team===opp);
-  let ch=o?li(opp+" are "+ordinal(o.rank)+" with "+ptsW(o.pts)+", goals "+o.gf+"\u2013"+o.ga):"";
+  let small=false;
+  const side=(team,home)=>{
+    const r=venueRecord(team,home),o=CUR.table.find(t=>t.team===team);
+    if(r.n<10)small=true;
+    return '<div class="nx-team"><div class="nx-name">'+esc(team)+'</div><div class="nx-tag'+(home?" h":"")+'">'+(home?"At home":"Away")+"</div>"
+      +(r.n?'<div class="nx-big">'+(r.p/r.n).toFixed(2)+' <small>points per game</small></div><div>'+ptsW(r.p)+" from "+r.n+" "+(home?"home":"away")+" game"+(r.n===1?"":"s")+"</div><div>"+r.f+" scored \u00b7 "+r.a+" conceded</div>":"<div>No "+(home?"home":"away")+" games yet</div>")
+      +(o?'<div class="nx-pos"><b>'+ordinal(o.rank)+"</b> in the table \u00b7 "+ptsW(o.pts)+"</div>":"")+"</div>";
+  };
+  const teams='<section class="ts-sec"><h4 class="ts-h ts-a">Home and away this season</h4><div class="nx-two">'+side(X.home,true)+side(X.away,false)+"</div>"+(small?'<div class="nx-note">Small sample: under 10 games.</div>':"")+"</section>";
   const m=H2H[X.home+"|"+X.away]||[];
+  let past="";
   if(m.length){
     const w=m.filter(x=>x[1]>x[2]).length,d=m.filter(x=>x[1]===x[2]).length;
-    ch+=li((m.length===1?"The last Premier League meeting":"Last "+nw(m.length)+" Premier League meetings")+" at this ground: "+X.home+" won "+w+", drew "+d+", "+X.away+" won "+(m.length-w-d))
-      +'<div class="nx-s">'+m.map(x=>"<span>"+x[0]+" <b>"+x[1]+"\u2013"+x[2]+"</b></span>").join("")+"</div>";
+    const n=(v,l)=>'<div><b>'+v+"</b><span>"+esc(l)+"</span></div>";
+    past='<section class="ts-sec"><h4 class="ts-h ts-d">'+(m.length===1?"Last Premier League meeting":"Last "+nw(m.length)+" Premier League meetings")+" at "+esc(X.home)+"\u2019s home</h4>"
+      +'<div class="nx-wdl">'+n(w,X.home+" wins")+n(d,"Draws")+n(m.length-w-d,X.away+" wins")+"</div>"
+      +'<div class="nx-res">'+m.map(x=>'<div class="'+(x[1]>x[2]?"w":x[1]<x[2]?"l":"d")+'"><b>'+x[1]+"\u2013"+x[2]+"</b><span>"+x[0].slice(2,4)+"\u2013"+x[0].slice(5)+"</span></div>").join("")+"</div></section>";
   }
-  const when=[X.gw?"Matchday "+X.gw:"",X.when].filter(Boolean).join(" \u00b7 ");
-  return head+'<div class="cmain col sn"><div><div class="sn-head">'+esc(X.home)+" v "+esc(X.away)+'</div><div class="nx-w">'+esc(when)+"</div></div>"+sec("At this venue","ts-a",venue)+sec("The challenge","ts-d",ch)+'</div><div class="cbot">'+(X.listed?'<div class="dc-note">Data provided by football-data.org</div>':"")+footHTML(S)+"</div>";
+  const top='<div class="nx-top"><div class="sn-head">'+esc(X.home)+" v "+esc(X.away)+"</div>"+(X.when?'<div class="nx-w">'+esc(X.when)+"</div>":"")
+    +'<div class="nx-meta"><span class="nx-chip '+X.state+'">'+esc(X.chip)+"</span>"+(X.venue?"<span>"+esc(X.venue)+"</span>":"")+"</div></div>";
+  const foot='<div class="cbot"><div class="dc-note">'+(X.listed?"Kick-off: Data provided by football-data.org<br>":"")+"Results &amp; H2H: football-data.co.uk, footballcsv, openfootball<br><b>Describes past cases, not a prediction.</b>"+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>databybrian.github.io/football-lab</div></div>";
+  return head+'<div class="cmain col sn nx">'+top+'<div class="nx-body">'+teams+past+"</div></div>"+foot;
 }
 function htmlFor(kind,S,size){
   if(kind==="season")return seasonCardHTML(S,size);
@@ -1728,7 +1769,7 @@ async function loadFixtures(){
   /* both optional: without them the next match card shows the date window and no past meetings */
   const opt=u=>Promise.race([loadJSON(u),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),4000))]).catch(()=>null);
   const [k,h]=await Promise.all([opt("data/epl_kickoffs.json"),opt("data/epl_h2h.json")]);
-  KO=k&&Array.isArray(k.matches)?k.matches:[];
+  KO=k&&Array.isArray(k.matches)?k.matches.filter(m=>m&&m.home&&m.away&&typeof m.utcDate==="string"&&!isNaN(Date.parse(m.utcDate))):[];
   H2H=h&&h.season===CUR.season&&h.pairs?h.pairs:{};
   try{
     const f=await Promise.race([loadJSON("data/epl_fixtures.json"),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),4000))]);

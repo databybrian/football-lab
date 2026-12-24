@@ -80,3 +80,6 @@ The page text (season range, season count, default past season, built date) come
 * Never commit `data/raw/` or `outputs/` or upload raw files anywhere. The `football-data.co.uk` originals include odds columns.
 * Never read the odds columns.
 * Never override a failing pinned check to make a run go green.
+
+## Next match card
+After changing the card or `data/epl_h2h.json`, run `python analysis/check_next.py` (recounts venue records and past meetings).

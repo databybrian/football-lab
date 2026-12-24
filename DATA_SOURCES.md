@@ -54,3 +54,6 @@ Not independently checked: individual results for 1992-93 to 1999-00 and 2021-22
 ## Pinned numbers
 
 `analysis/check_stage3.py` pins numbers that must not change when the data is rebuilt, and separates them from numbers that grow with each season. See ROUTINE.md.
+
+## football-data.org (coming matches)
+`data/epl_kickoffs.json` holds match id, `utcDate` (unchanged), status, matchday, venue (when supplied), clubs and `lastUpdated`. The page converts `utcDate` to the viewer's local time. The API key is the `FOOTBALL_DATA_TOKEN` secret and is never committed. Attribution on the card: "Data provided by football-data.org".
