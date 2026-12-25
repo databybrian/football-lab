@@ -374,6 +374,28 @@ body,button,select,input{font-family:Figtree,'Segoe UI',Helvetica,Arial,sans-ser
 .chl .k,.big,.nx-big,.ts-big,.dc-rk,.dc-y,.dc-r,.dc-fig b,.nx-wdl b{font-family:Archivo,Figtree,sans-serif;font-weight:800;letter-spacing:-.01em}
 .cfoot,.chead .d,.card .sig i{font-weight:500}
 .cfoot b{font-weight:600}
+#views{display:flex;gap:6px;margin:10px 0;padding:6px;background:#141022;border:1px solid #3b2f5e;border-radius:14px}
+#views a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px;border-radius:10px;color:#c9bdf0;text-decoration:none;font-weight:600;font-size:.85rem}
+#views a[aria-current]{background:#51427c;color:#fff}
+#views svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:720px){#views{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));margin:0;z-index:30}body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}#club-dd{display:none}.wrap.on-about>#views{display:flex!important}}
+@media(min-width:721px){#club-btn{display:none!important}}
+#clubbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#seasonpick select,#club-dd select,#club-q{min-height:40px}
+#club-btn{flex:1;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:10px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);min-height:58px}
+#club-btn span{display:flex;flex-direction:column}#club-btn small{color:var(--muted)}#club-btn b{font:700 1.15rem Archivo,Figtree,sans-serif}#club-btn em{font-style:normal;color:#c9bdf0;font-weight:600}
+#club-dlg{width:min(420px,94vw);max-height:80vh;background:var(--panel);color:var(--text);border:1px solid #3b2f5e;border-radius:14px;padding:12px}
+#club-dlg::backdrop{background:rgba(0,0,0,.7)}#club-q{width:100%;box-sizing:border-box}
+#club-list{max-height:55vh;overflow:auto;margin:8px 0}#club-list button{display:block;width:100%;text-align:left;min-height:44px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font-size:1rem}
+body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,.q),body:not([data-view=team]) :is(#team-over,#team-panel,#whatif-panel,#readout-panel,#finish-panel),body:not([data-view=cards]) #share-panel,body[data-view=cards] #notes{display:none!important}
+#ptbl{width:100%;border-collapse:collapse}#ptbl th,#ptbl td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}#ptbl tbody tr{cursor:pointer}#ptbl tr.sel{background:var(--panel2)}
+.fxd{margin:12px 0 4px;font-weight:700;color:#c9bdf0}.fxr{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.fxr b{min-width:52px}
+#over-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:721px){#over-tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+.tile small,.tile span{color:var(--muted);font-size:.82rem}.tile b{font:800 1.6rem Archivo,Figtree,sans-serif}.tile b .chip{font-size:.8rem;white-space:normal;display:inline-block}
+.tile em{font-style:normal}.tile em.up{color:#5eead4}.tile em.dn{color:#ffb4b4}
+.tile .tform{display:flex;gap:2px}.tile .tform .fm{font:700 .75rem Figtree,sans-serif;font-style:normal;width:18px;height:18px;min-width:0;flex:0 1 18px;display:grid;place-items:center;border-radius:4px;margin:0;padding:0;color:#04201d}
 </style>
 </head>
 <body>
@@ -389,6 +411,9 @@ body,button,select,input{font-family:Figtree,'Segoe UI',Helvetica,Arial,sans-ser
   <button id="tab-past" aria-pressed="false">Past seasons</button>
 </div>
 
+<nav id="views" aria-label="Main"><a href="#table"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 10v10"/></svg>Table</a><a href="#team"><svg viewBox="0 0 24 24"><path d="M5 20v-5M10 20v-9M15 20v-6M20 20V8M4 11l6-5 4 3 6-6"/></svg>Team</a><a href="#cards"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01"/></svg>Cards</a></nav>
+<div id="clubbar"><div id="seasonpick"><select id="sel-season" aria-label="Season"></select></div><button type="button" id="club-btn"><span><small>Selected club</small><b id="club-name"></b><small id="club-sub"></small></span><em>Change club</em></button><label id="club-dd">Selected club <select id="club-sel"></select></label></div>
+<dialog id="club-dlg"><input type="search" id="club-q" placeholder="Search clubs" aria-label="Search clubs"><div id="club-list"></div><button type="button" class="btn" id="club-x">Close</button></dialog>
 <div id="loadmsg" class="msg"></div>
 
 <section id="panel-current" class="panel">
@@ -401,18 +426,19 @@ body,button,select,input{font-family:Figtree,'Segoe UI',Helvetica,Arial,sans-ser
   <details class="ov" id="overview" hidden><summary id="ov-title">League at a glance</summary><div class="ovg" id="ov-body"></div></details>
 </section>
 
+<section class="panel" id="fx-panel" hidden><h2>Upcoming fixtures</h2><p class="info" id="fx-zone"></p><div id="fx-list"></div></section>
+
 <section id="panel-past" class="panel" hidden>
-  <h2>Past seasons</h2>
-  <div class="two">
-    <div><label for="sel-season">Season</label><select id="sel-season"></select></div>
-    <div><label for="sel-team">Team (by final position)</label><select id="sel-team"></select></div>
-  </div>
-  <p class="info" id="pastinfo"></p>
+  <h2 id="past-title">Final table</h2>
+  <table id="ptbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th>Pts</th></tr></thead><tbody></tbody></table>
+  <p class="info">Select a club to see its season.</p>
+  <select id="sel-team" hidden></select>
 </section>
 
 <section id="main" hidden>
+<section class="panel" id="team-over"><h2>Team overview</h2><div id="over-tiles"></div><p class="info" id="pastinfo"></p><p class="info" id="team-note" hidden>What if and fixture milestones describe games still to come, so they have nothing to show for a finished season.</p></section>
 <section class="panel" id="share-panel">
-  <h2>Team card and downloads</h2>
+  <h2>Cards and downloads</h2><p class="info" id="cards-note" hidden>Past seasons have fewer cards. Team summary, Discipline, Team stats and Next match are made for this season only.</p>
   <div>
   <div class="tools">
     <div class="seg" id="sizes" data-dd="Image size" hidden>
@@ -542,6 +568,7 @@ body,button,select,input{font-family:Figtree,'Segoe UI',Helvetica,Arial,sans-ser
     <p id="srcline"></p>
   </details>
   <p id="support-about" hidden>Enjoying Football Lab? <a id="kofi-about" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p>
+<h3>Privacy</h3><p>Football Lab has no accounts, analytics or trackers. Your choices are handled in your browser and images are made on your device. GitHub, which hosts the site, receives the usual page requests.</p>
 </section>
 
 </div>
@@ -877,7 +904,7 @@ function renderTable(){
     if(i===state.cur.idx)tr.className="sel";
     tr.innerHTML="<td>"+r.rank+"</td><td>"+esc(r.team)+"</td><td>"+r.played+"</td><td>"+sgn(r.gd)+"</td><td><b>"+r.pts+"</b></td><td>"+chipFor(info,r.pts,L)+"</td>";
     tr.tabIndex=0;
-    const pick=()=>{state.cur.idx=i;state.cur.n=null;renderTable();render();$("#main").scrollIntoView({behavior:"smooth",block:"start"})};
+    const pick=()=>{CHOSEN=r.team;state.cur.idx=i;state.cur.n=null;renderTable();render();location.hash="team"};
     tr.addEventListener("click",pick);
     tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
     tb.appendChild(tr);
@@ -1270,7 +1297,7 @@ function tableCardHTML(S,size){
   }
   const key=(t4?"Blue dashed line: top four. ":"")+(rl?"Red dashed line: bottom "+numWord(CUR.rules.rel_spots)+" places.":"");
   const lastDate=CUR.matches.reduce((a,x)=>x[0]>a?x[0]:a,"");
-  const head='<div class="chead"><span class="t">Table and form</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+S.maxN+" games</span></div>";
+  const head='<div class="chead"><span class="t"><img class="lgm" src="assets/images/football-lab-favicon.svg" width="18" height="18" alt="">Table and form</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+S.maxN+" games</span></div>";
   const tab='<table class="ttab"><thead><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th><th>Threshold position</th></tr></thead><tbody>'+tb+"</tbody></table>";
   const mv=tbMove(S.team,S.maxN),move=mv?'<div class="tmove '+mv.cls+'" data-k="move">'+esc(mv.txt)+"</div>":"";
   const r0=rows[idx],i0=routeInfo(Math.min(r0.played,42),r0.pts,{best:r0.rank,worst:r0.rank,T:rows.length},null);
@@ -1768,7 +1795,7 @@ function setMode(mode){
 function bind(){
   $("#tab-current").onclick=()=>setMode("current");
   $("#tab-past").onclick=()=>setMode("past");
-  $("#sel-season").onchange=e=>{state.past.season=e.target.value;state.past.team=null;fillTeamSelect();state.past.team=$("#sel-team").value;render()};
+  $("#sel-season").onchange=e=>{state.past.season=e.target.value;state.past.team=CHOSEN;fillTeamSelect();state.past.team=$("#sel-team").value;render()};
   $("#sel-team").onchange=e=>{state.past.team=e.target.value;render()};
   const setWi=x=>{if(!lastS)return;state.wi={key:wiKey(lastS),x};render()};
   $("#wi-range").oninput=e=>setWi(Number(e.target.value));
@@ -2244,10 +2271,91 @@ function dropdowns(){
     new MutationObserver(sync).observe(g,{subtree:true,childList:true,characterData:true,attributes:true});sync();
   });
 }
+const VIEWS=["table","team","cards"];
+let CHOSEN=null;
 function route(){
-  const on=location.hash==="#about",w=document.querySelector(".wrap");
-  w.classList.toggle("on-about",on);$("#about").hidden=!on;if(on)scrollTo(0,0);
+  const h=location.hash.slice(1),on=h==="about",w=document.querySelector(".wrap");
+  w.classList.toggle("on-about",on);$("#about").hidden=!on;
+  const v=VIEWS.includes(h)?h:"table",changed=document.body.dataset.view!==v;
+  document.body.dataset.view=v;
+  $$("#views a").forEach(a=>a.hash==="#"+v&&!on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(changed||on){scrollTo(0,0);if(lastS)render()}
 }
+function clubs(){
+  if(state.mode==="current")return (state.cur.rows||[]).map(r=>r.team);
+  return TG?Object.entries(TG.seasons[state.past.season]||{}).sort((a,b)=>a[1].final_rank-b[1].final_rank).map(e=>e[0]):[];
+}
+function pickClub(t){
+  CHOSEN=t;
+  if(state.mode==="current"){state.cur.idx=clubs().indexOf(t);state.cur.n=null;renderTable()}
+  else{state.past.team=t;$("#sel-team").value=t}
+  render();
+}
+function listClubs(){
+  const q=$("#club-q").value.trim().toLowerCase();
+  $("#club-list").innerHTML=clubs().filter(t=>t.toLowerCase().includes(q)).map(t=>'<button type="button">'+esc(t)+"</button>").join("")||"<p>No club matches.</p>";
+  $$("#club-list button").forEach(b=>b.onclick=()=>{$("#club-dlg").close();pickClub(b.textContent)});
+}
+function renderFixtures(){
+  const now=Date.now(),list=state.mode==="current"?KO.filter(m=>m.status==="TIMED"&&Date.parse(m.utcDate)>now).sort((a,b)=>Date.parse(a.utcDate)-Date.parse(b.utcDate)).slice(0,10):[];
+  $("#fx-panel").hidden=!list.length;if(!list.length)return;
+  let day="",h="";
+  list.forEach(m=>{const d=new Date(m.utcDate),k=d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+    if(k!==day){day=k;h+='<div class="fxd">'+k+"</div>"}
+    h+='<div class="fxr"><b>'+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+"</b><span>"+esc(m.home)+" v "+esc(m.away)+"</span></div>"});
+  $("#fx-list").innerHTML=h;
+  $("#fx-zone").textContent="Next confirmed kick-offs, in your device’s time zone ("+Intl.DateTimeFormat().resolvedOptions().timeZone+"). Data: football-data.org.";
+}
+function syncViews(){
+  const past=state.mode==="past",S=lastS;
+  $("#seasonpick").hidden=!past;$("#cards-note").hidden=!past;$("#team-note").hidden=!past;
+  renderFixtures();
+  if(past&&TG){
+    $("#past-title").textContent="Final table "+state.past.season;
+    $("#ptbl tbody").innerHTML=clubs().map(t=>{const r=TG.seasons[state.past.season][t];return "<tr tabindex=\"0\""+(t===state.past.team?' class="sel"':"")+"><td>"+r.final_rank+"</td><td>"+esc(t)+"</td><td>"+r.cum.length+"</td><td><b>"+r.final_pts+"</b></td></tr>"}).join("");
+    $$("#ptbl tbody tr").forEach(tr=>{const go=()=>{pickClub(tr.cells[1].textContent);location.hash="team"};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter")go()}});
+  }
+  if(!S)return;
+  const sub=S.n+" played · "+S.pts+" points";
+  $("#club-name").textContent=S.team;$("#club-sub").textContent=sub+(CHOSEN&&CHOSEN!==S.team?" · "+CHOSEN+" did not play in this season":"");
+  $("#club-sel").innerHTML=clubs().map(t=>"<option"+(t===S.team?" selected":"")+">"+esc(t)+"</option>").join("");
+  renderTiles(S);
+}
+/* the chosen club follows the visitor between seasons when it played in them */
+const baseMode=setMode;
+setMode=function(mode){
+  if(!CHOSEN&&lastS)CHOSEN=lastS.team;
+  if(mode==="past"&&TG){state.past.team=CHOSEN;fillTeamSelect()}
+  else if(mode==="current"){const i=(state.cur.rows||[]).findIndex(r=>r.team===CHOSEN);if(i>=0){state.cur.idx=i;state.cur.n=null;renderTable()}}
+  baseMode(mode);
+};
+function renderTiles(S){
+  const th=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
+  const tile=(k,v,d)=>'<div class="tile"><small>'+k+"</small><b>"+v+"</b><span>"+d+"</span></div>";
+  let h;
+  if(state.mode==="current"){
+    const r=S.row,p=r.played,mv=tbMove(S.team,Math.max(...CUR.table.map(t=>t.played)));
+    const info=routeInfo(Math.min(p,42),r.pts,{best:r.rank,worst:r.rank,T:CUR.table.length},null);
+    const form=teamMatches(S.team).slice(-6).map(m=>{const x=resultFor(m,S.team);return '<i class="fm '+x+'">'+x+"</i>"}).join("");
+    const nx=nextFixture(Object.assign({},S,{n:S.maxN,pts:r.pts}));
+    h=tile("Position",th(r.rank),mv?'<em class="'+mv.cls+'">'+mv.txt+"</em>":"of "+CUR.table.length)
+     +tile("Points",r.pts,(r.pts/p).toFixed(2)+" per game · "+p+" played")
+     +tile("Status",chipFor(info,r.pts,lensLine(info.lens,Math.min(p,42))),"Against past teams’ lines")
+     +tile("Last six",'<span class="tform">'+form+"</span>",nx?"Next: "+esc(nx.home)+" v "+esc(nx.away)+"<br>"+esc(nx.when):"No next match listed");
+  }else{
+    const r=S.rec,k=r.final_rank;
+    h=tile("Final place",th(k),state.past.season)
+     +tile("Final points",r.final_pts,r.cum.length+" played")
+     +tile("Outcome",k===1?"Champions":k<=4?"Top four":r.relegated?"Relegated":"Stayed up","End of season")
+     +tile("Points at game "+S.n,S.pts,(S.pts/S.n).toFixed(2)+" per game");
+  }
+  $("#over-tiles").innerHTML=h;
+}
+const baseRender=render;
+render=function(){baseRender();syncViews()};
+$("#club-btn").onclick=()=>{$("#club-q").value="";listClubs();$("#club-dlg").showModal()};
+$("#club-q").oninput=listClubs;$("#club-x").onclick=()=>$("#club-dlg").close();
+$("#club-sel").onchange=e=>pickClub(e.target.value);
 addEventListener("hashchange",route);dropdowns();route();
 init();
 })();
