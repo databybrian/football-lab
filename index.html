@@ -362,7 +362,11 @@ body,button,select,input{font-family:Figtree,'Segoe UI',Helvetica,Arial,sans-ser
 .hbar h1.top,.cteam,.chl .k{font-family:"Barlow Condensed",Figtree,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700;letter-spacing:.005em}
 .card,.chart-box,#finish{position:relative}
 .card .wm{position:absolute;left:50%;top:50%;width:46%;height:auto;max-height:80%;transform:translate(-50%,-50%);opacity:.05;pointer-events:none}
-.chart-box::after,#finish::after{content:"";position:absolute;inset:18%;background:url(assets/images/football-lab-favicon.svg) center/contain no-repeat;opacity:.05;pointer-events:none}
+.chart-box::after,#finish::after{content:"";position:absolute;inset:18%;background:url(assets/images/football-lab-mark.svg) center/contain no-repeat;opacity:.05;pointer-events:none}
+.card .sig{flex:none;display:flex;align-items:center;gap:.6em;margin-top:auto;padding:.45em 1em .45em 1.3em;border-top:1px solid #3b2f5e;background:linear-gradient(90deg,#2b1b4d,#140d26);color:#f1f5f9}
+.card .sig img{width:1.9em;height:1.9em;flex:none}
+.card .sig b{font-family:"Barlow Condensed",Figtree,sans-serif;font-size:1.3em;white-space:nowrap}
+.card .sig i{margin-left:auto;font-size:.85em;color:#c9bdf0;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1602,7 +1606,7 @@ function nextCardHTML(S,size){
   const foot='<div class="cbot"><div class="dc-note">'+(X.listed?"Kick-off: Data provided by football-data.org<br>":"")+"Results &amp; H2H: football-data.co.uk, footballcsv, openfootball<br><b>Describes past cases, not a prediction.</b>"+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>databybrian.github.io/football-lab</div></div>";
   return head+'<div class="cmain col sn nx">'+top+'<div class="nx-body">'+teams+past+"</div></div>"+foot;
 }
-function htmlFor(kind,S,size){return htmlBody(kind,S,size)+'<img class="wm" src="assets/images/football-lab-favicon.svg" width="64" height="64" alt="">'}
+function htmlFor(kind,S,size){return htmlBody(kind,S,size)+'<div class="sig"><img src="assets/images/football-lab-favicon.svg" width="64" height="64" alt=""><b>Football Lab</b><i>For the love of the game</i></div><img class="wm" src="assets/images/football-lab-mark.svg" width="64" height="64" alt="">'}
 /* SVG inside a saved image cannot see the page's fonts, so they are embedded */
 let SVGFONT=null;
 async function svgFont(){
