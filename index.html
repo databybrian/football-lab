@@ -193,6 +193,8 @@ table.ft.fin td.pcts{color:inherit}
 @media (min-width:721px){.hbar{padding:8px 0}}
 .hin{flex-wrap:nowrap}.brand{flex-wrap:nowrap}.hbar .sub{white-space:nowrap}.kofi-top{flex:none}.kofi-top .kmsg{display:none}
 @media (max-width:720px){.bsep{display:none}.hbar{padding:6px 0}.hin{flex-wrap:nowrap}.brand{flex-wrap:nowrap}.brand .logo{width:30px;height:30px}.bt{flex-direction:column;align-items:flex-start;gap:0}.hbar h1.top{font-size:18px;line-height:1.15}.hbar .sub{font-size:11px;white-space:nowrap}.kofi-top .kext{display:none}.kofi-top .kmsg{display:none}.kofi-top{width:auto;flex:none}.kofi-top .kbtn{padding:6px 12px;font-size:.85rem}.kofi:not(.kofi-top) .kbtn{width:100%;justify-content:center}}
+.motto{color:var(--muted);font-style:italic}
+.abtn{flex:none;font-size:.85rem}
 .offscreen{position:fixed;left:-10000px;top:0}
 .cst{border-radius:.3em;padding:.5em .8em;font-size:.95em}
 .cst.nr{background:var(--redt);border-left:.4em solid var(--red)}
@@ -352,10 +354,11 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
 </head>
 <body>
 <header class="hbar"><div class="hin">
-  <div class="brand"><svg class="logo" viewBox="0 0 40 40" role="img" aria-label="Football Lab"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg><div class="bt"><h1 class="top">Football Lab</h1></div></div>
+  <div class="brand"><img class="logo" src="assets/images/football-lab-favicon.svg" width="34" height="34" alt=""><div class="bt"><h1 class="top">Football Lab</h1><span class="bsep"></span><span class="sub motto">For the love of the game</span></div></div>
+  <a class="kbtn abtn" href="#about">About</a>
 </div></header>
 <div class="wrap">
-<p class="q">Is your club in a title race, a top-four chase or a relegation fight? See how past Premier League teams in the same position finished. <a href="#about">About</a></p>
+<p class="q">A team is on <b>P points</b> after <b>N games</b>. Is it in a relegation fight, chasing the top four or challenging for the title? Here is how teams in the same position have fared historically. <br><span class="small">Compare today’s league positions with how teams in similar positions finished in past Premier League seasons.</span></p>
 
 <div class="tabs" role="tablist">
   <button id="tab-current" aria-pressed="true">This season</button>
@@ -1109,7 +1112,7 @@ function cardHTML(S,size){
   const dims={wide:[236,200],square:null,portrait:[328,130],story:[328,320]}[size];
   let chart="";
   if(dims)chart="<div>"+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],compact:true,lens:S.lens,pace:S.pace,wi:S.wiDef})+'</div><div class="clegend">'+legendHTML(Object.assign({},S,{wi:S.wiDef,wiIsDefault:true}),true,true).join("")+"</div>";
-  const head='<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>'+(S.midRel?'Mid-table reality check':LN.head)+'</span><span class="d">'+esc(S.label)+"</span></div>";
+  const head='<div class="chead"><span class="t"><img class="lgm" src="assets/images/football-lab-favicon.svg" width="18" height="18" alt="">'+(S.midRel?'Mid-table reality check':LN.head)+'</span><span class="d">'+esc(S.label)+"</span></div>";
   const team=teamBlock(S,true);
   if(size==="wide")return head+'<div class="cmain"><div class="ccol l">'+team+'<div class="chl">'+big+"</div>"+chips+warn+pace+tieLine(S.tieLens)+footHTML(S)+'</div><div class="ccol r">'+chart+"</div></div>";
   return head+'<div class="cmain">'+team+'<div class="chl">'+big+"</div>"+chips+(size==="square"?"":chart)+warn+pace+tieLine(S.tieLens)+footHTML(S)+"</div>";
@@ -1151,7 +1154,7 @@ function chartCardHTML(S,size){
   const LN=LENS[S.lens],L=lensLine(S.lens,S.n),past=S.tn==="past";
   const dims={wide:[600,170],square:[330,150],portrait:[330,235],story:[330,330]}[size];
   const nr=L.floor<0?"none yet":L.floor+" points",z6=L.line60<0?"none yet":L.line60+" points";
-  const head='<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>Points by game</span><span class="d">'+esc(S.label)+"</span></div>";
+  const head='<div class="chead"><span class="t"><img class="lgm" src="assets/images/football-lab-favicon.svg" width="18" height="18" alt="">Points by game</span><span class="d">'+esc(S.label)+"</span></div>";
   const chart="<div>"+chartSVG({N:S.N,n:S.n,pts:S.pts,path:S.path,w:dims[0],h:dims[1],nohit:true,lens:S.lens,pace:S.pace,wi:S.wiDef})+'</div><div class="clegend">'+legendHTML(Object.assign({},S,{wi:S.wiDef,wiIsDefault:true}),false,true).join("")+(S.N>38?"<span>dashed: games 39 to 42, 3 seasons only</span>":"")+"</div>";
   const pc=paceShort(S.pace,S,S.tn);
   const info='<div class="csim">'+esc(chartNote(S))+(pc?"<br>"+esc(pc):"")+"</div>";
@@ -1159,7 +1162,7 @@ function chartCardHTML(S,size){
 }
 function readoutCardHTML(S,size){
   const LN=LENS[S.lens],m=S.m;
-  const head='<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>Past cases \u00b7 '+LN.label+'</span><span class="d">'+esc(S.label)+"</span></div>";
+  const head='<div class="chead"><span class="t"><img class="lgm" src="assets/images/football-lab-favicon.svg" width="18" height="18" alt="">Past cases \u00b7 '+LN.label+'</span><span class="d">'+esc(S.label)+"</span></div>";
   const st='<div class="cst '+S.story.cls+'">'+esc(S.story.means)+"</div>";
   const big='<div class="k">'+m.k+" <small>of</small> "+m.n+'</div><div class="x">'+esc(S.outcome)+"</div>";
   const warn=S.warn?'<div class="cdash">'+esc(S.warn.text)+"</div>":"";
@@ -1170,7 +1173,7 @@ function readoutCardHTML(S,size){
 function finishCardHTML(S,size){
   const m=S.m,w=whoParts(S,state.tol,S.rank);
   const dims={wide:[600,105],square:[330,95],portrait:[330,140],story:[330,200]}[size];
-  const head='<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>Where similar teams finished</span><span class="d">'+esc(S.label)+"</span></div>";
+  const head='<div class="chead"><span class="t"><img class="lgm" src="assets/images/football-lab-favicon.svg" width="18" height="18" alt="">Where similar teams finished</span><span class="d">'+esc(S.label)+"</span></div>";
   const dag=S.events.length?" \u2020":"";
   const team='<div><div class="cteam" style="font-size:1.6em">'+esc(S.team)+dag+'</div><div class="cpts">How '+m.n+" teams "+esc(w.noun)+" "+w.after+" finished their seasons.</div></div>";
   const fn=m.n?finishNotes(m.list):{axis:"",big:""};
@@ -1184,7 +1187,7 @@ function finishCardHTML(S,size){
 function whatIfCardHTML(S,size){
   const past=S.tn==="past",d=S.wiDef,LN=LENS[S.lens];
   const dims={wide:[600,125],square:[330,85],portrait:[330,175],story:[330,260]}[size];
-  const head='<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>What if</span><span class="d">'+esc(S.label)+"</span></div>";
+  const head='<div class="chead"><span class="t"><img class="lgm" src="assets/images/football-lab-favicon.svg" width="18" height="18" alt="">What if</span><span class="d">'+esc(S.label)+"</span></div>";
   const st=whatIfStatus(S,d.tot,past);
   const lead=whatIfLead(S,d.x,d.R,past),rec=recentPhrase(d.rr,S,past);
   const big='<div class="k">'+d.tot+" <small>points at game "+S.N+'</small></div><div class="x">'+lead+" "+esc(rec)+"</div>";
@@ -1309,7 +1312,7 @@ function discSVG(D,o){
 }
 function discCardHTML(S,size){
   const D=discData(S.team);
-  const head='<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>Discipline \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+(D?D.games:S.maxN)+" games</span></div>";
+  const head='<div class="chead"><span class="t"><img class="lgm" src="assets/images/football-lab-favicon.svg" width="18" height="18" alt="">Discipline \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+(D?D.games:S.maxN)+" games</span></div>";
   if(!D)return head+'<div class="cmain"><div class="csim">No card data for this club yet.</div></div>';
   const G=D.games,note='<div class="cbot"><div class="dc-note">Card points: yellow = 1, red = 3. Project-defined measure, not an official fair-play table.<br>'+FOOT_SRC+"</div></div>";
   const idb='<div class="dc-id"><span class="dc-disc" aria-hidden="true">'+esc(D.team.charAt(0))+'</span><div><div class="cteam">'+esc(D.team)+'</div><div class="cpts">'+G+(G===1?" game":" games")+"</div></div></div>";
@@ -1435,7 +1438,7 @@ function tsCardHTML(S,size){
   const note='<div class="cbot"><div class="dc-note">'+esc(notes.join(" "))+"<br>"+FOOT_SRC+"</div></div>";
   return head+'<div class="cmain col sn"><div class="cteam">'+esc(D.team)+"</div>"+story+'<div class="ts-row">'+att+def+"</div>"+xg+extra+"</div>"+note;
 }
-function cardHead(title,games){return '<div class="chead"><span class="t"><svg class="lgm" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#14b8a6" stroke-width="2.6"/><path d="M20 10.5l7.2 5.2-2.8 8.5h-8.8l-2.8-8.5z" fill="#14b8a6"/><path d="M20 10.5V5M27.2 15.7l5-1.6M24.4 24.2l3.2 4.2M15.6 24.2l-3.2 4.2M12.8 15.7l-5-1.6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg>'+title+' \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+games+" games</span></div>"}
+function cardHead(title,games){return '<div class="chead"><span class="t"><img class="lgm" src="assets/images/football-lab-favicon.svg" width="18" height="18" alt="">'+title+' \u00b7 This season</span><span class="d">'+esc(CUR.season)+" \u00b7 after "+games+" games</span></div>"}
 const WORDS=["no","one","two","three","four","five","six","seven","eight","nine","ten"];
 const nw=n=>n<=10?WORDS[n]:String(n);
 const npts=n=>nw(n)+(n===1?" point":" points");

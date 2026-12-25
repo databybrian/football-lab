@@ -1,15 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" role="img" aria-label="Football analytics pitch icon">
-  <rect width="64" height="64" rx="13" fill="#101D32"/>
-  <g fill="none" stroke="#F4F7FB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="9" y="9" width="46" height="46" rx="2"/>
-    <path d="M32 9v46M9 32h7M48 32h7"/>
-    <circle cx="32" cy="32" r="7.2"/>
-    <path d="M9 23h7v18H9M55 23h-7v18h7"/>
-    <path d="M9 27h3M9 37h3M55 27h-3M55 37h-3"/>
-  </g>
-  <g fill="#A8E65B">
-    <circle cx="43.5" cy="18.5" r="4.2"/>
-    <path d="M43.5 12.3v-3.1M43.5 27.8v-3.1M37.3 18.5h-3.1M52.8 18.5h-3.1" stroke="#A8E65B" stroke-width="1.8" stroke-linecap="round"/>
-  </g>
-  <circle cx="43.5" cy="18.5" r="1.4" fill="#101D32"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  
+  <line x1="8" y1="51" x2="56" y2="51" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+
+  
+  <path d="M 9 44 C 22 44, 29 29, 38 20 C 44 14, 50 12, 55 12" fill="none" stroke="#149a89" stroke-width="6" stroke-linecap="round" />
+
+  
+  <line x1="33" y1="10" x2="36" y2="21" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+  <line x1="36.5" y1="26" x2="38.2" y2="34.5" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+  <line x1="39.2" y1="39.5" x2="40.8" y2="46.5" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+  <circle cx="41.3" cy="51" r="2.2" fill="#f59e0b" />
+
+  
+  <circle cx="35.5" cy="21" r="7" fill="#0f172a" stroke="#f59e0b" stroke-width="3.5" />
 </svg>

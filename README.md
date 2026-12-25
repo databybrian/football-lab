@@ -108,7 +108,7 @@ Deductions count from the first game after their date, which is why the game-13 
 | `config/leagues.json` | Rules per season, dated point events and lens routing |
 | `config/club_aliases.json` | Every club and the other spellings sources use (checked by `analysis/validate_config.py`) |
 | `config/site.json` | Site settings (the coffee link) |
-| `assets/images/` | The favicon |
+| `assets/images/` | The logo (header and card headers) and favicon |
 | `examples/` | The sample images used in this README |
 | `og-image.png` | The link-preview image |
 | `DATA_SOURCES.md` | Where the data comes from and how it was checked |
