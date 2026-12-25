@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Football Lab: title, top four or relegation?</title>
 <link rel="icon" type="image/svg+xml" href="assets/images/football-lab-favicon.svg">
-<meta name="description" content="Is your team really in a relegation fight? A transparent football lab: real Premier League results, historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.">
+<meta name="description" content="Title race, top four or relegation fight? A transparent football lab: real Premier League results, historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Football Lab">
-<meta property="og:title" content="Football Lab: is your team really in a relegation fight?">
-<meta property="og:description" content="See how teams on the same points after the same number of games fared, across every Premier League season on record. Real results, honest sample sizes, no predictions.">
+<meta property="og:title" content="Football Lab: title race, top four or relegation fight?">
+<meta property="og:description" content="See how past Premier League teams in the same position finished.">
 <meta property="og:url" content="https://databybrian.github.io/football-lab/">
 <meta property="og:image" content="https://databybrian.github.io/football-lab/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Football Lab share card showing how many past Premier League teams on the same points were relegated, with a chart of the no-return and 60% lines">
+<meta property="og:image:alt" content="Football Lab logo and motto beside a Reality check card for Sunderland after 13 games">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Football Lab: is your team really in a relegation fight?">
-<meta name="twitter:description" content="Past Premier League teams on the same points after the same games: how many went down? Plain counting, no predictions.">
+<meta name="twitter:title" content="Football Lab: title race, top four or relegation fight?">
+<meta name="twitter:description" content="See how past Premier League teams in the same position finished.">
 <meta name="twitter:image" content="https://databybrian.github.io/football-lab/og-image.png">
 <style>
 :root{
@@ -790,8 +790,8 @@ function buildPool(){
 function applyMeta(){
   const I=INFO,E=META.leagues.epl;
   const set=(sel,t)=>{const e=document.querySelector(sel);if(e)e.setAttribute("content",t)};
-  set('meta[name="description"]',"Is your team really in a relegation fight? A transparent football lab: real "+E.name+" results from "+I.first+", historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.");
-  set('meta[property="og:description"]',"See how teams on the same points after the same number of games fared, across "+I.count+" "+E.name+" seasons. Real results, honest sample sizes, no predictions.");
+  set('meta[name="description"]',"Title race, top four or relegation fight? A transparent football lab: real "+E.name+" results from "+I.first+", historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.");
+  set('meta[property="og:description"]',"See how past "+E.name+" teams in the same position finished.");
   let t="Lines count game numbers, not share of the season. ";
   if(I.long.length){t+=I.longRange+" had "+I.longTeams+" teams and "+I.maxG+" games"+(I.oddRel.length?" ("+rangeText(I.oddRel)+" had "+I.oddSpots+" relegation places)":"")+", so the same game number is earlier in those seasons. Games "+(I.mod+1)+" to "+I.maxG+" exist only in those "+I.long.length+" seasons. "}
   t+="A deduction counts from the date it applied, so a club can be on few points while a deduction is in force and still stay up.";
