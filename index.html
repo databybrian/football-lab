@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Football Lab: title, top four or relegation?</title>
+<link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<meta name="theme-color" content="#140d26">
 <link rel="icon" type="image/svg+xml" href="assets/images/football-lab-favicon.svg">
 <meta name="description" content="Title race, top four or relegation fight? A transparent football lab: real Premier League results, historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.">
 <meta property="og:type" content="website">
@@ -20,6 +22,12 @@
 <meta name="twitter:description" content="See how past Premier League teams in the same position finished.">
 <meta name="twitter:image" content="https://databybrian.github.io/football-lab/og-image.png">
 <style>
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(lib/fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(lib/fonts/figtree-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(lib/fonts/figtree-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:800;font-display:swap;src:url(lib/fonts/figtree-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700 800;font-display:swap;src:url(lib/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+
 :root{
   --bg:#000000; --panel:#0b1113; --panel2:#111a1d; --line:#1f2d32;
   --text:#f1f5f9; --muted:#94a3b8; color-scheme:dark;
@@ -30,7 +38,7 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Segoe UI",Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Figtree,"Segoe UI",Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 a{color:var(--g)}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
 h1.top{margin:0 0 4px;font-size:26px}
@@ -129,7 +137,7 @@ summary{cursor:pointer;color:var(--g);min-height:32px}
 /* ---------- share card ---------- */
 .cardwrap{width:100%;overflow:hidden}
 .scaler{transform-origin:top left}
-.card{--s:1;font-size:calc(11px * var(--s));background:var(--panel);color:var(--text);overflow:hidden;display:flex;flex-direction:column;font-family:"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.3;border:1px solid var(--pl-line)}
+.card{--s:1;font-size:calc(11px * var(--s));background:var(--panel);color:var(--text);overflow:hidden;display:flex;flex-direction:column;font-family:Figtree,Segoe UI,Helvetica,Arial,sans-serif;line-height:1.3;border:1px solid var(--pl-line)}
 .card.wide{width:640px;height:360px}
 .card.square{width:360px;height:360px}
 .card.story{width:360px;height:640px}
@@ -350,6 +358,11 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
 .dc-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:.6em}
 .dc-r2{flex:1.1;min-width:0;display:flex;flex-direction:column;gap:.5em}
 .dc-note{font-size:.8em;color:var(--muted)}
+body,button,select,input{font-family:Figtree,'Segoe UI',Helvetica,Arial,sans-serif}
+.hbar h1.top,.cteam,.chl .k{font-family:"Barlow Condensed",Figtree,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700;letter-spacing:.005em}
+.card,.chart-box,#finish{position:relative}
+.card .wm{position:absolute;left:50%;top:50%;width:46%;height:auto;max-height:80%;transform:translate(-50%,-50%);opacity:.05;pointer-events:none}
+.chart-box::after,#finish::after{content:"";position:absolute;inset:18%;background:url(assets/images/football-lab-favicon.svg) center/contain no-repeat;opacity:.05;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1589,7 +1602,15 @@ function nextCardHTML(S,size){
   const foot='<div class="cbot"><div class="dc-note">'+(X.listed?"Kick-off: Data provided by football-data.org<br>":"")+"Results &amp; H2H: football-data.co.uk, footballcsv, openfootball<br><b>Describes past cases, not a prediction.</b>"+(S.events.length?" \u2020 Points deduction in this club\u2019s season.":"")+"<br>databybrian.github.io/football-lab</div></div>";
   return head+'<div class="cmain col sn nx">'+top+'<div class="nx-body">'+teams+past+"</div></div>"+foot;
 }
-function htmlFor(kind,S,size){
+function htmlFor(kind,S,size){return htmlBody(kind,S,size)+'<img class="wm" src="assets/images/football-lab-favicon.svg" width="64" height="64" alt="">'}
+/* SVG inside a saved image cannot see the page's fonts, so they are embedded */
+let SVGFONT=null;
+async function svgFont(){
+  if(SVGFONT!==null)return SVGFONT;
+  try{SVGFONT=(await Promise.all([400,700].map(async w=>{const r=await fetch("lib/fonts/figtree-latin-"+w+"-normal.woff2");if(!r.ok)throw 0;const u=await new Promise(async ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(await r.blob())});return "@font-face{font-family:Figtree;font-weight:"+w+";src:url("+u+")}"}))).join("")}catch(e){return ""}
+  return SVGFONT;
+}
+function htmlBody(kind,S,size){
   if(kind==="season")return seasonCardHTML(S,size);
   if(kind==="next")return nextCardHTML(S,size);
   if(kind==="chart")return chartCardHTML(S,size);
@@ -1622,7 +1643,9 @@ async function buildCanvas(kind,scale){
   card.innerHTML=htmlFor(kind,S,size);
   box.appendChild(card);document.body.appendChild(box);
   try{
-    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const ff=await svgFont();
+    card.querySelectorAll("svg[font-family]").forEach(v=>v.insertAdjacentHTML("afterbegin","<style>"+ff+"</style>"));
+    if(document.fonts){await Promise.all(["400 16px Figtree","600 16px Figtree","700 16px Figtree","800 16px Figtree",'700 16px "Barlow Condensed"'].map(f=>document.fonts.load(f)));await document.fonts.ready}
     fitCard(card);
     const w=card.offsetWidth,h=card.offsetHeight;
     let sc=scale||QUAL[state.q];
@@ -2124,7 +2147,7 @@ function showDownloadOverlay(blob,name,msgEl,note){
   ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Save image");
   ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto";
   ov.innerHTML=
-    '<div style="width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#0b1113;border:1px solid #1f2d32;border-radius:8px;padding:14px;color:#f1f5f9;font-family:\'Segoe UI\',Helvetica,Arial,sans-serif">'+
+    '<div style="width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#0b1113;border:1px solid #1f2d32;border-radius:8px;padding:14px;color:#f1f5f9;font-family:Figtree,\'Segoe UI\',Helvetica,Arial,sans-serif">'+
       (isImg?'<img alt="Preview of the image" src="'+url+'" style="display:block;max-width:100%;max-height:55vh;margin:0 auto;border-radius:4px">':'')+
       '<p style="margin:10px 0;font-size:.9rem;color:#94a3b8">Tap <b style="color:#f1f5f9">Download</b> to save <span style="color:#f1f5f9;word-break:break-all">'+esc(name)+'</span>.'+(isImg?' You can also press and hold the image and choose \u201cSave image\u201d.':'')+'</p>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap">'+

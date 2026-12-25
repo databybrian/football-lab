@@ -159,3 +159,6 @@ Other leagues, one at a time, then more questions on the same data.
 ## Licence
 
 MIT. See `LICENSE`.
+
+## Fonts
+Figtree (text) and Barlow Condensed (club names and headline figures), both under the SIL Open Font License, bundled in `lib/fonts/`.
