@@ -16,8 +16,15 @@ Motto: **For the love of the game**. Use the same identity for every league.
 Amber, gold and red on charts carry meaning (lines and status). Do not use them as decoration.
 
 ## Type
-- **Figtree** (400, 600, 700, 800): text, tables, charts.
-- **Barlow Condensed 700**: wordmark, club names, headline figures.
+
+| Element | Typeface | Weight |
+|---|---|---|
+| Body copy, labels, descriptions | Figtree | 400–500 |
+| Small metadata | Figtree | 500–600 |
+| Club names | Archivo | 600–700 |
+| Section headings, wordmark | Archivo | 700 |
+| Headline figures | Archivo | 700–800 |
+
 - Both are under the SIL Open Font License, in `lib/fonts/`. Sentence case, never all capitals.
 
 ## Logo

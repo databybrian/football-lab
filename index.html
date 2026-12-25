@@ -26,7 +26,10 @@
 @font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(lib/fonts/figtree-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(lib/fonts/figtree-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:Figtree;font-weight:800;font-display:swap;src:url(lib/fonts/figtree-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-weight:700 800;font-display:swap;src:url(lib/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:600;font-display:swap;src:url(lib/fonts/archivo-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:700;font-display:swap;src:url(lib/fonts/archivo-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:800;font-display:swap;src:url(lib/fonts/archivo-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(lib/fonts/figtree-latin-500-normal.woff2) format("woff2")}
 
 :root{
   --bg:#000000; --panel:#0b1113; --panel2:#111a1d; --line:#1f2d32;
@@ -359,14 +362,18 @@ html{scroll-padding-top:calc(var(--hbh,50px) + 6px)}
 .dc-r2{flex:1.1;min-width:0;display:flex;flex-direction:column;gap:.5em}
 .dc-note{font-size:.8em;color:var(--muted)}
 body,button,select,input{font-family:Figtree,'Segoe UI',Helvetica,Arial,sans-serif}
-.hbar h1.top,.cteam,.chl .k{font-family:"Barlow Condensed",Figtree,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700;letter-spacing:.005em}
 .card,.chart-box,#finish{position:relative}
 .card .wm{position:absolute;left:50%;top:50%;width:46%;height:auto;max-height:80%;transform:translate(-50%,-50%);opacity:.05;pointer-events:none}
 .chart-box::after,#finish::after{content:"";position:absolute;inset:18%;background:url(assets/images/football-lab-mark.svg) center/contain no-repeat;opacity:.05;pointer-events:none}
 .card .sig{flex:none;display:flex;align-items:center;gap:.6em;margin-top:auto;padding:.45em 1em .45em 1.3em;border-top:1px solid #3b2f5e;background:linear-gradient(90deg,#2b1b4d,#140d26);color:#f1f5f9}
 .card .sig img{width:1.9em;height:1.9em;flex:none}
-.card .sig b{font-family:"Barlow Condensed",Figtree,sans-serif;font-size:1.3em;white-space:nowrap}
+.card .sig b{font-family:Archivo,Figtree,sans-serif;font-size:1.3em;white-space:nowrap}
 .card .sig i{margin-left:auto;font-size:.85em;color:#c9bdf0;white-space:nowrap}
+.cteam,.card .cteam.sm,.dc-id .cteam{font-family:Archivo,Figtree,sans-serif;font-weight:700}
+.hbar h1.top,.card .sig b,.chead .t,.panel h2,.ovc h3,.h3,.sn-head,.sn-hi h4,.ts-h,.ts-hl,.cfix-h{font-family:Archivo,Figtree,sans-serif;font-weight:700;letter-spacing:0}
+.chl .k,.big,.nx-big,.ts-big,.dc-rk,.dc-y,.dc-r,.dc-fig b,.nx-wdl b{font-family:Archivo,Figtree,sans-serif;font-weight:800;letter-spacing:-.01em}
+.cfoot,.chead .d,.card .sig i{font-weight:500}
+.cfoot b{font-weight:600}
 </style>
 </head>
 <body>
@@ -1649,7 +1656,7 @@ async function buildCanvas(kind,scale){
   try{
     const ff=await svgFont();
     card.querySelectorAll("svg[font-family]").forEach(v=>v.insertAdjacentHTML("afterbegin","<style>"+ff+"</style>"));
-    if(document.fonts){await Promise.all(["400 16px Figtree","600 16px Figtree","700 16px Figtree","800 16px Figtree",'700 16px "Barlow Condensed"'].map(f=>document.fonts.load(f)));await document.fonts.ready}
+    if(document.fonts){await Promise.all(["400 16px Figtree","600 16px Figtree","700 16px Figtree","800 16px Figtree","500 16px Figtree","600 16px Archivo","700 16px Archivo","800 16px Archivo"].map(f=>document.fonts.load(f)));await document.fonts.ready}
     fitCard(card);
     const w=card.offsetWidth,h=card.offsetHeight;
     let sc=scale||QUAL[state.q];
