@@ -51,7 +51,7 @@ h1.top{margin:0 0 4px;font-size:26px}
 .wrap.on-about>:not(#about){display:none!important}
 label.dd{margin:0;min-width:0}label.dd select{min-height:40px;padding:6px;color:var(--text)}
 #team-panel>label.dd,#readout-panel>label.dd{max-width:220px;margin:8px 0}
-.tools{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.tools .btn{min-height:40px;white-space:nowrap}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}.tools .btn{min-height:40px;white-space:nowrap}
 .q b{color:var(--g)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px;margin:12px 0}
 .panel h2{margin:0 0 8px;font-size:1rem}
@@ -387,7 +387,7 @@ body,button,select,input{font-family:Figtree,'Segoe UI',Helvetica,Arial,sans-ser
 #club-dlg{width:min(420px,94vw);max-height:80vh;background:var(--panel);color:var(--text);border:1px solid #3b2f5e;border-radius:14px;padding:12px}
 #club-dlg::backdrop{background:rgba(0,0,0,.7)}#club-q{width:100%;box-sizing:border-box}
 #club-list{max-height:55vh;overflow:auto;margin:8px 0}#club-list button{display:block;width:100%;text-align:left;min-height:44px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font-size:1rem}
-body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.q),body:not([data-view=team]) :is(#team-over,#team-panel,#whatif-panel,#readout-panel,#finish-panel),body:not([data-view=cards]) #share-panel{display:none!important}
+body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.q),body:not([data-view=team]) :is(#team-over,#team-panel,#whatif-panel,#readout-panel,#finish-panel),body:not([data-view=images]) #share-panel{display:none!important}
 #ptbl{width:100%;border-collapse:collapse}#ptbl th,#ptbl td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}#ptbl tbody tr{cursor:pointer}#ptbl tr.sel{background:var(--panel2)}
 .fxd{margin:12px 0 4px;font-weight:700;color:#c9bdf0}.fxr{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.fxr b{min-width:52px}
 #over-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -441,6 +441,12 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
 /* club selector stands out */
 #club-btn,#club-dd select{border:2px solid #7c5cbf;background:#1a1330}
 #club-dd{font-weight:700;color:#c9bdf0}#club-dd select{color:var(--text);font-weight:700;font-size:1.05rem;border-radius:10px;padding:0 10px;margin-left:8px}
+.card .fxc{columns:auto;display:flex;gap:6px;align-items:flex-start}.card .fxc>div{flex:1;min-width:0}
+.card.portrait .fxc,.card.square .fxc{font-size:.66em}.card.wide .fxc{font-size:.8em}.card.story .fxc{font-size:.95em}
+.card .fxc .fxr{gap:4px}.card .fxc .fxr b{min-width:0}.card.portrait .fxc .fxg,.card.square .fxc .fxg{padding:1px 5px}
+.zipbtn{display:flex;align-items:center;gap:6px;margin:8px 0 0;min-height:40px;padding:0;background:none;border:0;color:var(--muted);font:500 .85rem Figtree,sans-serif;cursor:pointer}.zipbtn:hover{color:var(--text)}.zipbtn:disabled{opacity:.5}
+.zipbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.saverow>label.dd{flex-basis:100%}.saverow>label.dd select{min-width:120px;max-width:220px;display:block}.saverow{align-items:center}
 </style>
 </head>
 <body>
@@ -457,7 +463,7 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
   <button id="tab-past" aria-pressed="false">Past seasons</button>
 </div>
 
-<nav id="views" aria-label="Main"><a href="#table"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 10v10"/></svg>Table</a><a href="#team"><svg viewBox="0 0 24 24"><path d="M5 20v-5M10 20v-9M15 20v-6M20 20V8M4 11l6-5 4 3 6-6"/></svg>Team</a><a href="#cards"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01"/></svg>Cards</a></nav>
+<nav id="views" aria-label="Main"><a href="#table"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 10v10"/></svg>Table</a><a href="#team"><svg viewBox="0 0 24 24"><path d="M5 20v-5M10 20v-9M15 20v-6M20 20V8M4 11l6-5 4 3 6-6"/></svg>Team</a><a href="#images"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01"/></svg>Images</a></nav>
 <div id="clubbar"><div id="seasonpick"><select id="sel-season" aria-label="Season"></select></div><button type="button" id="club-btn"><span><small>Selected club</small><b id="club-name"></b><small id="club-sub"></small></span><em>Change club</em></button><label id="club-dd">Selected club <select id="club-sel"></select></label></div>
 <dialog id="club-dlg"><input type="search" id="club-q" placeholder="Search clubs" aria-label="Search clubs"><div id="club-list"></div><button type="button" class="btn" id="club-x">Close</button></dialog>
 <div id="loadmsg" class="msg"></div>
@@ -487,7 +493,7 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
 <section id="main" hidden>
 <section class="panel" id="team-over"><div id="over-tiles"></div><p class="info" id="pastinfo"></p><p class="info" id="team-note" hidden>What if and fixture milestones describe games still to come, so they have nothing to show for a finished season.</p></section>
 <section class="panel" id="share-panel">
-  <h2>Cards and downloads</h2><p class="info" id="cards-note" hidden>Past seasons have fewer cards. Team summary, Discipline, Team stats and Next match are made for this season only.</p>
+  <h2>Images and downloads</h2><p class="info" id="cards-note" hidden>Past seasons have fewer cards. Team summary, Discipline, Team stats and Next match are made for this season only.</p>
   <div>
   <div class="tools">
     <div class="seg" id="sizes" data-dd="Image size" hidden>
@@ -501,11 +507,9 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
       <button data-q="sharp" aria-pressed="true">Sharp</button>
       <button data-q="extra" aria-pressed="false">Extra sharp</button>
     </div>
-    <button class="btn" id="btn-zip" title="Save all cards as one zip">↓ All (zip)</button>
   </div>
   <p class="hint" id="qhint" style="margin:4px 0 0"></p>
-  <p class="msg" id="zipmsg" aria-live="polite"></p>
-  <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
+    <div class="seg" id="prevkind" role="group" aria-label="Which card to preview" style="margin-top:10px">
     <button data-k="season" aria-pressed="false">Season story</button>
     <button data-k="table" aria-pressed="true">Team summary</button>
     <button data-k="discipline" aria-pressed="false">Discipline</button>
@@ -519,6 +523,8 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
     <button class="btn" id="btn-copy">Copy image</button>
     
   </div>
+  <button type="button" class="zipbtn" id="btn-zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download all cards (.zip)</button>
+  <p class="msg" id="zipmsg" aria-live="polite"></p>
   <p class="msg" id="sharemsg" aria-live="polite"></p>
   </div>
 </section>
@@ -1220,6 +1226,21 @@ function fitCard(card){
   const main=card.querySelector(".cmain");if(!main)return;
   card.style.setProperty("--s","1");
   let s=1;
+  /* fixtures keep one readable type size: fill the columns match by match, repeating the date when a day carries over */
+  const fx=main.querySelector(".fxc");
+  if(fx){
+    const items=[];fx.querySelectorAll(".fxg").forEach(g=>g.querySelectorAll(".fxr").forEach(r=>items.push([g.querySelector(".fxd").textContent,r])));
+    const cols=Array.from({length:card.classList.contains("story")?1:2},()=>document.createElement("div"));
+    fx.replaceChildren(...cols);
+    let c=0;
+    const add=([day,row])=>{let g=cols[c].lastElementChild;const fresh=!g||g.firstChild.textContent!==day;
+      if(fresh){g=document.createElement("div");g.className="fxg";g.innerHTML='<div class="fxd"></div>';g.firstChild.textContent=day;cols[c].appendChild(g)}
+      g.appendChild(row);
+      if(main.scrollHeight<=main.clientHeight+1)return true;
+      row.remove();if(fresh)g.remove();return false};
+    for(const it of items){while(!add(it)){if(++c>=cols.length)return}}
+    return;
+  }
   /* the Season story is all text: grow it until it just overflows, then the loop below steps back */
   if(main.classList.contains("sn")){
     card.classList.add("snc");
@@ -2265,7 +2286,7 @@ function download(blob,name,msgEl,note){
 let SAVING = false;
 function lockSave(on){
   SAVING = on;
-  $$("#btn-save,#btn-zip,#btn-copy,#btn-save-chart,#btn-save-readout,#btn-save-finish,#btn-save-whatif,#btn-save-fx,#btn-copy-fx").forEach(b => { b.disabled = on; });
+  $$("#btn-save,#btn-zip,#btn-copy,#btn-save-chart,#btn-save-readout,#btn-save-finish,#btn-save-whatif,#btn-save-fx,#btn-copy-fx,#btn-copy-chart,#btn-copy-whatif,#btn-copy-readout,#btn-copy-finish").forEach(b => { b.disabled = on; });
 }
 async function saveKind(kind, msg) {
   if (SAVING) return;
@@ -2307,6 +2328,18 @@ async function copyCard(kind,el){
 /* ---------------- render all ---------------- */
 /* ---------------- events ---------------- */
 window.__lab={state,match,wilson,getSel:()=>lastS,lensLine,rankRange,ptsList,tieNote,paceFor,bandCounts,POOL:()=>POOL};
+function saveRows(){
+  const sizes=[...document.querySelectorAll("#sizes button")],picks=[];
+  ["chart","whatif","readout","finish","fx"].forEach(k=>{
+    const save=$("#btn-save-"+k),row=save.parentNode,lab=document.createElement("label"),sel=document.createElement("select");
+    lab.className="dd";sizes.forEach((b,i)=>sel.add(new Option(b.textContent,i)));lab.append("Image size",sel);
+    row.classList.add("saverow");row.prepend(lab);picks.push(sel);
+    sel.onchange=()=>sizes[+sel.value].click();
+    save.textContent="Save PNG";
+    if(k!=="fx"){const c=document.createElement("button");c.type="button";c.className="btn";c.id="btn-copy-"+k;c.textContent="Copy image";c.onclick=()=>copyCard(k,$("#msg-"+k));save.after(c)}
+  });
+  sizes.forEach((b,i)=>b.addEventListener("click",()=>picks.forEach(p=>p.value=i)));
+}
 function dropdowns(){
   $$("[data-dd]").forEach(g=>{
     const lab=document.createElement("label"),sel=document.createElement("select");
@@ -2317,10 +2350,10 @@ function dropdowns(){
     new MutationObserver(sync).observe(g,{subtree:true,childList:true,characterData:true,attributes:true});sync();
   });
 }
-const VIEWS=["table","team","cards"];
+const VIEWS=["table","team","images"];
 let CHOSEN=null;
 function route(){
-  const h=location.hash.slice(1),on=h==="about",w=document.querySelector(".wrap");
+  const h=location.hash.slice(1).replace(/^cards$/,"images"),on=h==="about",w=document.querySelector(".wrap");
   w.classList.toggle("on-about",on);$("#about").hidden=!on;
   const v=VIEWS.includes(h)?h:"table",changed=document.body.dataset.view!==v;
   document.body.dataset.view=v;
@@ -2343,11 +2376,13 @@ function listClubs(){
   $$("#club-list button").forEach(b=>b.onclick=()=>{$("#club-dlg").close();pickClub(b.textContent)});
 }
 const fxList=()=>KO.filter(m=>m.status==="TIMED"&&Date.parse(m.utcDate)>Date.now()).sort((a,b)=>Date.parse(a.utcDate)-Date.parse(b.utcDate)).slice(0,10);
+/* the saved image takes up to three matchweeks of confirmed kick-offs; fitCard drops any that do not fit */
+const fxCardList=()=>{const all=KO.filter(m=>m.status==="TIMED"&&Date.parse(m.utcDate)>Date.now()).sort((a,b)=>Date.parse(a.utcDate)-Date.parse(b.utcDate)),gw=[...new Set(all.map(m=>m.matchday))].slice(0,3);return all.filter(m=>gw.includes(m.matchday))};
 function fxDays(list){let day="",h="";list.forEach(m=>{const d=new Date(m.utcDate),k=d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
   if(k!==day){h+=(day?"</div>":"")+'<div class="fxg"><div class="fxd">'+k+"</div>";day=k}
   const t=n=>'<span'+(n===CHOSEN?' class="me"':'')+'>'+esc(OVSHORT[n]||n)+"</span>";
   h+='<div class="fxr"><b>'+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+"</b>"+t(m.home)+"<i>v</i>"+t(m.away)+"</div>"});return h+(day?"</div>":"")}
-function fxCardHTML(){return '<div class="chead"><span class="t">Upcoming fixtures</span><span class="d">'+CUR.season+'</span></div><div class="cmain col"><div class="fxc">'+fxDays(fxList())+'</div><div class="cfoot">Times in '+esc(Intl.DateTimeFormat().resolvedOptions().timeZone)+'. Kick-off: data provided by football-data.org</div></div>'}
+function fxCardHTML(){return cardHead("Upcoming fixtures",lastS.maxN)+'<div class="cmain col"><div class="fxc">'+fxDays(fxCardList())+'</div><div class="cfoot">Times in '+esc(Intl.DateTimeFormat().resolvedOptions().timeZone)+'. Kick-off: data provided by football-data.org<br>databybrian.github.io/football-lab</div></div>'}
 function renderFixtures(){
   const now=Date.now(),list=state.mode==="current"?KO.filter(m=>m.status==="TIMED"&&Date.parse(m.utcDate)>now).sort((a,b)=>Date.parse(a.utcDate)-Date.parse(b.utcDate)).slice(0,10):[];
   $("#fx-panel").hidden=!list.length;if(!list.length)return;
@@ -2429,7 +2464,7 @@ render=function(){baseRender();syncViews()};
 $("#club-btn").onclick=()=>{$("#club-q").value="";listClubs();$("#club-dlg").showModal()};
 $("#club-q").oninput=listClubs;$("#club-x").onclick=()=>$("#club-dlg").close();
 $("#club-sel").onchange=e=>pickClub(e.target.value);
-addEventListener("hashchange",route);dropdowns();route();
+addEventListener("hashchange",route);dropdowns();saveRows();route();
 init();
 })();
 (function(){

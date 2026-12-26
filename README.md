@@ -44,7 +44,7 @@ Live demo: https://databybrian.github.io/football-lab/
 1. Open the [live demo](https://databybrian.github.io/football-lab/).
 2. Tap a club in the current table to see its chart and numbers.
 3. Switch between *Exactly*, *±1 pt*, *±2 pts* and *Or fewer*, and open *Show the past cases*.
-4. Pick an image size, then save a PNG or **Save all (zip)**.
+4. Pick an image size, then save a PNG or **Download all cards (.zip)** in the Images tab.
 
 <img src="examples/sample-this-season.png" alt="Football Lab on a phone, showing the current table" width="320">
 
@@ -143,7 +143,7 @@ python analysis/build_fixtures.py
 
 ## Known issues
 
-- **Chrome on Android saves only the first image.** Tested on a phone: Chrome downloads the first image and silently drops later ones from the same page, while Opera Mini saves every image. This looks like Chrome's protection against pages that start several downloads. A web page cannot switch it off. What works: use **Share** in the save window (it does not use the download path), use **Save all (zip)** to get everything in one download, reload the page between saves, or in Chrome open the site's settings (the icon next to the address bar) and set *Automatic downloads* to *Allow*.
+- **Chrome on Android saves only the first image.** Tested on a phone: Chrome downloads the first image and silently drops later ones from the same page, while Opera Mini saves every image. This looks like Chrome's protection against pages that start several downloads. A web page cannot switch it off. What works: use **Share** in the save window (it does not use the download path), use **Download all cards (.zip)** in the Images tab to get everything in one download, reload the page between saves, or in Chrome open the site's settings (the icon next to the address bar) and set *Automatic downloads* to *Allow*.
 - Not tested on real phones: the share sheet, very old devices at *Extra sharp* (the page falls back to a smaller size if it runs out of memory), and real PowerPoint-style apps that open the PNGs.
 
 ## Notes
