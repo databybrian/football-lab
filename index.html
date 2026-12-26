@@ -409,6 +409,26 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
 #ov-body .ovr{display:block;border:0;line-height:1.25}#ov-body .ovr span{display:block;font-size:.75rem}
 #ov-body .ovr b{font:800 1.25rem Archivo,Figtree,sans-serif}#ov-body .ovr em{display:block;font-style:normal}
 #fn-sec:has(#notes[hidden]){display:none}
+#over-tiles{display:block!important}#selcard{scroll-margin-top:calc(var(--hbh,70px) + 8px)}
+.card.wide .fxc{font-size:1em}.card.portrait .fxc,.card.story .fxc{font-size:1.1em}.card.story .fxc .fxr{padding:.45em 0}.card.portrait .fxc .fxr{padding:.2em 0}
+.back{display:inline-block;padding:8px 14px;border:1px solid #7c5cbf;border-radius:999px;background:#1a1330;color:#fff!important;text-decoration:none;font-weight:600}
+.axf{display:flex;justify-content:center;align-items:center;gap:10px;padding:16px;color:var(--muted);font-size:.85rem}
+.fxg{break-inside:avoid;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-bottom:8px}
+.fxg .fxd{margin:4px 0;font-weight:700;color:#c9bdf0}
+.fxg .fxr{display:grid;grid-template-columns:3.6em 1fr auto 1fr;gap:.5em;padding:.3em 0;border:0;border-top:1px solid var(--line);align-items:center}
+.fxr>span:first-of-type{text-align:right}.fxr i{color:var(--muted);font-style:normal}.fxr .me{color:#5eead4;font-weight:700}
+.fxc{font-size:.8em}.card.wide .fxc{columns:2;column-gap:8px}.fxc .fxg{margin-bottom:5px;padding:1px 8px}.fxc .fxr{padding:.1em 0}.fxc .fxd{margin:1px 0}
+.core{font-size:1.05rem;margin:0 0 4px}.core b{color:var(--g)}.how{font-size:.85rem;color:var(--muted);margin:0 0 14px}.how button{background:none;border:0;padding:4px 0;color:var(--g);text-decoration:underline;font:inherit}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sum div{display:flex;flex-direction:column;min-width:0}.sum small,.sum span,.nxt small{color:var(--muted);font-size:.78rem}.sum b{font:800 1.5rem Archivo,Figtree,sans-serif}.sum b .chip{font-size:.75rem;white-space:normal;display:inline-block}.sum em{font-style:normal}.sum em.up{color:#5eead4}.sum em.dn{color:#ffb4b4}
+.formrow{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px}.formrow h3{margin:0}
+.tform{display:inline-flex;gap:4px}.tform .fm{display:grid;place-items:center;width:22px;height:22px;border-radius:4px;font:700 .75rem Figtree;color:#fff}.tform .W{background:#0f766e}.tform .D{background:#475569}.tform .L{background:#e5535c}
+.nxt{display:flex;flex-direction:column;margin:10px 0 0}
+#ov-panel:before{content:none}#ov-panel #ov-body{display:block;padding:0}
+.ovs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}.ovs b{display:block;font:800 1.3rem Archivo,Figtree,sans-serif}.ovs span{font-size:.72rem;color:var(--muted)}
+.ovt table{width:100%;border-collapse:collapse;font-size:.8rem}.ovt td,.ovt th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:right}.ovt :is(td,th):first-child{text-align:left}.ovt th button{background:none;border:0;color:var(--muted);font:inherit;padding:6px 1px}.ovt tr.me{background:#2a2147}
+#selcard{background:var(--panel2);border:1px solid #7c5cbf;border-radius:12px;padding:12px;margin-bottom:10px}#selcard h3,#selcard p{margin:4px 0}#selcard small{color:var(--muted)}#selcard .back{display:table;margin-top:10px}
+@media(min-width:1000px){body[data-view=table] .wrap{max-width:1060px}.tblwrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}#selcard{order:2;position:sticky;top:calc(var(--hbh,60px) + 8px)}}
 </style>
 </head>
 <body>
@@ -435,14 +455,14 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
   <h2>League table</h2>
   <p class="hint" id="curinfo" style="margin-top:0"></p>
   <div style="margin-top:8px">
-  <table id="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th title="Goal difference">GD</th><th>Pts</th><th>Threshold position</th></tr></thead><tbody></tbody></table>
+  <div class="tblwrap"><aside id="selcard" aria-live="polite"></aside><table id="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th title="Goal difference">GD</th><th>Pts</th><th>Threshold position</th></tr></thead><tbody></tbody></table></div>
   </div>
   <p class="hint" id="tblhint"></p>
 </section>
 
-<section class="panel" id="ov-panel"><details class="ov" id="overview" hidden><summary id="ov-title">League at a glance</summary><div class="ovg" id="ov-body"></div></details></section>
+<section class="panel" id="ov-panel"><h2>League at a glance</h2><details class="ov" id="overview" hidden><summary id="ov-title">League at a glance</summary><div class="ovg" id="ov-body"></div></details></section>
 
-<section class="panel" id="fx-panel" hidden><h2>Upcoming fixtures</h2><p class="info" id="fx-zone"></p><div id="fx-list"></div></section>
+<section class="panel" id="fx-panel" hidden><h2>Upcoming fixtures</h2><p class="info" id="fx-zone"></p><div id="fx-list"></div><div class="row" style="margin-top:10px"><button class="btn primary" id="btn-save-fx">Save PNG</button><button class="btn" id="btn-copy-fx">Copy image</button></div><p class="msg" id="msg-fx" aria-live="polite"></p></section>
 
 <section id="panel-past" class="panel" hidden>
   <h2 id="past-title">Final table</h2>
@@ -452,7 +472,7 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
 </section>
 
 <section id="main" hidden>
-<section class="panel" id="team-over"><h2>Team overview</h2><div id="over-tiles"></div><p class="info" id="pastinfo"></p><p class="info" id="team-note" hidden>What if and fixture milestones describe games still to come, so they have nothing to show for a finished season.</p></section>
+<section class="panel" id="team-over"><div id="over-tiles"></div><p class="info" id="pastinfo"></p><p class="info" id="team-note" hidden>What if and fixture milestones describe games still to come, so they have nothing to show for a finished season.</p></section>
 <section class="panel" id="share-panel">
   <h2>Cards and downloads</h2><p class="info" id="cards-note" hidden>Past seasons have fewer cards. Team summary, Discipline, Team stats and Next match are made for this season only.</p>
   <div>
@@ -560,7 +580,7 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
 </section>
 
 <section class="panel foot" id="about" hidden>
-<p><a href="#">← Back to the dashboard</a></p>
+<p><a class="back" href="#">‹ Dashboard</a></p>
 <h2>About Football Lab</h2><p>Premier League · 1992–93 to present. An Axorient product.</p>
 <details open><summary>What it does</summary><p>Football Lab puts a team’s current position and points total into historical Premier League context. It compares the season so far with previous teams at the same stage, showing what it has taken to survive, reach the top four or win the title.</p></details>
 <h3>How to read the dashboard</h3>
@@ -579,6 +599,8 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
 </section>
 
 </div>
+
+<footer class="axf"><img src="assets/images/axorient-mark.svg" width="28" height="28" alt=""><span>An Axorient product<br><small>Practical digital tools</small></span></footer>
 
 <script src="lib/html2canvas.min.js"></script>
 <script src="lib/jszip.min.js"></script>
@@ -899,6 +921,11 @@ function chipFor(info,pts,L){
   if(L.line60>=0&&pts>=L.line60)return '<span class="chip good">'+T+' \u00b7 60% line+</span>';
   return '<span class="chip z60">'+T+' \u00b7 '+(L.line60>=0?'between lines':'above floor')+'</span>';
 }
+function renderSel(){
+  const r=(state.cur.rows||[])[state.cur.idx];if(!r)return;
+  const m=Math.min(r.played,42),info=routeInfo(m,r.pts,{best:r.rank,worst:r.rank,T:state.cur.rows.length},null);
+  $("#selcard").innerHTML='<small>Selected club</small><h3>'+r.rank+" · "+esc(r.team)+"</h3><p><b>"+r.pts+" pts</b> · "+r.played+" played · "+sgn(r.gd)+" GD</p><p>"+chipFor(info,r.pts,lensLine(info.lens,m))+"</p>"+formHTML(r.team)+'<a class="back" href="#team">Open team view ›</a>';
+}
 function renderTable(){
   const tb=$("#tbl tbody");tb.innerHTML="";
   const rows=state.cur.rows,rules=CUR.rules,cards=!!CUR.cards;
@@ -911,11 +938,12 @@ function renderTable(){
     if(i===state.cur.idx)tr.className="sel";
     tr.innerHTML="<td>"+r.rank+"</td><td>"+esc(r.team)+"</td><td>"+r.played+"</td><td>"+sgn(r.gd)+"</td><td><b>"+r.pts+"</b></td><td>"+chipFor(info,r.pts,L)+"</td>";
     tr.tabIndex=0;
-    const pick=()=>{CHOSEN=r.team;state.cur.idx=i;state.cur.n=null;renderTable();render();location.hash="team"};
+    const pick=()=>{CHOSEN=r.team;state.cur.idx=i;state.cur.n=null;renderTable();render();if(innerWidth<1000)$("#selcard").scrollIntoView()};
     tr.addEventListener("click",pick);
     tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
     tb.appendChild(tr);
   });
+  renderSel();
   $("#tblhint").textContent="Select a club to read its story. Places are exact: clubs level on points are split by goal difference (GD), then goals scored. The blue dashed line marks the top four and the red one the bottom "+numWord(rules.rel_spots)+" places. Threshold position shows the club’s place relative to the relevant target and its historical thresholds.";
 }
 /* ---------------- selection ---------------- */
@@ -980,7 +1008,7 @@ function renderWhatIf(S){
   const LN=LENS[S.lens],rr=S.wiDef.rr;
   const defX=S.wiDef.x;
   const rng=$("#wi-range");rng.min=0;rng.max=3*R;
-  const w=S.wi,val=w?w.x:defX;
+  const w=S.wi||{x:defX,R,tot:S.pts+defX},val=w.x;
   if(Number(rng.value)!==val)rng.value=val;
   $("#wi-lab").textContent=val+" points";
   const ref=S.pace.refs[0];
@@ -1036,7 +1064,7 @@ function renderReadout(S){
     const mm=match(S.n,S.pts,r,S.excl,lens,rr),c=wilson(mm.k,mm.n);
     S.rules.push({ruleKey:r,lab,txt:ruleText(S.pts,r,rr),k:mm.k,n:mm.n,share:mm.n?pct(mm.k/mm.n):"\u2013",ci:c?pct(c[0])+"\u2013"+pct(c[1]):"\u2013"});
   });
-  h+='<details><summary>Compare ways of matching</summary><p class="small" style="margin:8px 0">'+esc(matchIntro(S))+'</p><div style="overflow-x:auto">'+matchRulesTableHTML(S.rules,rule)+"</div></details>";
+  h+='<h3 class="h3">Compare ways of matching</h3><p class="small" style="margin:8px 0">'+esc(matchIntro(S))+'</p><div style="overflow-x:auto">'+matchRulesTableHTML(S.rules,rule)+"</div>";
   S.tieLens=tieNote(m.list,[LN.cut]);
   const sorted=m.list.slice().sort((a,b)=>a.p-b.p||a.c.season.localeCompare(b.c.season)),cap=100;
   let ct='<table><thead><tr><th style="text-align:left">Season</th><th>Team</th><th>Pts</th><th>Final</th><th>Pos</th><th>Result</th></tr></thead><tbody>';
@@ -1656,6 +1684,7 @@ async function svgFont(){
   return SVGFONT;
 }
 function htmlBody(kind,S,size){
+  if(kind==="fixtures")return fxCardHTML();
   if(kind==="season")return seasonCardHTML(S,size);
   if(kind==="next")return nextCardHTML(S,size);
   if(kind==="chart")return chartCardHTML(S,size);
@@ -1746,25 +1775,22 @@ async function saveAll(){
 /* short names for the overview only; any other club shows in full */
 const OVSHORT={"Manchester City":"Man City","Manchester United":"Man Utd","Brighton & Hove Albion":"Brighton","Nottingham Forest":"Nottm Forest","Tottenham Hotspur":"Spurs","Wolverhampton Wanderers":"Wolves","Coventry City":"Coventry","Ipswich Town":"Ipswich","Crystal Palace":"Palace","Newcastle United":"Newcastle","Leeds United":"Leeds","West Ham United":"West Ham"};
 /* league-wide highs and lows, this season; per game once clubs have played different numbers of games */
+let OVSORT=["pts",-1];
 function renderOverview(){
   const box=$("#overview");if(!box||!CUR||!CUR.matches.length)return;
-  const rows=CUR.table.map(t=>{const o={team:t.team,p:t.played,pts:t.pts,gf:t.gf,ga:t.ga,xg:0,xga:0};
-    teamMatches(t.team).forEach(m=>{const h=m[2]===t.team,c=CUR.match_columns;o.xg+=m[c.indexOf(h?"hxg":"axg")]||0;o.xga+=m[c.indexOf(h?"axg":"hxg")]||0});return o});
-  const ps=rows.map(r=>r.p),lo=Math.min(...ps),hi=Math.max(...ps),even=lo===hi;
-  const signed=(v,d)=>(v>0?"+":v<0?MINUS:"")+Math.abs(v).toFixed(d);
-  const pick=(f,dir,fmt)=>{const vals=rows.map(r=>+f(r).toFixed(6)),best=dir>0?Math.max(...vals):Math.min(...vals);
-    return [rows.filter((r,i)=>vals[i]===best).map(r=>OVSHORT[r.team]||r.team).join(", "),fmt(best)]};
-  const per=f=>even?f:r=>f(r)/r.p,d=n=>even?n:2;
-  const item=(title,f,a,b,fmt)=>'<div class="ovc"><h3>'+title+"</h3>"+[[a,1],[b,-1]].map(x=>{const r=pick(f,x[1],fmt);
-    return '<div class="ovr"><span>'+x[0]+"</span><b>"+esc(r[1])+"</b><em>"+esc(r[0])+"</em></div>"}).join("")+"</div>";
-  const count=v=>v.toFixed(d(0)),pg=even?"":" per game";
-  let h=item("Goals scored"+pg,per(r=>r.gf),"Most","Fewest",count)+item("Goals conceded"+pg,per(r=>r.ga),"Most","Fewest",count)
-    +item("Goal difference"+pg,per(r=>r.gf-r.ga),"Best","Worst",v=>signed(v,d(0)))+item("Points per game",r=>r.pts/r.p,"Highest","Lowest",v=>v.toFixed(2));
-  $("#ov-body").style.setProperty("--ovn",CUR.xg?3:2);
-  if(CUR.xg)h+=item("Goals scored vs xG"+pg,per(r=>r.gf-r.xg),"Furthest above","Furthest below",v=>signed(v,d(1)))
-    +item("Goals conceded vs xG against"+pg,per(r=>r.ga-r.xga),"Furthest above","Furthest below",v=>signed(v,d(1)));
-  $("#ov-title").textContent="League at a glance \u00b7 after "+(even?lo:lo+" to "+hi)+" games";
-  $("#ov-body").innerHTML=h;box.hidden=false;
+  const c=CUR.match_columns,M=CUR.matches,at=(m,k)=>m[c.indexOf(k)],N=M.length;
+  let goals=0,hw=0,d=0,aw=0;M.forEach(m=>{const a=at(m,"fthg"),b=at(m,"ftag");goals+=a+b;a>b?hw++:a<b?aw++:d++});
+  const rows=CUR.table.map(t=>{const o={team:t.team,p:t.played,pts:t.pts,gf:t.gf,ga:t.ga,gd:t.gf-t.ga,cs:0,xg:0,xga:0};
+    teamMatches(t.team).forEach(m=>{const h=at(m,"home")===t.team;if(!at(m,h?"ftag":"fthg"))o.cs++;o.xg+=at(m,h?"hxg":"axg")||0;o.xga+=at(m,h?"axg":"hxg")||0});return o});
+  const cols=[["pts","Pts"],["gf","GF"],["ga","GA"],["gd","GD"],["cs","CS"]].concat(CUR.xg?[["xg","xG"],["xga","xGA"]]:[]),[k,dir]=OVSORT;
+  rows.sort((a,b)=>dir*(a[k]-b[k])||a.team.localeCompare(b.team));
+  const stat=(l,v)=>"<div><b>"+v+"</b><span>"+l+"</span></div>";
+  $("#ov-title").textContent="League at a glance";
+  $("#ov-body").innerHTML='<div class="ovs">'+stat("matches",N)+stat("goals per game",(goals/N).toFixed(2))+stat("home wins",hw)+stat("draws",d)+stat("away wins",aw)+"</div>"
+    +'<p class="hint">Season totals. Tap a heading to sort. CS = clean sheets.</p><div class="ovt"><table><thead><tr><th>Club</th>'+cols.map(x=>'<th><button type="button" data-s="'+x[0]+'">'+x[1]+(x[0]===k?(dir<0?" ↓":" ↑"):"")+"</button></th>").join("")+"</tr></thead><tbody>"
+    +rows.map(r=>'<tr'+(r.team===CHOSEN?' class="me"':'')+"><td>"+esc(OVSHORT[r.team]||r.team)+"</td>"+cols.map(x=>"<td>"+(x[0]==="gd"?sgn(r.gd):x[0][0]==="x"?r[x[0]].toFixed(1):r[x[0]])+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+  $$("#ov-body [data-s]").forEach(b=>b.onclick=()=>{OVSORT=[b.dataset.s,OVSORT[0]===b.dataset.s?-OVSORT[1]:-1];renderOverview()});
+  box.hidden=false;
 }
 function render(){
   renderOverview();
@@ -1830,7 +1856,7 @@ function bind(){
   $("#btn-save-chart").onclick=()=>saveKind("chart",$("#msg-chart"));
   $("#btn-save-readout").onclick=()=>saveKind("readout",$("#msg-readout"));
   $("#btn-zip").onclick=saveAll;
-  $("#btn-copy").onclick=copyCard;
+  $("#btn-copy").onclick=()=>copyCard();$("#btn-save-fx").onclick=()=>saveKind("fixtures",$("#msg-fx"));$("#btn-copy-fx").onclick=()=>copyCard("fixtures",$("#msg-fx"));
   window.addEventListener("resize",()=>{if(lastS)scaleCard()});
 }
 
@@ -2226,7 +2252,7 @@ function download(blob,name,msgEl,note){
 let SAVING = false;
 function lockSave(on){
   SAVING = on;
-  $$("#btn-save,#btn-zip,#btn-copy,#btn-save-chart,#btn-save-readout,#btn-save-finish,#btn-save-whatif").forEach(b => { b.disabled = on; });
+  $$("#btn-save,#btn-zip,#btn-copy,#btn-save-chart,#btn-save-readout,#btn-save-finish,#btn-save-whatif,#btn-save-fx,#btn-copy-fx").forEach(b => { b.disabled = on; });
 }
 async function saveKind(kind, msg) {
   if (SAVING) return;
@@ -2247,11 +2273,11 @@ async function saveKind(kind, msg) {
     lockSave(false);
   }
 }
-async function copyCard(){
+async function copyCard(kind,el){
   if(SAVING)return;lockSave(true);
-  const msg=$("#sharemsg");msg.className="msg";msg.textContent="Making the image…";
+  const msg=el||$("#sharemsg");msg.className="msg";msg.textContent="Making the image…";
   try{
-    const k=curKind(),pr=await buildPNG(k),b=pr.b;
+    const k=kind||curKind(),pr=await buildPNG(k),b=pr.b;
     if(navigator.clipboard&&window.ClipboardItem){
       try{await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);msg.className="msg ok";msg.textContent="Image copied.";return}catch(e){}
     }
@@ -2303,14 +2329,16 @@ function listClubs(){
   $("#club-list").innerHTML=clubs().filter(t=>t.toLowerCase().includes(q)).map(t=>'<button type="button">'+esc(t)+"</button>").join("")||"<p>No club matches.</p>";
   $$("#club-list button").forEach(b=>b.onclick=()=>{$("#club-dlg").close();pickClub(b.textContent)});
 }
+const fxList=()=>KO.filter(m=>m.status==="TIMED"&&Date.parse(m.utcDate)>Date.now()).sort((a,b)=>Date.parse(a.utcDate)-Date.parse(b.utcDate)).slice(0,10);
+function fxDays(list){let day="",h="";list.forEach(m=>{const d=new Date(m.utcDate),k=d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  if(k!==day){h+=(day?"</div>":"")+'<div class="fxg"><div class="fxd">'+k+"</div>";day=k}
+  const t=n=>'<span'+(n===CHOSEN?' class="me"':'')+'>'+esc(OVSHORT[n]||n)+"</span>";
+  h+='<div class="fxr"><b>'+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+"</b>"+t(m.home)+"<i>v</i>"+t(m.away)+"</div>"});return h+(day?"</div>":"")}
+function fxCardHTML(){return '<div class="chead"><span class="t">Upcoming fixtures</span><span class="d">'+CUR.season+'</span></div><div class="cmain col"><div class="fxc">'+fxDays(fxList())+'</div><div class="cfoot">Times in '+esc(Intl.DateTimeFormat().resolvedOptions().timeZone)+'. Kick-off: data provided by football-data.org</div></div>'}
 function renderFixtures(){
   const now=Date.now(),list=state.mode==="current"?KO.filter(m=>m.status==="TIMED"&&Date.parse(m.utcDate)>now).sort((a,b)=>Date.parse(a.utcDate)-Date.parse(b.utcDate)).slice(0,10):[];
   $("#fx-panel").hidden=!list.length;if(!list.length)return;
-  let day="",h="";
-  list.forEach(m=>{const d=new Date(m.utcDate),k=d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
-    if(k!==day){day=k;h+='<div class="fxd">'+k+"</div>"}
-    h+='<div class="fxr"><b>'+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+"</b><span>"+esc(m.home)+" v "+esc(m.away)+"</span></div>"});
-  $("#fx-list").innerHTML=h;
+  $("#fx-list").innerHTML=fxDays(list);
   $("#fx-zone").textContent="Next confirmed kick-offs, in your device’s time zone ("+Intl.DateTimeFormat().resolvedOptions().timeZone+"). Data: football-data.org.";
 }
 function syncViews(){
@@ -2336,27 +2364,31 @@ setMode=function(mode){
   else if(mode==="current"){const i=(state.cur.rows||[]).findIndex(r=>r.team===CHOSEN);if(i>=0){state.cur.idx=i;state.cur.n=null;renderTable()}}
   baseMode(mode);
 };
+const ordTxt=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
+function formHTML(t){return '<span class="tform">'+teamMatches(t).slice(-6).map(m=>{const x=resultFor(m,t);return '<i class="fm '+x+'">'+x+"</i>"}).join("")+"</span>"}
 function renderTiles(S){
-  const th=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
-  const tile=(k,v,d)=>'<div class="tile"><small>'+k+"</small><b>"+v+"</b><span>"+d+"</span></div>";
-  let h;
-  if(state.mode==="current"){
-    const r=S.row,p=r.played,mv=tbMove(S.team,Math.max(...CUR.table.map(t=>t.played)));
-    const info=routeInfo(Math.min(p,42),r.pts,{best:r.rank,worst:r.rank,T:CUR.table.length},null);
-    const form=teamMatches(S.team).slice(-6).map(m=>{const x=resultFor(m,S.team);return '<i class="fm '+x+'">'+x+"</i>"}).join("");
-    const nx=nextFixture(Object.assign({},S,{n:S.maxN,pts:r.pts}));
-    h=tile("Position",th(r.rank),mv?'<em class="'+mv.cls+'">'+mv.txt+"</em>":"of "+CUR.table.length)
-     +tile("Points",r.pts,(r.pts/p).toFixed(2)+" per game · "+p+" played")
-     +tile("Status",chipFor(info,r.pts,lensLine(info.lens,Math.min(p,42))),"Against past teams’ lines")
-     +tile("Last six",'<span class="tform">'+form+"</span>",nx?"Next: "+esc(nx.home)+" v "+esc(nx.away)+"<br>"+esc(nx.when):"No next match listed");
+  const col=(k,v,d)=>'<div><small>'+k+"</small><b>"+v+"</b><span>"+d+"</span></div>",cur=state.mode==="current";
+  const who=esc(S.team),n=cur?S.row.played:S.n,p=cur?S.row.pts:S.pts;
+  let h='<p class="core">'+(cur?who+" are on <b>"+p+" points</b> after <b>"+n+" games</b>. Are they in a relegation fight, chasing the top four or challenging for the title?"
+    :who+" had <b>"+p+" points</b> after <b>"+n+" games</b> in "+state.past.season+". What did that position lead to?")+"</p>"
+   +'<p class="how">See the <button type="button" data-go="Chart">points chart</button>, <button type="button" data-go="Similar">similar past teams</button> or <button type="button" data-go="What if">try a total</button>.</p><h2>Team overview</h2>';
+  if(cur){
+    const r=S.row,mv=tbMove(S.team,Math.max(...CUR.table.map(t=>t.played))),m=Math.min(r.played,42),info=routeInfo(m,r.pts,{best:r.rank,worst:r.rank,T:CUR.table.length},null);
+    const nx=nextFixture(Object.assign({},S,{n:S.maxN,pts:r.pts})),c=CUR.match_columns,row=CUR.table.find(t=>t.team===S.team);
+    const rec=home=>{const x={W:0,D:0,L:0};teamMatches(S.team).filter(g=>(g[c.indexOf("home")]===S.team)===home).forEach(g=>x[resultFor(g,S.team)]++);return x.W+"-"+x.D+"-"+x.L};
+    h+='<div class="sum">'+col("League position",ordTxt(r.rank),mv?'<em class="'+mv.cls+'">'+mv.txt+"</em>":"of "+CUR.table.length)
+      +col("Points",r.pts,(r.pts/r.played).toFixed(2)+" per game · "+r.played+" played")
+      +col("Historical context",chipFor(info,r.pts,lensLine(info.lens,m)),"Against past teams’ lines")+"</div>"
+      +'<div class="sum">'+col("Goals for–against",row.gf+"–"+row.ga,"Difference "+sgn(row.gf-row.ga))+col("Home W-D-L",rec(true),"this season")+col("Away W-D-L",rec(false),"this season")+"</div>"
+      +'<div class="formrow"><h3>Recent form</h3>'+formHTML(S.team)+"</div>"
+      +'<p class="nxt"><small>Next fixture</small>'+(nx?"<b>"+esc(nx.home)+" v "+esc(nx.away)+"</b><span>"+esc(nx.when)+"</span>":"<span>No next match listed</span>")+"</p>";
   }else{
     const r=S.rec,k=r.final_rank;
-    h=tile("Final place",th(k),state.past.season)
-     +tile("Final points",r.final_pts,r.cum.length+" played")
-     +tile("Outcome",k===1?"Champions":k<=4?"Top four":r.relegated?"Relegated":"Stayed up","End of season")
-     +tile("Points at game "+S.n,S.pts,(S.pts/S.n).toFixed(2)+" per game");
+    h+='<div class="sum">'+col("Final place",ordTxt(k),state.past.season)+col("Final points",r.final_pts,r.cum.length+" played")
+      +col("Outcome",k===1?"Champions":k<=4?"Top four":r.relegated?"Relegated":"Stayed up","End of season")+"</div>";
   }
   $("#over-tiles").innerHTML=h;
+  $$("#over-tiles [data-go]").forEach(b=>b.onclick=()=>{const t=$$("#subs button").find(x=>x.textContent===b.dataset.go);if(t)t.click()});
 }
 const baseRender=render;
 render=function(){baseRender();syncViews()};
