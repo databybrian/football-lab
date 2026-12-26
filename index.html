@@ -6,7 +6,7 @@
 <title>Football Lab: title, top four or relegation?</title>
 <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
 <meta name="theme-color" content="#140d26">
-<link rel="icon" type="image/svg+xml" href="assets/images/football-lab-favicon.svg">
+<link rel="icon" type="image/svg+xml" href="assets/images/football-lab-favicon-small.svg">
 <meta name="description" content="Title race, top four or relegation fight? A transparent football lab: real Premier League results, historical points-per-game analogues, title, top-four and relegation lenses. Plain counting, no predictions. Free, no sign-up, runs in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Football Lab">
@@ -387,7 +387,7 @@ body,button,select,input{font-family:Figtree,'Segoe UI',Helvetica,Arial,sans-ser
 #club-dlg{width:min(420px,94vw);max-height:80vh;background:var(--panel);color:var(--text);border:1px solid #3b2f5e;border-radius:14px;padding:12px}
 #club-dlg::backdrop{background:rgba(0,0,0,.7)}#club-q{width:100%;box-sizing:border-box}
 #club-list{max-height:55vh;overflow:auto;margin:8px 0}#club-list button{display:block;width:100%;text-align:left;min-height:44px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font-size:1rem}
-body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,.q),body:not([data-view=team]) :is(#team-over,#team-panel,#whatif-panel,#readout-panel,#finish-panel),body:not([data-view=cards]) #share-panel,body[data-view=cards] #notes{display:none!important}
+body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.q),body:not([data-view=team]) :is(#team-over,#team-panel,#whatif-panel,#readout-panel,#finish-panel),body:not([data-view=cards]) #share-panel{display:none!important}
 #ptbl{width:100%;border-collapse:collapse}#ptbl th,#ptbl td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}#ptbl tbody tr{cursor:pointer}#ptbl tr.sel{background:var(--panel2)}
 .fxd{margin:12px 0 4px;font-weight:700;color:#c9bdf0}.fxr{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.fxr b{min-width:52px}
 #over-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -396,11 +396,24 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,.q),body:no
 .tile small,.tile span{color:var(--muted);font-size:.82rem}.tile b{font:800 1.6rem Archivo,Figtree,sans-serif}.tile b .chip{font-size:.8rem;white-space:normal;display:inline-block}
 .tile em{font-style:normal}.tile em.up{color:#5eead4}.tile em.dn{color:#ffb4b4}
 .tile .tform{display:flex;gap:2px}.tile .tform .fm{font:700 .75rem Figtree,sans-serif;font-style:normal;width:18px;height:18px;min-width:0;flex:0 1 18px;display:grid;place-items:center;border-radius:4px;margin:0;padding:0;color:#04201d}
+.off,.q,.xp>summary,#overview>summary{display:none!important}
+#subs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#subs[hidden]{display:none}
+#subs button{flex:1;min-height:40px;padding:6px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--muted);font-weight:600;white-space:nowrap}
+#subs button[aria-pressed=true]{background:#51427c;border-color:#7c5cbf;color:#fff}
+.hbar .by{font-size:11px;color:#c9bdf0;white-space:nowrap}
+#ov-panel .ov{margin:0;border:0;background:none}#ov-panel:before{content:"League at a glance";font:700 1.15rem Archivo,Figtree,sans-serif}
+#ov-panel #ov-body{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none;padding:8px 0 0;gap:6px}
+@media(min-width:721px){#ov-panel #ov-body{grid-template-columns:1fr 1fr 1fr}}
+#ov-body .ovc{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;padding:8px 10px}
+#ov-body .ovc h3{grid-column:1/-1;color:#c9bdf0}
+#ov-body .ovr{display:block;border:0;line-height:1.25}#ov-body .ovr span{display:block;font-size:.75rem}
+#ov-body .ovr b{font:800 1.25rem Archivo,Figtree,sans-serif}#ov-body .ovr em{display:block;font-style:normal}
+#fn-sec:has(#notes[hidden]){display:none}
 </style>
 </head>
 <body>
 <header class="hbar"><div class="hin">
-  <div class="brand"><img class="logo" src="assets/images/football-lab-favicon.svg" width="34" height="34" alt=""><div class="bt"><h1 class="top">Football Lab</h1><span class="bsep"></span><span class="sub motto">For the love of the game</span></div></div>
+  <div class="brand"><img class="logo" src="assets/images/football-lab-favicon.svg" width="34" height="34" alt=""><div class="bt"><h1 class="top">Football Lab</h1><span class="bsep"></span><span class="sub motto">For the love of the game</span><span class="by">An Axorient product</span></div></div>
   <a class="kbtn abtn" href="#about">About</a>
 </div></header>
 <div class="wrap">
@@ -416,6 +429,8 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,.q),body:no
 <dialog id="club-dlg"><input type="search" id="club-q" placeholder="Search clubs" aria-label="Search clubs"><div id="club-list"></div><button type="button" class="btn" id="club-x">Close</button></dialog>
 <div id="loadmsg" class="msg"></div>
 
+<div id="subs" role="group" aria-label="Sections" hidden></div>
+
 <section id="panel-current" class="panel">
   <h2>League table</h2>
   <p class="hint" id="curinfo" style="margin-top:0"></p>
@@ -423,8 +438,9 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,.q),body:no
   <table id="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th title="Goal difference">GD</th><th>Pts</th><th>Threshold position</th></tr></thead><tbody></tbody></table>
   </div>
   <p class="hint" id="tblhint"></p>
-  <details class="ov" id="overview" hidden><summary id="ov-title">League at a glance</summary><div class="ovg" id="ov-body"></div></details>
 </section>
+
+<section class="panel" id="ov-panel"><details class="ov" id="overview" hidden><summary id="ov-title">League at a glance</summary><div class="ovg" id="ov-body"></div></details></section>
 
 <section class="panel" id="fx-panel" hidden><h2>Upcoming fixtures</h2><p class="info" id="fx-zone"></p><div id="fx-list"></div></section>
 
@@ -538,37 +554,28 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,.q),body:no
   </div>
 </details>
 
-<section class="panel foot" id="notes"></section>
+
 
 
 </section>
 
 <section class="panel foot" id="about" hidden>
-  <p><a href="#">← Back to the dashboard</a></p>
-  <h2>How this works</h2>
-  <p>The dashboard compares a team’s current points total and pace against historical survival and achievement thresholds.</p>
-  <p style="margin-bottom:2px"><b>Three things to know</b></p>
-  <ul class="three">
-    <li><b>Thresholds:</b> The no-return line marks a points total below which no historical team survived. The 60% line marks where at least 60% of comparable teams were relegated.</li>
-    <li><b>Target:</b> Depending on league position, the dashboard tracks survival, the top four or the title. Required pace shows what is needed over the remaining games.</li>
-    <li><b>Historical comparisons:</b> Past teams are matched by points or table position after the same number of games. Their final positions provide historical context, not forecasts.</li>
-  </ul>
-  <details open>
-    <summary>More detail</summary>
-    <p><b>No-return line.</b> After n games: the lowest points total ever reached at that point by a team that stayed up, minus 1. At or below it, no past team has survived.</p>
-    <p><b>60% line.</b> After n games: the highest total at or below which at least 60% of past teams were relegated, never allowed to fall as n rises.</p>
-    <p><b>Three views.</b> The first view shown depends on the club’s table position: positions 1 to 3 start with the title view, 4 to 8 with the top-four view, the rest with relegation (set in <code>config/leagues.json</code>). Switch by hand any time. “Top four” always means league positions 1 to 4, so every season is comparable.</p>
-    <p><b>Floor line (title and top four).</b> After n games: the lowest points total ever reached by a past team that went on to reach the target, minus 1. At or below it, no past team made it. <b>60% line:</b> the lowest total above the floor at which at least 60% of past teams with that total or more reached the target, never allowed to fall as n rises. It is left out where no such total exists.</p>
-    <p><b>Needed pace.</b> The lines are read at the last game of the season. The pace is the points still needed to reach that line, spread over the games left. It is arithmetic, not a forecast.</p>
-    <p><b>Table places.</b> In the current season, places are exact: points, then goal difference, then goals scored (head-to-head is not modelled). In past seasons the game-by-game data holds points only, so clubs level on points share a range of places, such as 5th to 7th. Final positions use goal difference, then goals scored; a ‡ marks a team that finished level on points with a club on the other side of a cutoff, so its side was decided by that tie-breaker.</p>
-    <p><b>Similar past cases.</b> Past team-seasons matched by points total or overlapping table position after the same number of games. We show how many reached the outcome, a 95% Wilson score interval (E. B. Wilson, 1927) and a warning when the group is small.</p>
-    <p><b>Team stats card (this season).</b> The headline and sentence come from fixed rules, not free text. Attack is rated from the club’s rank for expected goals per game and defence from its rank for expected goals against (top six, middle or bottom six of the table); the sentence adds finishing only when goals minus xG is beyond 0.10 a game, and says whether the club concedes more, fewer or about what is expected. Ranks are per game, 1st is best, and clubs level on a rate share a rank. Teal marks the top six, red the bottom six. xG is the expected-goals figure supplied by football-data.co.uk, whose notes do not name the model. The card also shows shots, SOT conversion (goals divided by shots on target, which differs from the usual conversion rate that uses all shots), shot accuracy (shots on target divided by all shots) and the half-time record; it is not part of the saved image. It describes the season so far and says nothing about what will happen.</p>
-    <p><b>Discipline card (this season).</b> Card points: yellow = 1, red = 3, as recorded by football-data.co.uk. A second-yellow dismissal is recorded as one red, and the player’s first yellow is not counted. Cards are as shown in the match; later appeals are not applied. The chart shows each club’s cumulative card points divided by its games played, at each game number, against the league average and the fewest and most of any club at that game number; the axis stops at 4.0, so early spikes above it are cut off. It describes what happened and says nothing about what will happen.</p>
-    <p id="rulesline"></p>
-    <p id="srcline"></p>
-  </details>
-  <p id="support-about" hidden>Enjoying Football Lab? <a id="kofi-about" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p>
-<h3>Privacy</h3><p>Football Lab has no accounts, analytics or trackers. Your choices are handled in your browser and images are made on your device. GitHub, which hosts the site, receives the usual page requests.</p>
+<p><a href="#">← Back to the dashboard</a></p>
+<h2>About Football Lab</h2><p>Premier League · 1992–93 to present. An Axorient product.</p>
+<details open><summary>What it does</summary><p>Football Lab puts a team’s current position and points total into historical Premier League context. It compares the season so far with previous teams at the same stage, showing what it has taken to survive, reach the top four or win the title.</p></details>
+<h3>How to read the dashboard</h3>
+<details><summary>Thresholds</summary><p>Historical points levels associated with survival, relegation, the top four and the title.</p><p>The no-return line marks a points total below which no historical team survived. The 60% line marks where at least 60% of comparable teams were relegated.</p></details>
+<details><summary>Required pace</summary><p>The average points per remaining game needed to reach a threshold.</p></details>
+<details><summary>Historical comparisons</summary><p>What happened to teams in comparable positions at the same stage of previous seasons. They are context, not forecasts.</p></details>
+<h3>Methodology and data</h3>
+<details><summary>Threshold calculations</summary><p><b>No-return line.</b> After n games: the lowest points total ever reached at that point by a team that stayed up, minus 1. At or below it, no past team has survived.</p><p><b>60% line.</b> After n games: the highest total at or below which at least 60% of past teams were relegated, never allowed to fall as n rises.</p><p><b>Floor line (title and top four).</b> After n games: the lowest points total ever reached by a past team that went on to reach the target, minus 1. At or below it, no past team made it. <b>60% line:</b> the lowest total above the floor at which at least 60% of past teams with that total or more reached the target, never allowed to fall as n rises. It is left out where no such total exists.</p><p><b>Needed pace.</b> The lines are read at the last game of the season. The pace is the points still needed to reach that line, spread over the games left. It is arithmetic, not a forecast.</p><p><b>Which view opens.</b> A race counts when at least one in 20 past teams within a point of the club’s total at that game went on to finish there. The order is title (top three places only), top four, then relegation. If none counts, the club is mid-table. With fewer than 10 comparable teams, table position decides.</p></details>
+<details><summary>Matching rules and intervals</summary><p><b>Similar past cases.</b> Past team-seasons matched by points total or overlapping table position after the same number of games. We show how many reached the outcome, a 95% Wilson score interval (E. B. Wilson, 1927) and a warning when the group is small.</p></details>
+<details><summary>Cards and statistics</summary><p><b>Team stats card (this season).</b> The headline and sentence come from fixed rules, not free text. Attack is rated from the club’s rank for expected goals per game and defence from its rank for expected goals against (top six, middle or bottom six of the table); the sentence adds finishing only when goals minus xG is beyond 0.10 a game, and says whether the club concedes more, fewer or about what is expected. Ranks are per game, 1st is best, and clubs level on a rate share a rank. Teal marks the top six, red the bottom six. xG is the expected-goals figure supplied by football-data.co.uk, whose notes do not name the model. The card also shows shots, SOT conversion (goals divided by shots on target, which differs from the usual conversion rate that uses all shots), shot accuracy (shots on target divided by all shots) and the half-time record; it is not part of the saved image. It describes the season so far and says nothing about what will happen.</p><p><b>Discipline card (this season).</b> Card points: yellow = 1, red = 3, as recorded by football-data.co.uk. A second-yellow dismissal is recorded as one red, and the player’s first yellow is not counted. Cards are as shown in the match; later appeals are not applied. The chart shows each club’s cumulative card points divided by its games played, at each game number, against the league average and the fewest and most of any club at that game number; the axis stops at 4.0, so early spikes above it are cut off. It describes what happened and says nothing about what will happen.</p></details>
+<details><summary>Historical data limitations</summary><p><b>Table places.</b> In the current season, places are exact: points, then goal difference, then goals scored (head-to-head is not modelled). In past seasons the game-by-game data holds points only, so clubs level on points share a range of places, such as 5th to 7th. Final positions use goal difference, then goals scored; a ‡ marks a team that finished level on points with a club on the other side of a cutoff, so its side was decided by that tie-breaker.</p><p id="rulesline"></p></details>
+<details><summary>Data sources</summary><p id="srcline"></p><p>Full attribution and details are in <a href="https://github.com/databybrian/football-lab/blob/main/DATA_SOURCES.md">DATA_SOURCES.md</a>.</p></details>
+<details id="fn-sec"><summary>Footnotes</summary><div id="notes"></div></details>
+<details><summary>Privacy</summary><p>Football Lab has no accounts, analytics or trackers. Your choices are handled in your browser and images are made on your device. GitHub, which hosts the site, receives the usual page requests.</p></details>
+<p id="support-about" hidden>Enjoying Football Lab? <a id="kofi-about" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p>
 </section>
 
 </div>
@@ -1053,7 +1060,7 @@ function renderNotes(S){
   const old=m.list.filter(o=>o.c.games===42).length;
   if(old)nh+="<p>"+old+" of the "+m.n+" matching cases are from "+INFO.longRange+", when seasons had "+INFO.maxG+" games and "+INFO.longTeams+" teams.</p>";
   if(S.lens==="top4")nh+="<p>"+esc(eurNote())+"</p>";
-  $("#notes").innerHTML=nh?"<h2>Footnotes</h2>"+nh:"";
+  $("#notes").innerHTML=nh?"<p><b>For "+esc(S.team)+", "+esc(S.season)+"</b> (the club and view last selected).</p>"+nh:"";
   $("#notes").hidden=!nh;
 }
 function renderFinish(S){
@@ -1192,7 +1199,7 @@ function scaleCard(){
   sc.style.width=w+"px";
   wrap.style.height=Math.ceil(h*k)+"px";
 }
-let PK="table";
+let PK="season";
 function curKind(){return PK==="season"?"season":state.mode==="current"&&PK==="next"?"next":state.mode==="current"&&PK==="table"?"table":state.mode==="current"&&PK==="discipline"&&discOK()?"discipline":state.mode==="current"&&PK==="teamstats"&&tsOK()?"teamstats":"share"}
 function renderCard(S){
   const card=$("#card");
@@ -1749,7 +1756,7 @@ function renderOverview(){
     return [rows.filter((r,i)=>vals[i]===best).map(r=>OVSHORT[r.team]||r.team).join(", "),fmt(best)]};
   const per=f=>even?f:r=>f(r)/r.p,d=n=>even?n:2;
   const item=(title,f,a,b,fmt)=>'<div class="ovc"><h3>'+title+"</h3>"+[[a,1],[b,-1]].map(x=>{const r=pick(f,x[1],fmt);
-    return '<div class="ovr"><span>'+x[0]+"</span><b>"+esc(r[0])+" \u00b7 "+esc(r[1])+"</b></div>"}).join("")+"</div>";
+    return '<div class="ovr"><span>'+x[0]+"</span><b>"+esc(r[1])+"</b><em>"+esc(r[0])+"</em></div>"}).join("")+"</div>";
   const count=v=>v.toFixed(d(0)),pg=even?"":" per game";
   let h=item("Goals scored"+pg,per(r=>r.gf),"Most","Fewest",count)+item("Goals conceded"+pg,per(r=>r.ga),"Most","Fewest",count)
     +item("Goal difference"+pg,per(r=>r.gf-r.ga),"Best","Worst",v=>signed(v,d(0)))+item("Points per game",r=>r.pts/r.p,"Highest","Lowest",v=>v.toFixed(2));
@@ -2358,6 +2365,25 @@ $("#club-q").oninput=listClubs;$("#club-x").onclick=()=>$("#club-dlg").close();
 $("#club-sel").onchange=e=>pickClub(e.target.value);
 addEventListener("hashchange",route);dropdowns();route();
 init();
+})();
+(function(){
+const q=x=>document.querySelector(x),bar=q("#subs"),SEL={};
+const SUBS={table:[["Table",["#panel-current","#panel-past"]],["Fixtures",["#fx-panel"],1],["At a glance",["#ov-panel"],1]],
+team:[["Overview",["#team-over"]],["Chart",["#team-panel"]],["Similar",["#readout-panel"]],["Finishes",["#finish-panel"]],["What if",["#whatif-panel"]]]};
+function sync(){
+  const v=document.body.dataset.view,cur=q("#tab-current").getAttribute("aria-pressed")==="true";
+  const list=(SUBS[v]||[]).filter(([n,ids,now])=>(!now||cur)&&ids.some(i=>!q(i).hidden)&&!(n==="At a glance"&&q("#overview").hidden));
+  const on=list.find(x=>x[0]===SEL[v])||list[0];
+  (SUBS[v]||[]).forEach(x=>x[1].forEach(i=>q(i).classList.toggle("off",x!==on)));
+  bar.hidden=list.length<2;bar.textContent="";
+  list.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x[0];b.setAttribute("aria-pressed",x===on);
+    b.onclick=()=>{SEL[v]=x[0];sync();window.scrollTo(0,0)};bar.appendChild(b)});
+}
+["#whatif-panel","#finish-panel","#overview"].forEach(i=>q(i).open=true);
+const mo=new MutationObserver(sync);
+mo.observe(document.body,{attributeFilter:["data-view"]});
+["#tab-current","#panel-current","#panel-past","#fx-panel","#overview","#whatif-panel","#finish-panel","#readout-panel","#team-panel","#team-over","#main"].forEach(i=>mo.observe(q(i),{attributeFilter:["hidden","aria-pressed"]}));
+sync();
 })();
 </script>
 </body>
