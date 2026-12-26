@@ -2378,10 +2378,32 @@ setMode=function(mode){
 };
 const ordTxt=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 function formHTML(t){return '<span class="tform">'+teamMatches(t).slice(-6).map(m=>{const x=resultFor(m,t);return '<i class="fm '+x+'">'+x+"</i>"}).join("")+"</span>"}
+function teamStory(team,n,pts,info){
+  const who=esc(team),pool=POOL.filter(c=>c.games>=n),near=pool.filter(c=>Math.abs(c.cum[n-1]-pts)<=1),N=near.length;
+  if(!N)return who+": no past team was within a point of "+pts+" after "+n+" games.";
+  const range=Math.max(0,pts-1)+"\u2013"+(pts+1),on="past teams on "+range+" points after "+n+" games";
+  const R={title:{did:"won the title",is:"The title",ok:c=>c.final_rank===1},top4:{did:"finished in the top four",is:"A top-four finish",ok:c=>c.final_rank<=4},rel:{did:"were relegated",is:"Relegation",ok:c=>c.relegated}};
+  const k=x=>near.filter(R[x].ok).length;
+  const iv=x=>{const c=wilson(k(x),N);return "("+Math.round(100*k(x)/N)+"%, "+Math.round(100*c[0])+"\u2013"+Math.round(100*c[1])+"%)"};
+  const lead=info.mid?null:info.lens,out=[],never={};
+  if(lead==="title")out.push(who+" are challenging for the title. "+k("title")+" of "+N+" "+on+" won it "+iv("title")+", and "+k("top4")+" of "+N+" finished in the top four "+iv("top4")+".");
+  else if(lead==="top4")out.push(who+" are chasing the top four. "+k("top4")+" of "+N+" "+on+" finished there "+iv("top4")+".");
+  else if(lead==="rel")out.push(who+" are in a relegation fight. "+k("rel")+" of "+N+" "+on+" went down "+iv("rel")+".");
+  else out.push(who+" are in mid-table: no race reaches "+Math.round(100*ROUTE.min)+"% from here.");
+  (lead==="title"?["rel"]:["title","top4","rel"].filter(x=>x!==lead)).forEach(x=>{
+    const far=pool.filter(c=>x==="rel"?c.cum[n-1]>=pts:c.cum[n-1]<=pts),f=far.filter(R[x].ok).length,side=pts+" points or "+(x==="rel"?"more":"fewer");
+    if(!f)(never[side]=never[side]||[]).push(x==="rel"?"was relegated":R[x].did);
+    else if(k(x)/N>=ROUTE.min)out.push(k(x)+" of "+N+" "+on+" "+R[x].did+" "+iv(x)+".");
+    else out.push(R[x].is+" is a long shot: "+(k(x)?k(x)+" of "+N+" "+on:f+" of "+far.length+" past teams on "+side+" at this stage")+" "+R[x].did+".");
+  });
+  for(const s in never)out.push("No past team on "+s+" "+never[s].join(" or ").replace("won the title or finished in the top four","finished in the top four or won the title")+".");
+  return out.join(" ");
+}
 function renderTiles(S){
   const col=(k,v,d)=>'<div><small>'+k+"</small><b>"+v+"</b><span>"+d+"</span></div>",cur=state.mode==="current";
   const who=esc(S.team),n=cur?S.row.played:S.n,p=cur?S.row.pts:S.pts;
-  let h='<p class="core">'+(cur?who+" are on <b>"+p+" points</b> after <b>"+n+" games</b>. Are they in a relegation fight, chasing the top four or challenging for the title?"
+  const m0=Math.min(n,42);
+  let h='<p class="core">'+(cur?"A team is on P points after N games. Is it in a relegation fight, chasing the top four or challenging for the title?</p><p class=\"info\" id=\"team-story\">"+teamStory(S.team,m0,p,routeInfo(m0,p,{best:S.row.rank,worst:S.row.rank,T:CUR.table.length},null))
     :who+" had <b>"+p+" points</b> after <b>"+n+" games</b> in "+state.past.season+". What did that position lead to?")+"</p>"
    +'<p class="how">See the <button type="button" data-go="Chart">points chart</button>, <button type="button" data-go="Similar">similar past teams</button> or <button type="button" data-go="What if">try a total</button>.</p><h2>Team overview</h2>';
   if(cur){
