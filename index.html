@@ -429,11 +429,21 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
 .ovt table{width:100%;border-collapse:collapse;font-size:.8rem}.ovt td,.ovt th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:right}.ovt :is(td,th):first-child{text-align:left}.ovt th button{background:none;border:0;color:var(--muted);font:inherit;padding:6px 1px}.ovt tr.me{background:#2a2147}
 #selcard{background:var(--panel2);border:1px solid #7c5cbf;border-radius:12px;padding:12px;margin-bottom:10px}#selcard h3,#selcard p{margin:4px 0}#selcard small{color:var(--muted)}#selcard .back{display:table;margin-top:10px}
 @media(min-width:1000px){body[data-view=table] .wrap{max-width:1060px}.tblwrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}#selcard{order:2;position:sticky;top:calc(var(--hbh,60px) + 8px)}}
+/* header: logo, parent badge, motto, About */
+.hl-brand{display:flex;align-items:center;gap:8px;min-width:0}
+.hl-logo{width:40px;height:40px;flex:none}
+.hl-sep{width:1px;height:24px;background:#4b3a70;flex:none}
+.hl-by{display:flex;align-items:center;gap:5px;font-size:10px;line-height:1.15;color:#c9bdf0;white-space:nowrap}
+.hl-motto{margin-left:auto;font-size:16px;font-weight:600;letter-spacing:.06em;color:#c9bdf0;white-space:nowrap}
+.hbar .hin .abtn{border:1px solid #7c5cbf;background:transparent;color:#f1f5f9}
+.axf{text-align:center;line-height:1.5;border-top:1px solid var(--line)}
+@media(max-width:720px){.hbar .hin{flex-wrap:wrap;row-gap:2px;padding:0 10px}.hbar .abtn{order:2;margin-left:auto;padding:5px 12px}.hl-motto{order:3;flex-basis:100%;margin:0;font-size:13px}}
 </style>
 </head>
 <body>
 <header class="hbar"><div class="hin">
-  <div class="brand"><img class="logo" src="assets/images/football-lab-favicon.svg" width="34" height="34" alt=""><div class="bt"><h1 class="top">Football Lab</h1><span class="bsep"></span><span class="sub motto">For the love of the game</span><span class="by">An Axorient product</span></div></div>
+  <div class="hl-brand"><img class="hl-logo" src="assets/images/football-lab-favicon.svg" width="40" height="40" alt=""><h1 class="top">Football Lab</h1><span class="hl-sep"></span><span class="hl-by"><img src="assets/images/axorient-mark.svg" width="22" height="22" alt=""><span>An Axorient<br>product</span></span></div>
+  <span class="hl-motto">For the love of the game</span>
   <a class="kbtn abtn" href="#about">About</a>
 </div></header>
 <div class="wrap">
@@ -600,7 +610,7 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
 
 </div>
 
-<footer class="axf"><img src="assets/images/axorient-mark.svg" width="28" height="28" alt=""><span>An Axorient product<br><small>Practical digital tools</small></span></footer>
+<footer class="axf">Football Lab is an Axorient product • Practical digital tools • © 2026</footer>
 
 <script src="lib/html2canvas.min.js"></script>
 <script src="lib/jszip.min.js"></script>

@@ -39,7 +39,7 @@ Attribution is **An Axorient product**, small and below the product's identity. 
 - Plum is for blocks, edges and large type, not small text on dark backgrounds.
 - Colour order in the mark is fixed: teal, blue, plum, amber. No gradient.
 - Do not bring parent colours into product charts.
-- On light backgrounds, keep the charcoal tile and set the wordmark in charcoal. The files supplied are for dark backgrounds.
+- On light backgrounds use the `-light` lockups (charcoal wordmark).
 
 ## 4. Football Lab colours
 
@@ -70,7 +70,7 @@ Both are under the SIL Open Font License, in `lib/fonts/`. Use sentence case eve
 
 ## 6. Parent logo
 
-Ten blocks on a five-by-five grid form a staircase: three teal, two blue, four plum, one amber.
+Ten blocks on a five-by-five grid form a staircase: three teal, two blue, four plum, one amber. No tile. The first block has a rounded bottom-left corner and the amber block a rounded top-right corner. The descriptor is teal. Football Lab's header badge is the one place the mark sits beside a product logo, at 22 px.
 
 | File | Use |
 |---|---|
