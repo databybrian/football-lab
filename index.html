@@ -438,6 +438,9 @@ body:not([data-view=table]) :is(#panel-current,#panel-past,#fx-panel,#ov-panel,.
 .hbar .hin .abtn{border:1px solid #7c5cbf;background:transparent;color:#f1f5f9}
 .axf{text-align:center;line-height:1.5;border-top:1px solid var(--line)}
 @media(max-width:720px){.hbar .hin{flex-wrap:wrap;row-gap:2px;padding:0 10px}.hbar .abtn{order:2;margin-left:auto;padding:5px 12px}.hl-motto{order:3;flex-basis:100%;margin:0;font-size:13px}}
+/* club selector stands out */
+#club-btn,#club-dd select{border:2px solid #7c5cbf;background:#1a1330}
+#club-dd{font-weight:700;color:#c9bdf0}#club-dd select{color:var(--text);font-weight:700;font-size:1.05rem;border-radius:10px;padding:0 10px;margin-left:8px}
 </style>
 </head>
 <body>
@@ -861,7 +864,7 @@ async function init(){
   bind();
   {const hb=document.querySelector('.hbar'),sh=()=>document.documentElement.style.setProperty('--hbh',hb.offsetHeight+'px');sh();window.addEventListener('resize',sh);if(window.ResizeObserver)new ResizeObserver(sh).observe(hb)}
   state.cur.rows=CUR.table.slice();
-  state.cur.idx=state.cur.rows.length-1;
+  state.cur.idx=0;
   state.past.n=Math.max(1,state.cur.rows[state.cur.idx].played||state.past.n);
   renderTable();render();
   const last=CUR.matches.reduce((a,x)=>x[0]>a?x[0]:a,"");
@@ -2039,7 +2042,7 @@ function fillSeasonSelect(){
 function fillTeamSelect(){
   const teams=Object.entries(TG.seasons[state.past.season]).sort((a,b)=>a[1].final_rank-b[1].final_rank);
   $("#sel-team").innerHTML=teams.map(([t,r])=>'<option value="'+esc(t)+'">'+r.final_rank+". "+esc(t)+"</option>").join("");
-  if(!TG.seasons[state.past.season][state.past.team])state.past.team=teams[teams.length-1][0];
+  if(!TG.seasons[state.past.season][state.past.team])state.past.team=teams[0][0];
   $("#sel-team").value=state.past.team;
 }
 
@@ -2369,7 +2372,6 @@ function syncViews(){
 /* the chosen club follows the visitor between seasons when it played in them */
 const baseMode=setMode;
 setMode=function(mode){
-  if(!CHOSEN&&lastS)CHOSEN=lastS.team;
   if(mode==="past"&&TG){state.past.team=CHOSEN;fillTeamSelect()}
   else if(mode==="current"){const i=(state.cur.rows||[]).findIndex(r=>r.team===CHOSEN);if(i>=0){state.cur.idx=i;state.cur.n=null;renderTable()}}
   baseMode(mode);
